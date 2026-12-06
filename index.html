@@ -1374,6 +1374,125 @@
       .mobile-card-list { display: none; }
     }
 
+    @media screen {
+      html[data-color-mode="dark"] {
+        color-scheme: dark;
+        --bg: #111815;
+        --paper: #1b2420;
+        --ink: #e7eee9;
+        --muted: #a0ada5;
+        --line: #33423a;
+        --line-soft: #2b3831;
+        --green2: #22392d;
+        --green-mid: #42604c;
+        --peach: #3c2b21;
+        --peach-ink: #f0ad83;
+        --blue: #202f40;
+        --blue-ink: #a5cff5;
+        --red: #ef8075;
+        --red-soft: #3b2524;
+        --shadow: 0 4px 18px rgba(0, 0, 0, .24);
+      }
+
+      html[data-color-mode="dark"] .sidebar,
+      html[data-color-mode="dark"] .topbar,
+      html[data-color-mode="dark"] .panel,
+      html[data-color-mode="dark"] .metric,
+      html[data-color-mode="dark"] .catalog,
+      html[data-color-mode="dark"] .cart,
+      html[data-color-mode="dark"] .product,
+      html[data-color-mode="dark"] .m-card,
+      html[data-color-mode="dark"] .modal,
+      html[data-color-mode="dark"] .login-card,
+      html[data-color-mode="dark"] .bottom-nav,
+      html[data-color-mode="dark"] .mobile-more-sheet,
+      html[data-color-mode="dark"] .day-card:not(.active),
+      html[data-color-mode="dark"] .filter:not(.active),
+      html[data-color-mode="dark"] .pill-tab:not(.active),
+      html[data-color-mode="dark"] .store-pill,
+      html[data-color-mode="dark"] .icon-circle-btn,
+      html[data-color-mode="dark"] .logout-btn,
+      html[data-color-mode="dark"] .outline-btn,
+      html[data-color-mode="dark"] .mini-btn,
+      html[data-color-mode="dark"] .qty-btn,
+      html[data-color-mode="dark"] .toolbar select,
+      html[data-color-mode="dark"] .toolbar input[type="date"],
+      html[data-color-mode="dark"] .field input,
+      html[data-color-mode="dark"] .field select,
+      html[data-color-mode="dark"] .field textarea,
+      html[data-color-mode="dark"] .method,
+      html[data-color-mode="dark"] .quick-cash button,
+      html[data-color-mode="dark"] .reset-choice {
+        background-color: var(--paper);
+        color: var(--ink);
+      }
+
+      html[data-color-mode="dark"] .nav button { color: var(--muted); }
+      html[data-color-mode="dark"] .nav button:hover,
+      html[data-color-mode="dark"] .profile-card:hover,
+      html[data-color-mode="dark"] .outline-btn:hover,
+      html[data-color-mode="dark"] .settings-nav button:hover,
+      html[data-color-mode="dark"] .data-table tbody tr:hover td {
+        background-color: var(--line-soft);
+        color: var(--ink);
+      }
+      html[data-color-mode="dark"] .nav button.active,
+      html[data-color-mode="dark"] .settings-nav button.active {
+        background-color: var(--green2);
+        color: #8ee0ae;
+      }
+      html[data-color-mode="dark"] .badge:not(.peach):not(.blue):not(.red):not(.gray),
+      html[data-color-mode="dark"] .metric-foot:not(.warn):not(.muted),
+      html[data-color-mode="dark"] .soft-btn,
+      html[data-color-mode="dark"] .plus,
+      html[data-color-mode="dark"] .rank-num.top,
+      html[data-color-mode="dark"] .bottom-nav button.active,
+      html[data-color-mode="dark"] .mini-btn:not(.danger):hover {
+        color: #8ee0ae;
+      }
+      html[data-color-mode="dark"] .nav-label,
+      html[data-color-mode="dark"] .data-table th,
+      html[data-color-mode="dark"] .cart-del { color: var(--muted); }
+      html[data-color-mode="dark"] .search-box input,
+      html[data-color-mode="dark"] .customer-select,
+      html[data-color-mode="dark"] .mobile-more-grid button,
+      html[data-color-mode="dark"] .login-hint,
+      html[data-color-mode="dark"] .receipt-preview,
+      html[data-color-mode="dark"] .store-pill,
+      html[data-color-mode="dark"] .icon-circle-btn {
+        background-color: var(--bg);
+        color: var(--ink);
+      }
+      html[data-color-mode="dark"] .tip-bar.green {
+        background-color: var(--green2);
+        border-color: var(--green-mid);
+        color: #b8e3c8;
+      }
+      html[data-color-mode="dark"] .tip-bar.peach { border-color: #6a4934; }
+      html[data-color-mode="dark"] .badge.gray,
+      html[data-color-mode="dark"] .rank-num,
+      html[data-color-mode="dark"] .day-count,
+      html[data-color-mode="dark"] .hbar-track { background-color: var(--line-soft); }
+      html[data-color-mode="dark"] .day-card.active .day-count { background-color: var(--paper); }
+      html[data-color-mode="dark"] .bar-fill { background-color: #42604c; }
+      html[data-color-mode="dark"] .hbar-fill.sage { background-color: #42604c; }
+      html[data-color-mode="dark"] .hbar-fill.peach { background-color: #80553b; }
+      html[data-color-mode="dark"] .hbar-fill.mid { background-color: #527d62; }
+      html[data-color-mode="dark"] .slider { background-color: #526159; }
+      html[data-color-mode="dark"] .reset-zone,
+      html[data-color-mode="dark"] .reset-choice.active {
+        background-color: #302422;
+        border-color: #633f3b;
+      }
+      html[data-color-mode="dark"] .reset-zone { color: var(--ink); }
+      html[data-color-mode="dark"] .reset-choice.active { color: var(--ink); }
+      html[data-color-mode="dark"] .receipt-preview { border-color: var(--line); }
+      html[data-color-mode="dark"] .art-pill {
+        background: rgba(18, 26, 22, .88);
+        color: var(--ink);
+      }
+    }
+
     @media print {
       @page { margin: 0; }
       html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; height: auto !important; }
@@ -2187,6 +2306,7 @@
         openHours: 'sampai 21.00',
         isOpen: true,
         theme: 'forest',
+        darkMode: false,
         receiptFooter: 'Terima kasih sudah berbelanja bersama kami 🐾\nSampai jumpa lagi!',
         paperSize: '58mm',
         paymentMethods: { Tunai: true, QRIS: true, Transfer: true, Hutang: true },
@@ -2254,6 +2374,7 @@
       resetDb.store.brand = db.store.brand;
       resetDb.store.subtitle = db.store.subtitle;
       resetDb.store.theme = db.store.theme;
+      resetDb.store.darkMode = db.store.darkMode === true;
     }
     await clearProductImages(appLogo);
     localStorage.setItem(KEY, JSON.stringify(resetDb));
@@ -2264,13 +2385,15 @@
 
   function applyTheme(key) {
     const t = THEMES[key] || THEMES.forest;
+    const darkMode = db.store.darkMode === true;
     const r = document.documentElement.style;
     r.setProperty('--green', t.primary);
     r.setProperty('--green-dark', t.dark);
-    r.setProperty('--green2', t.soft);
-    r.setProperty('--bg', t.bg);
+    r.setProperty('--green2', darkMode ? '#22392d' : t.soft);
+    r.setProperty('--bg', darkMode ? '#111815' : t.bg);
+    document.documentElement.dataset.colorMode = darkMode ? 'dark' : 'light';
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', t.primary);
+    if (meta) meta.setAttribute('content', darkMode ? '#111815' : t.primary);
   }
   applyTheme(db.store.theme);
 
@@ -3133,7 +3256,7 @@
       <div class="field">
         <span>Gambar produk</span>
         <div style="display:flex;align-items:center;gap:12px">
-          <div id="fImgPreview" style="width:72px;height:72px;border:1px solid var(--line);border-radius:12px;background:#f7f9f6;display:grid;place-items:center;overflow:hidden;font-size:26px;flex-shrink:0">${p.emoji || '🐾'}</div>
+          <div id="fImgPreview" style="width:72px;height:72px;border:1px solid var(--line);border-radius:12px;background:var(--bg);display:grid;place-items:center;overflow:hidden;font-size:26px;flex-shrink:0">${p.emoji || '🐾'}</div>
           <div style="flex:1;min-width:0">
             <input id="fImgFile" type="file" accept="image/*" style="padding:6px;font-size:12px">
             <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
@@ -3509,7 +3632,7 @@
     $('#bookingMobileList').innerHTML = rows.map(b => `
       <div class="m-card">
         <div class="m-card-left">
-          <div style="background:#f3f6f3;border-radius:10px;padding:8px 10px;font-weight:800;font-size:12px">${fmtTime(b.date)}</div>
+          <div style="background:var(--line-soft);border-radius:10px;padding:8px 10px;font-weight:800;font-size:12px">${fmtTime(b.date)}</div>
           <div><b>${esc(b.customerName)} · ${esc(b.pet || '-')}</b><small style="display:block;color:var(--muted);font-size:11px">${esc(b.service)}</small></div>
         </div>
         <span class="badge ${statusBadge(b.status)}">${esc(b.status)}</span>
@@ -4023,7 +4146,7 @@
           ${cats.map(c => {
             const used = db.products.filter(p => p.category === c).length;
             return `
-              <div style="display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:#fbfcfb;font-size:12px">
+              <div style="display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:12px">
                 <b>${esc(c)}</b>
                 <small class="muted">(${used})</small>
                 ${used === 0 ? `<button type="button" data-del-cat="${esc(c)}" style="border:0;background:none;color:var(--red);font-weight:700;padding:0 2px" title="Hapus kategori">×</button>` : ''}
@@ -4160,6 +4283,13 @@
         <div class="swatch-row">
           ${Object.entries(THEMES).map(([k, t]) => `<button class="swatch ${s.theme === k ? 'active' : ''}" data-swatch="${k}" style="background:${t.primary}" title="${t.name}" type="button"></button>`).join('')}
         </div>
+        <div class="toggle-row" style="border-top:1px solid var(--line-soft);border-bottom:0">
+          <div><b>Mode gelap</b><small class="muted" style="display:block">Aktifkan tampilan gelap untuk aplikasi</small></div>
+          <label class="switch" aria-label="Mode gelap">
+            <input id="darkModeToggle" type="checkbox" ${s.darkMode === true ? 'checked' : ''}>
+            <span class="slider"></span>
+          </label>
+        </div>
         <div style="display:flex;justify-content:flex-end"><button class="primary-btn" id="saveAppAppear" type="button">Simpan tampilan</button></div>
       `;
       $('#logoFileInput').onchange = e => {
@@ -4196,6 +4326,11 @@
         toast('Logo dikembalikan ke default');
       };
       $$('[data-swatch]').forEach(b => b.onclick = () => { s.theme = b.dataset.swatch; applyTheme(s.theme); save(); renderSettings(); });
+      $('#darkModeToggle').onchange = e => {
+        s.darkMode = e.target.checked;
+        save();
+        applyTheme(s.theme);
+      };
       $('#saveAppAppear').onclick = () => {
         s.brand = $('#setBrand').value.trim() || 'Aplikasi Kasir';
         s.subtitle = $('#setBrandSub').value.trim() || 'PETSHOP & CARE';
