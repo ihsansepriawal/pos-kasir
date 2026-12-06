@@ -4056,7 +4056,7 @@
           <button class="outline-btn" id="openResetAppBtn" type="button" style="border-color:var(--red);color:var(--red)">Reset aplikasi</button>
         </div>
       `;
-      $('#dlBackupBtn').onclick = () => { downloadFile(JSON.stringify(db, null, 2), 'ramah-backup.json', 'application/json'); toast('Cadangan diunduh'); };
+      $('#dlBackupBtn').onclick = () => { downloadFile(JSON.stringify(db, null, 2), 'pos-backup.json', 'application/json'); toast('Cadangan diunduh'); };
       $('#upRestoreBtn').onclick = () => $('#upRestoreFile').click();
       $('#openResetAppBtn').onclick = () => {
         let selectedMode = '';
