@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#1f6549">
-  <meta name="application-name" content="ramah">
+  <meta name="application-name" content="Aplikasi Kasir">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="format-detection" content="telephone=no">
-  <meta name="apple-mobile-web-app-title" content="ramah">
+  <meta name="apple-mobile-web-app-title" content="Aplikasi Kasir">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.svg">
-  <title>ramah — Petshop &amp; Care POS</title>
+  <title>Aplikasi Kasir</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap');
 
@@ -1398,7 +1398,7 @@
     <div class="brand">
       <div class="brand-icon">🐾</div>
       <div>
-        <b id="brandTitle">ramah</b>
+        <b id="brandTitle">Aplikasi Kasir</b>
         <small id="brandSub">PETSHOP &amp; CARE</small>
       </div>
     </div>
@@ -1433,7 +1433,7 @@
       <div class="mobile-brand">
         <div class="mobile-brand-icon">🐾</div>
         <div>
-          <b id="mBrandTitle">ramah</b>
+          <b id="mBrandTitle">Aplikasi Kasir</b>
           <small id="mBrandSub">PETSHOP &amp; CARE</small>
         </div>
       </div>
@@ -1967,10 +1967,11 @@
   <form class="login-card" id="loginForm">
     <div style="display:flex;align-items:center;gap:10px">
       <div class="brand-icon">🐾</div>
-      <div><b style="font:800 18px Manrope">ramah</b><small style="display:block;font-size:10px;color:var(--muted);letter-spacing:.7px">PETSHOP &amp; CARE</small></div>
+      <div><b id="loginBrandTitle" style="font:800 18px Manrope">Aplikasi Kasir</b><small id="loginBrandSub" style="display:block;font-size:10px;color:var(--muted);letter-spacing:.7px">PETSHOP &amp; CARE</small></div>
     </div>
-    <h1>Selamat datang!</h1>
-    <p class="muted" style="margin:0 0 16px;font-size:13px">Masuk untuk mengelola kasir &amp; operasional toko.</p>
+    <h1 id="loginTitle">Selamat datang!</h1>
+    <p class="muted" id="loginDescription" style="margin:0 0 16px;font-size:13px">Masuk untuk mengelola kasir &amp; operasional toko.</p>
+    <label class="field" id="setupBrandField" hidden><span>Nama aplikasi kasir</span><input id="setupBrand" maxlength="40" placeholder="Contoh: Kasir Toko Saya" autocomplete="organization"></label>
     <label class="field"><span>Username</span><input id="loginUsername" autocomplete="username" required placeholder="Masukkan username"></label>
     <label class="field"><span>Password</span><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Masukkan password"></label>
     <div class="login-error" id="loginError"></div>
@@ -2145,7 +2146,7 @@
       ],
       store: {
         name: 'Ramah Petshop',
-        brand: 'ramah',
+        brand: '',
         subtitle: 'PETSHOP & CARE',
         phone: '0812-8888-1234',
         address: 'Jl. Melati No. 12, Jakarta Selatan',
@@ -2183,6 +2184,7 @@
     users: Array.isArray(db.users) ? db.users : [],
     categories: Array.isArray(db.categories) && db.categories.length ? db.categories : [...DEFAULT_CATEGORIES]
   };
+  if (!db.users.length && db.store.brand === 'ramah') db.store.brand = '';
 
   const save = () => {
     try { localStorage.setItem(KEY, JSON.stringify(db)); }
@@ -2204,17 +2206,21 @@
 
   let cachedLogo = null;
   async function applyBrand() {
-    const b = db.store.brand || 'ramah';
+    const b = db.store.brand || 'Aplikasi Kasir';
     const sub = db.store.subtitle || 'PETSHOP & CARE';
     $('#brandTitle').textContent = b;
     $('#brandSub').textContent = sub;
     $('#mBrandTitle').textContent = b;
     $('#mBrandSub').textContent = sub;
-    const loginBrand = $('.login-card b');
-    const loginSub = $('.login-card small');
+    const loginBrand = $('#loginBrandTitle');
+    const loginSub = $('#loginBrandSub');
     if (loginBrand) loginBrand.textContent = b;
     if (loginSub) loginSub.textContent = sub;
     document.title = `${b} — ${sub}`;
+    ['application-name', 'apple-mobile-web-app-title'].forEach(name => {
+      const meta = document.querySelector(`meta[name="${name}"]`);
+      if (meta) meta.setAttribute('content', b);
+    });
     const dot = $('#storeDot');
     dot.classList.toggle('closed', !db.store.isOpen);
     $('#storeStatusText').textContent = (db.store.isOpen ? 'Toko buka · ' : 'Toko tutup · ') + (db.store.openHours || '09.00–21.00');
@@ -2276,8 +2282,17 @@
     document.body.classList.add('logged-out');
     $('#loginScreen').classList.add('show');
     if (!db.users.length) {
+      $('#setupBrandField').hidden = false;
+      $('#setupBrand').value = db.store.brand || '';
+      $('#setupBrand').required = true;
+      $('#loginTitle').textContent = 'Siapkan aplikasi kasir';
+      $('#loginDescription').textContent = 'Tentukan nama aplikasi dan buat akun Admin untuk memulai.';
       $('#loginHint').innerHTML = 'Belum ada akun. Masukkan username dan password (min. 6 karakter) untuk membuat akun <b>Admin</b> pertama.';
     } else {
+      $('#setupBrandField').hidden = true;
+      $('#setupBrand').required = false;
+      $('#loginTitle').textContent = 'Selamat datang!';
+      $('#loginDescription').textContent = 'Masuk untuk mengelola kasir & operasional toko.';
       $('#loginHint').innerHTML = 'Masuk menggunakan username dan password yang terdaftar.';
     }
     $('#loginUsername').focus();
@@ -2300,10 +2315,17 @@
     const username = $('#loginUsername').value.trim().toLowerCase();
     const password = $('#loginPassword').value;
     if (!db.users.length) {
+      const brand = $('#setupBrand').value.trim();
+      if (!brand) {
+        $('#loginError').textContent = 'Masukkan nama aplikasi kasir terlebih dahulu.';
+        $('#setupBrand').focus();
+        return;
+      }
       if (!username || password.length < 6) {
         $('#loginError').textContent = 'Username dan password minimal 6 karakter wajib diisi.';
         return;
       }
+      db.store.brand = brand;
       const admin = { id: 'u-' + Date.now(), name: username.charAt(0).toUpperCase() + username.slice(1), username, password, role: 'Admin', active: true };
       db.users.push(admin);
       save();
@@ -4021,7 +4043,7 @@
       };
       $$('[data-swatch]').forEach(b => b.onclick = () => { s.theme = b.dataset.swatch; applyTheme(s.theme); save(); renderSettings(); });
       $('#saveAppAppear').onclick = () => {
-        s.brand = $('#setBrand').value.trim() || 'ramah';
+        s.brand = $('#setBrand').value.trim() || 'Aplikasi Kasir';
         s.subtitle = $('#setBrandSub').value.trim() || 'PETSHOP & CARE';
         save(); applyBrand(); toast('Tampilan diperbarui');
       };
