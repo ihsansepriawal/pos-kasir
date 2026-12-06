@@ -1,5 +1,5 @@
-const CACHE = "pos-petshop-pwa-v2";
-const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.svg?v=2", "./icon-512.svg?v=2", "./sw.js"];
+const CACHE = "pos-petshop-pwa-v3";
+const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./pet-shop-logo-192.png?v=3", "./pet-shop-logo-512.png?v=3", "./sw.js"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)));
