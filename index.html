@@ -2097,7 +2097,7 @@
 
   // Theme presets
   const THEMES = {
-    forest: { name: 'Hijau Ramah', primary: '#1f6549', dark: '#174f38', soft: '#e7f2ec', bg: '#f4f6f3' },
+    forest: { name: 'Hijau Daun', primary: '#1f6549', dark: '#174f38', soft: '#e7f2ec', bg: '#f4f6f3' },
     ocean: { name: 'Biru Laut', primary: '#256b8e', dark: '#1c536f', soft: '#e7f1f6', bg: '#f3f7f9' },
     brown: { name: 'Cokelat Hangat', primary: '#8d5b42', dark: '#704732', soft: '#f5ece7', bg: '#f8f6f4' },
     olive: { name: 'Zaitun', primary: '#627345', dark: '#4b5934', soft: '#eef2e7', bg: '#f6f7f3' },
@@ -2179,7 +2179,7 @@
         { id: 'EX-102', date: iso(-2880), title: 'Perlengkapan Grooming', category: 'Perlengkapan', amount: 600000, note: 'Handuk & sisir baru', user: 'Nisa' }
       ],
       store: {
-        name: 'Ramah Petshop',
+        name: 'Pet Shop',
         brand: '',
         subtitle: 'PETSHOP & CARE',
         phone: '0812-8888-1234',
@@ -2238,7 +2238,8 @@
     users: Array.isArray(db.users) ? db.users : [],
     categories: Array.isArray(db.categories) && db.categories.length ? db.categories : [...DEFAULT_CATEGORIES]
   };
-  if (!db.users.length && db.store.brand === 'ramah') db.store.brand = '';
+  if (db.store.name === 'Ramah Petshop') db.store.name = 'Pet Shop';
+  if (String(db.store.brand || '').trim().toLowerCase() === 'ramah') db.store.brand = '';
 
   const save = () => {
     try { localStorage.setItem(KEY, JSON.stringify(db)); }
@@ -2873,7 +2874,7 @@
     modal(`
       <div class="receipt ${is80 ? 'paper-80' : 'paper-58'}">
         ${cachedLogo ? `<img src="${cachedLogo}" alt="Logo" style="width:38px;height:38px;object-fit:contain;display:block;margin:0 auto 6px;border-radius:8px">` : ''}
-        <h2>${cachedLogo ? '' : '🐾 '}${esc(db.store.name || 'RAMAH PETSHOP')}</h2>
+        <h2>${cachedLogo ? '' : '🐾 '}${esc(db.store.name || 'PET SHOP')}</h2>
         <div class="center" style="font-size:11px">${esc(db.store.address || '')}<br>${esc(db.store.phone || '')}</div>
         <hr>
         <div>No: ${esc(s.id)}</div>
@@ -3226,7 +3227,7 @@
   ['productSearch', 'productCategory', 'productStatus'].forEach(id => $('#' + id).oninput = renderProductsPage);
   $('#exportProductsBtn').onclick = () => {
     const rows = [['Nama', 'Kategori', 'SKU', 'HPP', 'Harga', 'Stok', 'Satuan'], ...db.products.map(p => [p.name, p.category, p.sku, p.cost, p.price, p.stock, p.unit])];
-    downloadFile(rows.map(r => r.join(',')).join('\n'), 'produk-ramah.csv', 'text/csv');
+    downloadFile(rows.map(r => r.join(',')).join('\n'), 'pos-produk.csv', 'text/csv');
     toast('Katalog produk diekspor');
   };
   $('#importProductsBtn').onclick = () => $('#importProductsFile').click();
@@ -3450,7 +3451,7 @@
   $('#customerSearch').oninput = renderCustomers;
   $('#exportCustomersBtn').onclick = () => {
     const rows = [['Nama', 'HP', 'Hewan', 'Catatan'], ...db.customers.map(c => [c.name, c.phone, c.pets.map(p => p.name).join(';'), c.notes])];
-    downloadFile(rows.map(r => r.join(',')).join('\n'), 'pelanggan-ramah.csv', 'text/csv');
+    downloadFile(rows.map(r => r.join(',')).join('\n'), 'pos-pelanggan.csv', 'text/csv');
     toast('Data pelanggan diekspor');
   };
 
@@ -3625,7 +3626,7 @@
   ['txnSearch', 'txnDate', 'txnPayment', 'txnStatus'].forEach(id => $('#' + id).oninput = renderTransactions);
   $('#exportBtn').onclick = () => {
     const rows = [['ID', 'Tanggal', 'Pelanggan', 'Pembayaran', 'Total', 'Status'], ...db.transactions.map(t => [t.id, t.date, t.customerName, t.payment, t.total, t.status])];
-    downloadFile(rows.map(r => r.join(',')).join('\n'), 'riwayat-ramah.csv', 'text/csv');
+    downloadFile(rows.map(r => r.join(',')).join('\n'), 'pos-riwayat-transaksi.csv', 'text/csv');
     toast('Riwayat diekspor');
   };
 
@@ -3964,7 +3965,7 @@
         </div>
         <div class="receipt-preview">
           <b>Pratinjau struk</b><br>
-          <div style="margin-top:6px;font-weight:700">${esc((s.name || 'RAMAH PETSHOP').toUpperCase())}</div>
+          <div style="margin-top:6px;font-weight:700">${esc((s.name || 'PET SHOP').toUpperCase())}</div>
           <div class="muted" style="white-space:pre-line">${esc(s.receiptFooter)}</div>
         </div>
         <div style="display:flex;justify-content:flex-end"><button class="primary-btn" id="saveSetProfile" type="button">Simpan perubahan</button></div>
@@ -3976,7 +3977,7 @@
         renderSettings();
       });
       $('#saveSetProfile').onclick = () => {
-        s.name = $('#setStoreName').value.trim() || 'Ramah Petshop';
+        s.name = $('#setStoreName').value.trim() || 'Pet Shop';
         s.phone = $('#setStorePhone').value.trim();
         s.address = $('#setStoreAddr').value.trim();
         save(); applyBrand(); renderSettings(); toast('Profil toko disimpan');
