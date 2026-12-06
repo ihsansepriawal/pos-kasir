@@ -3887,7 +3887,10 @@
           <div class="avatar-circle ${u.role === 'Admin' ? '' : 'green'}">${esc(u.name.charAt(0).toUpperCase())}</div>
           <div><b>${esc(u.name)}</b><small style="display:block;color:var(--muted);font-size:11px">${esc(u.role)}</small></div>
         </div>
-        <span class="badge ${u.active ? '' : 'gray'}">${u.active ? 'Aktif' : 'Nonaktif'}</span>
+        <div class="m-card-right">
+          <span class="badge ${u.active ? '' : 'gray'}">${u.active ? 'Aktif' : 'Nonaktif'}</span>
+          <div style="margin-top:7px"><button class="mini-btn" data-edit-u="${u.id}" type="button">Edit</button></div>
+        </div>
       </div>
     `).join('');
 
