@@ -2318,7 +2318,7 @@
       $('#loginDescription').textContent = 'Masuk untuk mengelola kasir & operasional toko.';
       $('#loginHint').innerHTML = 'Masuk menggunakan username dan password yang terdaftar.';
     }
-    $('#loginUsername').focus();
+    $(!db.users.length ? '#setupBrand' : '#loginUsername').focus();
   }
 
   function establishSession(u) {
