@@ -325,6 +325,20 @@
       gap: 8px;
       flex-wrap: wrap;
     }
+    .dashboard-filter-actions { justify-content: flex-end; }
+    .dashboard-date-range { display: flex; align-items: flex-end; gap: 8px; }
+    .dashboard-date-range[hidden] { display: none; }
+    .dashboard-date-range label { display: grid; gap: 4px; color: var(--muted); font-size: 10px; font-weight: 600; }
+    .dashboard-date-range input {
+      height: 36px;
+      padding: 0 9px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      font-size: 12px;
+    }
 
     /* Buttons & Inputs */
     .primary-btn {
@@ -1164,6 +1178,13 @@
       .sidebar, .topbar, .desktop-only { display: none !important; }
       .mobile-only { display: block; }
       .main { padding: 12px 14px 104px; }
+      .dashboard-filter-actions { width: 100%; justify-content: flex-start; }
+      .dashboard-filter-actions > select { flex: 1; }
+      .dashboard-date-range { width: 100%; }
+      .dashboard-date-range label { flex: 1; min-width: 0; }
+      .dashboard-date-range input { width: 100%; min-width: 0; }
+      .chart-bars { justify-content: flex-start; gap: 8px; overflow-x: auto; }
+      .bar-col { flex: 0 0 36px; }
 
       .mobile-topbar {
         display: flex;
@@ -1671,20 +1692,25 @@
           <h2>Ringkasan <span class="desktop-only" style="font:inherit">toko</span></h2>
           <p id="dashboardSub">Pantau kondisi toko dengan ringkasan yang mudah dibaca</p>
         </div>
-        <div class="head-actions desktop-only">
+        <div class="head-actions dashboard-filter-actions">
           <select id="periodSelect" class="outline-btn" style="height:36px">
             <option value="today">Hari ini</option>
             <option value="week">7 hari terakhir</option>
             <option value="month">Bulan ini</option>
+            <option value="range">Rentang tanggal</option>
           </select>
+          <div class="dashboard-date-range" id="dashboardDateRange" hidden>
+            <label>Dari<input id="dashboardStartDate" type="date"></label>
+            <label>Sampai<input id="dashboardEndDate" type="date"></label>
+          </div>
         </div>
       </div>
       <div class="metrics" id="metrics"></div>
       <div class="dashboard-grid">
         <div class="panel">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-            <div><h3>Penjualan minggu ini</h3><p class="panel-sub" style="margin:0">Tren omzet 7 hari terakhir</p></div>
-            <span class="badge gray">7 hari terakhir</span>
+            <div><h3 id="dashboardChartTitle">Penjualan minggu ini</h3><p class="panel-sub" id="dashboardChartSub" style="margin:0">Tren omzet 7 hari terakhir</p></div>
+            <span class="badge gray" id="dashboardChartBadge">7 hari terakhir</span>
           </div>
           <div class="chart-bars" id="salesChart"></div>
         </div>
@@ -3117,15 +3143,70 @@
     return d;
   }
 
+  function toDateInputValue(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  function parseDateInput(value, endOfDay = false) {
+    const [year, month, day] = value.split('-').map(Number);
+    const date = new Date(year, month - 1, day);
+    if (endOfDay) date.setHours(23, 59, 59, 999);
+    return date;
+  }
+
+  function updateDashboardDateLimits(changedInput) {
+    const startInput = $('#dashboardStartDate');
+    const endInput = $('#dashboardEndDate');
+    const todayValue = toDateInputValue(new Date());
+    if (startInput.value > endInput.value) {
+      if (changedInput === startInput) endInput.value = startInput.value;
+      else startInput.value = endInput.value;
+    }
+    startInput.max = endInput.value || todayValue;
+    endInput.min = startInput.value;
+    endInput.max = todayValue;
+    renderDashboard();
+  }
+
   function renderDashboard() {
     const period = $('#periodSelect')?.value || 'today';
-    const start = getPeriodStart(period);
-    const txns = db.transactions.filter(t => t.status !== 'Dibatalkan' && new Date(t.date) >= start);
+    const startInput = $('#dashboardStartDate');
+    const endInput = $('#dashboardEndDate');
+    const now = new Date();
+    if (!startInput.value) startInput.value = toDateInputValue(new Date(now.getFullYear(), now.getMonth(), 1));
+    if (!endInput.value) endInput.value = toDateInputValue(now);
+    if (startInput.value > endInput.value) startInput.value = endInput.value;
+    startInput.max = endInput.value;
+    endInput.min = startInput.value;
+    endInput.max = toDateInputValue(now);
+    const dateRange = $('#dashboardDateRange');
+    dateRange.hidden = period !== 'range';
+    const start = period === 'range' ? parseDateInput(startInput.value) : getPeriodStart(period);
+    const end = period === 'range'
+      ? parseDateInput(endInput.value, true)
+      : new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+    const inPeriod = value => {
+      const time = new Date(value).getTime();
+      return Number.isFinite(time) && time >= start.getTime() && time <= end.getTime();
+    };
+    const txns = db.transactions.filter(t => t.status !== 'Dibatalkan' && inPeriod(t.date));
     const revenue = txns.reduce((s, t) => s + t.total, 0);
     const cogs = txns.reduce((s, t) => s + t.items.reduce((a, i) => a + (i.cost || 0) * i.qty, 0), 0);
-    const expenses = db.expenses.filter(e => new Date(e.date) >= start).reduce((s, e) => s + e.amount, 0);
+    const expenses = db.expenses.filter(e => inPeriod(e.date)).reduce((s, e) => s + e.amount, 0);
     const netProfit = revenue - cogs - expenses;
     const lowProducts = db.products.filter(p => p.active && !p.service && p.stock <= p.min);
+    const rangeLabel = period === 'range'
+      ? `${start.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })} – ${end.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}`
+      : period === 'week' ? '7 hari terakhir' : period === 'month' ? 'Bulan ini' : 'Hari ini';
+    $('#dashboardSub').textContent = period === 'range'
+      ? `Menampilkan data ${rangeLabel}`
+      : 'Pantau kondisi toko dengan ringkasan yang mudah dibaca';
+    $('#dashboardChartTitle').textContent = `Penjualan · ${rangeLabel}`;
+    $('#dashboardChartSub').textContent = 'Tren omzet dalam periode terpilih';
+    $('#dashboardChartBadge').textContent = rangeLabel;
 
     const cards = [
       ['Penjualan', fmt(revenue), `${txns.length} transaksi`, ''],
@@ -3141,29 +3222,40 @@
       </div>
     `).join('');
 
-    // 7 day chart
-    const days = [];
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      days.push(d);
+    const firstDay = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+    const lastDay = new Date(end.getFullYear(), end.getMonth(), end.getDate());
+    const dayCount = Math.max(1, Math.floor((lastDay - firstDay) / 86400000) + 1);
+    const daysPerBucket = Math.max(1, Math.ceil(dayCount / 12));
+    const buckets = [];
+    for (let offset = 0; offset < dayCount; offset += daysPerBucket) {
+      const bucketStart = new Date(firstDay);
+      bucketStart.setDate(bucketStart.getDate() + offset);
+      const bucketEnd = new Date(firstDay);
+      bucketEnd.setDate(bucketEnd.getDate() + Math.min(offset + daysPerBucket, dayCount) - 1);
+      bucketEnd.setHours(23, 59, 59, 999);
+      const total = txns.filter(t => {
+        const time = new Date(t.date).getTime();
+        return time >= bucketStart.getTime() && time <= bucketEnd.getTime();
+      }).reduce((sum, t) => sum + t.total, 0);
+      const startLabel = bucketStart.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+      const endLabel = bucketEnd.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+      buckets.push({
+        label: daysPerBucket === 1 ? startLabel : `${startLabel}–${endLabel}`,
+        title: `${bucketStart.toLocaleDateString('id-ID')} – ${bucketEnd.toLocaleDateString('id-ID')}: ${fmt(total)}`,
+        total
+      });
     }
-    const vals = days.map(d => {
-      const key = d.toISOString().slice(0, 10);
-      return db.transactions.filter(t => t.status !== 'Dibatalkan' && t.date.slice(0, 10) === key).reduce((s, t) => s + t.total, 0);
-    });
-    const max = Math.max(...vals, 1);
-    const dayLetters = ['M', 'S', 'S', 'R', 'K', 'J', 'S'];
-    $('#salesChart').innerHTML = days.map((d, idx) => `
+    const max = Math.max(...buckets.map(bucket => bucket.total), 1);
+    $('#salesChart').innerHTML = buckets.map((bucket, idx) => `
       <div class="bar-col">
-        <div class="bar-fill ${idx === 6 ? 'hot' : ''}" style="height:${Math.max(8, Math.round(vals[idx] / max * 150))}px" title="${fmt(vals[idx])}"></div>
-        <span class="bar-lbl">${dayLetters[d.getDay()]}</span>
+        <div class="bar-fill ${idx === buckets.length - 1 ? 'hot' : ''}" style="height:${Math.max(8, Math.round(bucket.total / max * 150))}px" title="${esc(bucket.title)}"></div>
+        <span class="bar-lbl">${esc(bucket.label)}</span>
       </div>
     `).join('');
 
     // Best products
     const best = {};
-    db.transactions.filter(t => t.status !== 'Dibatalkan').forEach(t => t.items.forEach(i => {
+    txns.forEach(t => t.items.forEach(i => {
       if (!best[i.name]) best[i.name] = { qty: 0, rev: 0 };
       best[i.name].qty += i.qty;
       best[i.name].rev += i.total;
@@ -3178,7 +3270,7 @@
     `).join('') : '<div class="muted">Belum ada penjualan</div>';
 
     // Recent transactions
-    const rec = db.transactions.slice(0, 4);
+    const rec = [...txns].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 4);
     $('#recentTxnRows').innerHTML = rec.map(t => `
       <tr>
         <td>${fmtTime(t.date)}</td>
@@ -3207,6 +3299,8 @@
     `).join('') || '<tr><td colspan="3" class="muted">Semua stok aman</td></tr>';
   }
   $('#periodSelect').onchange = renderDashboard;
+  $('#dashboardStartDate').onchange = () => updateDashboardDateLimits($('#dashboardStartDate'));
+  $('#dashboardEndDate').onchange = () => updateDashboardDateLimits($('#dashboardEndDate'));
 
   // 3. PRODUK & JASA
   function renderProductsPage() {
