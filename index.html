@@ -25,6 +25,8 @@
       --line: #e4eae3;
       --line-soft: #eff3ee;
       --green: #1f6549;
+      --green-rgb: 31, 101, 73;
+      --accent-text: var(--green);
       --green-dark: #174f38;
       --green2: #e7f2ec;
       --green-mid: #b8d8c6;
@@ -55,7 +57,7 @@
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--green);
-      box-shadow: 0 0 0 3px rgba(31, 101, 73, .12);
+      box-shadow: 0 0 0 3px rgba(var(--green-rgb), .12);
     }
 
     body.logged-out { overflow: hidden; }
@@ -560,7 +562,7 @@
     }
     .product:hover {
       border-color: var(--green-mid);
-      box-shadow: 0 8px 20px rgba(31, 101, 73, .08);
+      box-shadow: 0 8px 20px rgba(var(--green-rgb), .08);
       transform: translateY(-2px);
     }
     .product-art {
@@ -1236,7 +1238,7 @@
         align-items: center;
         justify-content: space-between;
         padding: 0 14px;
-        box-shadow: 0 8px 22px rgba(31, 101, 73, .28);
+        box-shadow: 0 8px 22px rgba(var(--green-rgb), .28);
       }
       .mobile-cart-fab.hidden { display: none; }
       .fab-left { display: flex; align-items: center; gap: 10px; text-align: left; }
@@ -1296,7 +1298,7 @@
         background: var(--green);
         color: #fff;
         margin-top: -12px;
-        box-shadow: 0 4px 12px rgba(31, 101, 73, .3);
+        box-shadow: 0 4px 12px rgba(var(--green-rgb), .3);
       }
 
       /* Mobile More Sheet */
@@ -1439,7 +1441,7 @@
       html[data-color-mode="dark"] .nav button.active,
       html[data-color-mode="dark"] .settings-nav button.active {
         background-color: var(--green2);
-        color: #8ee0ae;
+        color: var(--accent-text);
       }
       html[data-color-mode="dark"] .badge:not(.peach):not(.blue):not(.red):not(.gray),
       html[data-color-mode="dark"] .metric-foot:not(.warn):not(.muted),
@@ -1448,8 +1450,11 @@
       html[data-color-mode="dark"] .rank-num.top,
       html[data-color-mode="dark"] .bottom-nav button.active,
       html[data-color-mode="dark"] .mini-btn:not(.danger):hover {
-        color: #8ee0ae;
+        color: var(--accent-text);
       }
+      html[data-color-mode="dark"] .avatar-circle.green,
+      html[data-color-mode="dark"] .day-card.active .day-count,
+      html[data-color-mode="dark"] .icon-circle-btn:hover { color: var(--accent-text); }
       html[data-color-mode="dark"] .nav-label,
       html[data-color-mode="dark"] .data-table th,
       html[data-color-mode="dark"] .cart-del { color: var(--muted); }
@@ -1466,7 +1471,7 @@
       html[data-color-mode="dark"] .tip-bar.green {
         background-color: var(--green2);
         border-color: var(--green-mid);
-        color: #b8e3c8;
+        color: var(--accent-text);
       }
       html[data-color-mode="dark"] .tip-bar.peach { border-color: #6a4934; }
       html[data-color-mode="dark"] .badge.gray,
@@ -2390,10 +2395,27 @@
   function applyTheme(key) {
     const t = THEMES[key] || THEMES.forest;
     const darkMode = db.store.darkMode === true;
+    const blendHex = (foreground, background, foregroundWeight) => {
+      const foregroundRgb = foreground.match(/[a-f\d]{2}/gi).map(channel => parseInt(channel, 16));
+      const backgroundRgb = background.match(/[a-f\d]{2}/gi).map(channel => parseInt(channel, 16));
+      const channels = foregroundRgb.map((channel, index) =>
+        Math.round(channel * foregroundWeight + backgroundRgb[index] * (1 - foregroundWeight))
+      );
+      return `#${channels.map(channel => channel.toString(16).padStart(2, '0')).join('')}`;
+    };
+    const accentSoft = darkMode ? blendHex(t.primary, '#1b2420', .24) : t.soft;
+    const accentMid = darkMode
+      ? blendHex(t.primary, '#33423a', .55)
+      : blendHex(t.primary, '#ffffff', .24);
+    const accentText = darkMode ? blendHex('#ffffff', t.primary, .55) : t.primary;
+    const accentRgb = t.primary.match(/[a-f\d]{2}/gi).map(channel => parseInt(channel, 16));
     const r = document.documentElement.style;
     r.setProperty('--green', t.primary);
+    r.setProperty('--green-rgb', accentRgb.join(', '));
+    r.setProperty('--accent-text', accentText);
     r.setProperty('--green-dark', t.dark);
-    r.setProperty('--green2', darkMode ? '#22392d' : t.soft);
+    r.setProperty('--green2', accentSoft);
+    r.setProperty('--green-mid', accentMid);
     r.setProperty('--bg', darkMode ? '#111815' : t.bg);
     document.documentElement.dataset.colorMode = darkMode ? 'dark' : 'light';
     const meta = document.querySelector('meta[name="theme-color"]');
