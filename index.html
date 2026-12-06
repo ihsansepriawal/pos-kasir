@@ -964,6 +964,7 @@
       padding: 0;
     }
     .swatch.active { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
+    .setup-theme-label { display: block; margin-top: 12px; color: var(--muted); font-size: 12px; font-weight: 600; }
 
     .receipt-preview {
       background: #f8faf8;
@@ -1972,6 +1973,10 @@
     <h1 id="loginTitle">Selamat datang!</h1>
     <p class="muted" id="loginDescription" style="margin:0 0 16px;font-size:13px">Masuk untuk mengelola kasir &amp; operasional toko.</p>
     <label class="field" id="setupBrandField" hidden><span>Nama aplikasi kasir</span><input id="setupBrand" maxlength="40" placeholder="Contoh: Kasir Toko Saya" autocomplete="organization"></label>
+    <div id="setupThemeField" hidden>
+      <span class="setup-theme-label">Warna tema aplikasi</span>
+      <div class="swatch-row" id="setupThemeSwatches" role="group" aria-label="Pilih warna tema"></div>
+    </div>
     <label class="field"><span>Username</span><input id="loginUsername" autocomplete="username" required placeholder="Masukkan username"></label>
     <label class="field"><span>Password</span><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Masukkan password"></label>
     <div class="login-error" id="loginError"></div>
@@ -2285,13 +2290,29 @@
     $('#loginScreen').classList.add('show');
     if (!db.users.length) {
       $('#setupBrandField').hidden = false;
+      $('#setupThemeField').hidden = false;
       $('#setupBrand').value = db.store.brand || '';
       $('#setupBrand').required = true;
+      $('#setupThemeSwatches').innerHTML = Object.entries(THEMES).map(([key, theme]) => {
+        const selected = db.store.theme === key;
+        return `<button class="swatch${selected ? ' active' : ''}" data-setup-theme="${key}" style="background:${theme.primary}" type="button" title="${esc(theme.name)}" aria-label="${esc(theme.name)}" aria-pressed="${selected}"></button>`;
+      }).join('');
+      $$('[data-setup-theme]').forEach(button => button.onclick = () => {
+        db.store.theme = button.dataset.setupTheme;
+        applyTheme(db.store.theme);
+        save();
+        $$('[data-setup-theme]').forEach(swatch => {
+          const selected = swatch === button;
+          swatch.classList.toggle('active', selected);
+          swatch.setAttribute('aria-pressed', String(selected));
+        });
+      });
       $('#loginTitle').textContent = 'Siapkan aplikasi kasir';
       $('#loginDescription').textContent = 'Tentukan nama aplikasi dan buat akun Admin untuk memulai.';
       $('#loginHint').innerHTML = 'Belum ada akun. Masukkan username dan password (min. 6 karakter) untuk membuat akun <b>Admin</b> pertama.';
     } else {
       $('#setupBrandField').hidden = true;
+      $('#setupThemeField').hidden = true;
       $('#setupBrand').required = false;
       $('#loginTitle').textContent = 'Selamat datang!';
       $('#loginDescription').textContent = 'Masuk untuk mengelola kasir & operasional toko.';
