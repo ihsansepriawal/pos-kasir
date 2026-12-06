@@ -2704,7 +2704,7 @@
           <span class="art-pill">${esc(p.badge || p.category.slice(0, 4).toUpperCase())}</span>
         </div>
         <div class="product-name">${esc(p.name)}</div>
-        <div class="product-meta">${esc(p.category)} · ${p.service ? 'Jasa' : `Stok ${p.stock}`}</div>
+        <div class="product-meta">${esc(p.category)} · ${p.service ? 'Jasa' : `Stok ${p.stock}${p.weighted ? ' kg' : ''}`}</div>
         <div class="product-foot">
           <span class="price">${fmt(p.price)}${p.weighted ? '/kg' : ''}</span>
           <span class="plus">＋</span>
@@ -2726,30 +2726,58 @@
 
   function addToCart(id, weight) {
     const p = db.products.find(x => x.id === id);
-    if (!p) return;
-    if (!p.service && !p.weighted && p.stock <= 0) return toast('Stok produk habis');
+    if (!p) return false;
+    if (!p.service && !p.weighted && p.stock <= 0) { toast('Stok produk habis'); return false; }
     const inCart = db.cart.filter(x => x.id === id).reduce((s, x) => s + x.qty, 0);
-    if (!p.service && !p.weighted && inCart >= p.stock) return toast('Jumlah melebihi stok');
-    if (p.weighted && !weight) { openWeight(p); return; }
+    if (!p.service && !p.weighted && inCart >= p.stock) { toast('Jumlah melebihi stok'); return false; }
+    if (p.weighted && weight == null) { openWeight(p); return false; }
+    if (p.weighted) {
+      const requestedWeight = Number(weight);
+      const availableStock = Number(p.stock);
+      const currentWeight = db.cart.filter(x => x.id === id && x.weight).reduce((s, x) => s + x.qty, 0);
+      if (!Number.isFinite(requestedWeight) || requestedWeight <= 0) {
+        toast('Masukkan berat valid');
+        return false;
+      }
+      if (!Number.isFinite(availableStock)) {
+        toast('Stok produk tidak valid');
+        return false;
+      }
+      if (availableStock <= 0) {
+        toast('Stok produk habis');
+        return false;
+      }
+      if (currentWeight + requestedWeight > availableStock + 1e-9) {
+        const remainingGrams = Math.floor(Math.max(0, availableStock - currentWeight) * 1000 + 1e-9);
+        toast(`Stok tersisa ${remainingGrams} gram`);
+        return false;
+      }
+    }
     const existing = db.cart.find(x => x.id === id && !x.weight);
-    if (p.weighted) db.cart.push({ id, qty: weight, weight: true, note: '' });
+    if (p.weighted) db.cart.push({ id, qty: Number(weight), weight: true, note: '' });
     else if (existing) existing.qty++;
     else db.cart.push({ id, qty: 1, note: '' });
     save();
     drawCart();
     if (innerWidth <= 768) toast(p.name + ' ditambahkan');
+    return true;
   }
 
   function openWeight(p) {
+    if (!p.weighted) return toast('Pilih produk dengan satuan kg untuk dijual berdasarkan gramasi');
+    if (!Number.isFinite(Number(p.stock))) return toast('Stok produk tidak valid');
+    if (Number(p.stock) <= 0) return toast('Stok produk habis');
     modal(`
       <h2>⚖ Jual berdasarkan gramasi</h2>
       <p class="muted" style="font-size:12px">${esc(p.name)} · ${fmt(p.price)}/kg</p>
-      <label class="field"><span>Berat (gram)</span><input id="wGram" type="number" min="1" placeholder="Contoh: 250"></label>
+      <label class="field"><span>Berat (gram)</span><input id="wGram" type="number" min="1" step="1" placeholder="Contoh: 250"></label>
       <div class="modal-actions"><button class="outline-btn" data-close>Batal</button><button class="primary-btn" id="wAdd">Tambahkan</button></div>
     `);
     $('#wAdd').onclick = () => {
       const g = Number($('#wGram').value);
-      if (g > 0) { addToCart(p.id, g / 1000); closeModal(); }
+      if (Number.isInteger(g) && g > 0) {
+        if (addToCart(p.id, g / 1000)) closeModal();
+      }
       else toast('Masukkan berat valid');
     };
   }
@@ -2808,7 +2836,20 @@
 
     $$('[data-qty]').forEach(b => b.onclick = () => {
       const i = db.cart[+b.dataset.qty], d = Number(b.dataset.d);
-      if (i.weight) i.qty = Math.max(0.05, +(i.qty + d * 0.05).toFixed(2));
+      if (i.weight) {
+        const p = db.products.find(x => x.id === i.id);
+        const nextWeight = Math.max(0.001, +(i.qty + d * 0.05).toFixed(3));
+        const currentWeight = db.cart.filter(x => x.id === i.id && x.weight).reduce((s, x) => s + x.qty, 0);
+        if (d > 0 && p) {
+          const availableStock = Number(p.stock);
+          if (!Number.isFinite(availableStock)) return toast('Stok produk tidak valid');
+          if (currentWeight - i.qty + nextWeight > availableStock + 1e-9) {
+            const remainingGrams = Math.floor(Math.max(0, availableStock - currentWeight) * 1000 + 1e-9);
+            return toast(`Stok tersisa ${remainingGrams} gram`);
+          }
+        }
+        i.qty = nextWeight;
+      }
       else i.qty += d;
       if (i.qty <= 0) db.cart.splice(+b.dataset.qty, 1);
       save();
@@ -2848,8 +2889,9 @@
     }
   };
   $('#weightBtn').onclick = () => {
-    const p = db.products.find(x => x.weighted) || db.products.find(x => x.active && !x.service);
+    const p = db.products.find(x => x.active && x.weighted);
     if (p) openWeight(p);
+    else toast('Tambahkan produk dengan satuan kg terlebih dahulu');
   };
   $('#discountBtn').onclick = () => {
     modal(`
@@ -2953,6 +2995,16 @@
 
   function finishSale() {
     const t = totals();
+    const weightedQuantities = new Map();
+    db.cart.filter(i => i.weight).forEach(i => weightedQuantities.set(i.id, (weightedQuantities.get(i.id) || 0) + i.qty));
+    for (const [id, qty] of weightedQuantities) {
+      const p = db.products.find(x => x.id === id);
+      if (p && !p.service) {
+        const availableStock = Number(p.stock);
+        if (!Number.isFinite(availableStock)) return toast(`Stok ${p.name} tidak valid`);
+        if (qty > availableStock + 1e-9) return toast(`Stok ${p.name} tidak mencukupi`);
+      }
+    }
     if (payMethod === 'Tunai' && cashPaid < t.total) return toast('Uang tunai belum mencukupi');
     const cust = db.customers.find(c => c.id === $('#saleCustomer').value);
     if (payMethod === 'Hutang' && !cust) return toast('Pilih pelanggan terlebih dahulu untuk transaksi Hutang');
@@ -2960,7 +3012,7 @@
     const items = db.cart.map(i => {
       const p = db.products.find(x => x.id === i.id);
       if (!p.service) {
-        p.stock = Math.max(0, +(p.stock - i.qty).toFixed(2));
+        p.stock = Math.max(0, +(p.stock - i.qty).toFixed(i.weight ? 3 : 2));
         db.stockMoves.unshift({
           id: 'sm-' + Date.now() + Math.random(),
           date: new Date().toISOString(),
@@ -3275,7 +3327,7 @@
         <label class="field"><span>HPP / Modal (Rp)</span><input id="fCost" type="number" value="${p.cost || 0}"></label>
         <label class="field"><span>Harga jual (Rp)</span><input id="fPrice" type="number" value="${p.price || 0}"></label>
         <label class="field"><span>Satuan</span><select id="fUnit">${['pcs', 'kaleng', 'botol', 'kg', 'sesi', 'malam'].map(u => `<option ${u === p.unit ? 'selected' : ''}>${u}</option>`).join('')}</select></label>
-        <label class="field"><span>Stok</span><input id="fStock" type="number" value="${p.stock || 0}"></label>
+        <label class="field"><span id="fStockLabel">Stok${p.unit === 'kg' ? ' (kg)' : ''}</span><input id="fStock" type="number" step="${p.unit === 'kg' ? 'any' : '1'}" value="${p.stock || 0}"></label>
         <label class="field"><span>Batas minimum</span><input id="fMin" type="number" value="${p.min ?? 5}"></label>
         <label class="field"><span>Label singkat kartu</span><input id="fBadge" value="${esc(p.badge || '')}" maxlength="6"></label>
       </div>
@@ -3296,6 +3348,11 @@
     `);
 
     let tempImage = p.imageId ? await getProductImage(p.imageId) : '';
+    $('#fUnit').onchange = () => {
+      const isWeighted = $('#fUnit').value === 'kg';
+      $('#fStockLabel').textContent = `Stok${isWeighted ? ' (kg)' : ''}`;
+      $('#fStock').step = isWeighted ? 'any' : '1';
+    };
     const renderImgPreview = () => {
       $('#fImgPreview').innerHTML = tempImage ? `<img src="${tempImage}" alt="Preview" style="width:100%;height:100%;object-fit:cover">` : (p.emoji || '🐾');
     };
