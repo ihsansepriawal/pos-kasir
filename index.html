@@ -4102,7 +4102,18 @@
   else showLogin();
 
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    const serviceWorker = navigator.serviceWorker;
+    if (serviceWorker.controller) {
+      serviceWorker.addEventListener('controllerchange', () => {
+        const hasLoginInput = ['#setupBrand', '#loginUsername', '#loginPassword'].some(selector => $(selector).value);
+        if (document.body.classList.contains('logged-out') && !hasLoginInput) location.reload();
+      }, { once: true });
+    }
+    window.addEventListener('load', () => {
+      serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+        .then(registration => registration.update())
+        .catch(error => console.error('Pembaruan aplikasi gagal:', error));
+    });
   }
 })();
 </script>

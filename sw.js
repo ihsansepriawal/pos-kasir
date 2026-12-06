@@ -1,5 +1,5 @@
-const CACHE = "pos-petshop-pwa-v3";
-const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./pet-shop-logo-192.png?v=3", "./pet-shop-logo-512.png?v=3", "./sw.js"];
+const CACHE = "pos-petshop-pwa-v4";
+const ASSETS = ["./?v=4", "./index.html?v=4", "./manifest.webmanifest?v=4", "./pet-shop-logo-192.png?v=3", "./pet-shop-logo-512.png?v=3"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)));
@@ -13,11 +13,11 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
-  event.respondWith(fetch(event.request).then((response) => {
+  event.respondWith(fetch(event.request, { cache: "no-store" }).then((response) => {
     if (response.ok) {
       const copy = response.clone();
       caches.open(CACHE).then((cache) => cache.put(event.request, copy));
     }
     return response;
-  }).catch(async () => (await caches.match(event.request)) || (await caches.match("./index.html"))));
+  }).catch(async () => (await caches.match(event.request, { ignoreSearch: true })) || (await caches.match("./index.html?v=4", { ignoreSearch: true }))));
 });
