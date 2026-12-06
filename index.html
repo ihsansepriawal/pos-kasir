@@ -1039,6 +1039,22 @@
     .field textarea { min-height: 68px; resize: vertical; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .reset-zone { margin-top: 22px; padding: 14px; border: 1px solid #efcbc7; border-radius: 12px; background: #fff8f7; }
+    .reset-zone h4 { margin: 0 0 5px; font-size: 14px; }
+    .reset-choice {
+      display: block;
+      width: 100%;
+      margin-top: 9px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+      text-align: left;
+    }
+    .reset-choice.active { border-color: var(--red); background: #fff8f7; }
+    .reset-choice strong { display: block; font-size: 13px; }
+    .reset-choice span { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; line-height: 1.45; }
 
     .pay-methods { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
     .method {
@@ -2057,6 +2073,18 @@
       tx.onerror = () => rej(tx.error);
     });
   }
+  async function clearProductImages(appLogo = null) {
+    const imageDb = await openImageDB();
+    return new Promise((resolve, reject) => {
+      const tx = imageDb.transaction(IMAGE_STORE, 'readwrite');
+      const store = tx.objectStore(IMAGE_STORE);
+      store.clear();
+      if (appLogo) store.put(appLogo, 'app_logo');
+      tx.oncomplete = () => { IMAGE_CACHE.clear(); resolve(); };
+      tx.onerror = () => reject(tx.error || new Error('Gagal menghapus gambar aplikasi'));
+      tx.onabort = () => reject(tx.error || new Error('Penghapusan gambar dibatalkan'));
+    });
+  }
   async function resolveProductImage(p) {
     if (p.imageId) {
       if (IMAGE_CACHE.has(p.imageId)) return IMAGE_CACHE.get(p.imageId);
@@ -2168,6 +2196,26 @@
       categories: [...DEFAULT_CATEGORIES]
     };
   }
+  function makeEmptySeed() {
+    const seed = makeInitialSeed();
+    return {
+      ...seed,
+      products: [],
+      customers: [],
+      transactions: [],
+      cart: [],
+      discount: 0,
+      tax: 0,
+      users: [],
+      stockMoves: [],
+      bookings: [],
+      openBills: [],
+      debts: [],
+      expenses: [],
+      store: { ...seed.store, name: '', brand: '', phone: '', address: '' },
+      categories: [...DEFAULT_CATEGORIES]
+    };
+  }
 
   let db;
   try {
@@ -2197,6 +2245,21 @@
     catch { toast('Penyimpanan browser penuh'); }
   };
   save();
+  async function resetApplication(mode) {
+    if (mode !== 'data-only' && mode !== 'total') throw new Error('Mode reset tidak dikenal');
+    const appLogo = mode === 'data-only' ? await getProductImage('app_logo') : null;
+    const resetDb = makeEmptySeed();
+    if (mode === 'data-only') {
+      resetDb.store.brand = db.store.brand;
+      resetDb.store.subtitle = db.store.subtitle;
+      resetDb.store.theme = db.store.theme;
+    }
+    await clearProductImages(appLogo);
+    localStorage.setItem(KEY, JSON.stringify(resetDb));
+    sessionStorage.removeItem(SESSION_KEY);
+    sessionStorage.removeItem(PAGE_KEY);
+    location.reload();
+  }
 
   function applyTheme(key) {
     const t = THEMES[key] || THEMES.forest;
@@ -3987,9 +4050,72 @@
           <button class="outline-btn" id="upRestoreBtn" type="button">⇧ Pulihkan dari JSON</button>
           <input id="upRestoreFile" type="file" accept=".json" hidden>
         </div>
+        <div class="reset-zone">
+          <h4>Reset aplikasi</h4>
+          <p class="panel-sub">Reset menghapus akun dan data yang tersimpan di perangkat ini. Unduh backup terlebih dahulu jika masih diperlukan.</p>
+          <button class="outline-btn" id="openResetAppBtn" type="button" style="border-color:var(--red);color:var(--red)">Reset aplikasi</button>
+        </div>
       `;
       $('#dlBackupBtn').onclick = () => { downloadFile(JSON.stringify(db, null, 2), 'ramah-backup.json', 'application/json'); toast('Cadangan diunduh'); };
       $('#upRestoreBtn').onclick = () => $('#upRestoreFile').click();
+      $('#openResetAppBtn').onclick = () => {
+        let selectedMode = '';
+        modal(`
+          <h2>Reset aplikasi</h2>
+          <p class="panel-sub">Pilih data yang ingin dihapus. Reset hanya berlaku di perangkat/browser ini dan akun Admin akan dihapus.</p>
+          <button class="reset-choice" data-reset-mode="data-only" type="button" aria-pressed="false">
+            <strong>Reset data toko saja</strong>
+            <span>Hapus profil toko, akun, produk, pelanggan, transaksi, stok, booking, dan data operasional. Pertahankan nama aplikasi, tema, dan logo.</span>
+          </button>
+          <button class="reset-choice" data-reset-mode="total" type="button" aria-pressed="false">
+            <strong>Reset total</strong>
+            <span>Hapus semua data, akun, nama aplikasi, tema pilihan, logo unggahan, dan gambar produk.</span>
+          </button>
+          <div class="modal-actions">
+            <button class="outline-btn" data-close type="button">Batal</button>
+            <button class="primary-btn" id="continueResetBtn" type="button" disabled>Lanjutkan</button>
+          </div>
+        `);
+        $$('[data-reset-mode]').forEach(button => button.onclick = () => {
+          selectedMode = button.dataset.resetMode;
+          $$('[data-reset-mode]').forEach(choice => {
+            const selected = choice === button;
+            choice.classList.toggle('active', selected);
+            choice.setAttribute('aria-pressed', String(selected));
+          });
+          $('#continueResetBtn').disabled = false;
+        });
+        $('#continueResetBtn').onclick = () => {
+          if (!selectedMode) return;
+          const mode = selectedMode;
+          const resetLabel = mode === 'total' ? 'Reset total' : 'Reset data toko';
+          modal(`
+            <h2>Konfirmasi ${resetLabel.toLowerCase()}</h2>
+            <p class="panel-sub">Tindakan ini tidak dapat dibatalkan. Setelah reset, buat akun Admin baru untuk mulai menggunakan aplikasi.</p>
+            <label class="field"><span>Ketik RESET untuk mengonfirmasi</span><input id="resetConfirmInput" autocomplete="off" placeholder="RESET"></label>
+            <p id="resetError" style="color:var(--red);font-size:12px"></p>
+            <div class="modal-actions">
+              <button class="outline-btn" data-close type="button">Batal</button>
+              <button class="primary-btn" id="confirmResetBtn" type="button" disabled style="background:var(--red)">Hapus data</button>
+            </div>
+          `);
+          $('#resetConfirmInput').oninput = () => {
+            $('#confirmResetBtn').disabled = $('#resetConfirmInput').value.trim().toUpperCase() !== 'RESET';
+          };
+          $('#confirmResetBtn').onclick = async () => {
+            if ($('#resetConfirmInput').value.trim().toUpperCase() !== 'RESET') return;
+            const button = $('#confirmResetBtn');
+            button.disabled = true;
+            try {
+              await resetApplication(mode);
+            } catch (error) {
+              console.error('Reset aplikasi gagal:', error);
+              $('#resetError').textContent = 'Reset gagal. Data utama belum dihapus sepenuhnya. Coba lagi atau muat ulang aplikasi.';
+              button.disabled = false;
+            }
+          };
+        };
+      };
       $('#upRestoreFile').onchange = e => {
         const f = e.target.files[0];
         if (!f) return;
