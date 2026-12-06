@@ -1719,14 +1719,18 @@
       <div class="section-head">
         <div>
           <h2>Produk &amp; jasa</h2>
-          <p>Kelola katalog, harga, HPP, dan ketersediaan produk</p>
+          <p>Kelola katalog, harga, HPP, dan ketersediaan produk. Impor banyak produk dari template CSV di Excel.</p>
         </div>
         <div class="head-actions">
           <button class="outline-btn desktop-only" id="exportProductsBtn" type="button">Ekspor CSV</button>
-          <button class="outline-btn desktop-only" id="importProductsBtn" type="button">Impor</button>
-          <input id="importProductsFile" type="file" accept=".json,.csv" hidden>
+          <button class="outline-btn" id="downloadProductTemplateBtn" type="button">Template CSV</button>
+          <button class="outline-btn" id="importProductsBtn" type="button">Impor produk</button>
+          <input id="importProductsFile" type="file" accept=".json,.csv,text/csv,application/json" hidden>
           <button class="primary-btn" id="addProductBtn" type="button">+ Tambah produk</button>
         </div>
+      </div>
+      <div class="tip-bar green" style="margin:0 0 14px">
+        <span>Kolom wajib: Nama Produk, Kategori, SKU, dan Harga Jual. SKU duplikat akan dilewati saat impor.</span>
       </div>
       <div class="panel">
         <div class="toolbar">
@@ -3348,10 +3352,81 @@
   }
   $('#addProductBtn').onclick = () => editProduct();
   ['productSearch', 'productCategory', 'productStatus'].forEach(id => $('#' + id).oninput = renderProductsPage);
+  function csvCell(value) {
+    return `"${String(value ?? '').replace(/"/g, '""')}"`;
+  }
+  function parseCsv(text) {
+    const source = String(text).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    let delimiter = ',';
+    let commas = 0, semicolons = 0, quoted = false;
+    for (let i = 0; i < source.length; i++) {
+      const char = source[i];
+      if (char === '"' && quoted && source[i + 1] === '"') { i++; continue; }
+      if (char === '"') { quoted = !quoted; continue; }
+      if (!quoted) {
+        if (char === '\n') break;
+        if (char === ',') commas++;
+        if (char === ';') semicolons++;
+      }
+    }
+    if (semicolons > commas) delimiter = ';';
+
+    const rows = [];
+    let row = [], cell = '';
+    quoted = false;
+    for (let i = 0; i < source.length; i++) {
+      const char = source[i];
+      if (char === '"' && quoted && source[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else if (char === '"') {
+        quoted = !quoted;
+      } else if (!quoted && char === delimiter) {
+        row.push(cell);
+        cell = '';
+      } else if (!quoted && char === '\n') {
+        row.push(cell);
+        if (row.some(value => value.trim())) rows.push(row);
+        row = [];
+        cell = '';
+      } else {
+        cell += char;
+      }
+    }
+    if (quoted) throw new Error('CSV memiliki tanda kutip yang belum ditutup.');
+    row.push(cell);
+    if (row.some(value => value.trim())) rows.push(row);
+    return rows;
+  }
+  function parseCsvNumber(value) {
+    let text = String(value || '').trim().replace(/[^\d.,+-]/g, '');
+    if (!text) return NaN;
+    const comma = text.lastIndexOf(',');
+    const dot = text.lastIndexOf('.');
+    let decimalSeparator = '';
+    if (comma >= 0 && dot >= 0) decimalSeparator = comma > dot ? ',' : '.';
+    else if (comma >= 0) decimalSeparator = text.split(',').pop().length === 3 ? '' : ',';
+    else if (dot >= 0) {
+      const plain = text.replace(/^[+-]/, '');
+      decimalSeparator = /^\d{1,3}(?:\.\d{3})+$/.test(plain) ? '' : '.';
+    }
+    if (!decimalSeparator) return Number(text.replace(/[.,]/g, ''));
+    const separatorIndex = text.lastIndexOf(decimalSeparator);
+    const whole = text.slice(0, separatorIndex).replace(/[.,]/g, '');
+    const fraction = text.slice(separatorIndex + 1).replace(/[.,]/g, '');
+    return Number(`${whole}.${fraction}`);
+  }
+  const PRODUCT_CSV_HEADERS = ['Nama Produk', 'Kategori', 'SKU', 'Varian', 'HPP', 'Harga Jual', 'Stok', 'Satuan', 'Batas Minimum'];
   $('#exportProductsBtn').onclick = () => {
-    const rows = [['Nama', 'Kategori', 'SKU', 'HPP', 'Harga', 'Stok', 'Satuan'], ...db.products.map(p => [p.name, p.category, p.sku, p.cost, p.price, p.stock, p.unit])];
-    downloadFile(rows.map(r => r.join(',')).join('\n'), 'pos-produk.csv', 'text/csv');
+    const rows = [PRODUCT_CSV_HEADERS, ...db.products.map(p => [
+      p.name, p.category, p.sku, p.variant || '', p.cost, p.price, p.stock, p.unit, p.min
+    ])];
+    downloadFile(`\uFEFF${rows.map(row => row.map(csvCell).join(';')).join('\r\n')}`, 'pos-produk.csv', 'text/csv;charset=utf-8');
     toast('Katalog produk diekspor');
+  };
+  $('#downloadProductTemplateBtn').onclick = () => {
+    downloadFile(`\uFEFF${PRODUCT_CSV_HEADERS.map(csvCell).join(';')}\r\n`, 'template-produk.csv', 'text/csv;charset=utf-8');
+    toast('Template CSV diunduh. Buka dan isi menggunakan Excel.');
   };
   $('#importProductsBtn').onclick = () => $('#importProductsFile').click();
   $('#importProductsFile').onchange = e => {
@@ -3360,11 +3435,131 @@
     const r = new FileReader();
     r.onload = () => {
       try {
-        const parsed = JSON.parse(r.result);
-        if (Array.isArray(parsed)) { db.products = parsed; save(); renderAll(); toast('Produk diimpor'); }
-      } catch { toast('Gunakan file JSON produk yang valid'); }
+        if (/\.json$/i.test(f.name)) {
+          const parsed = JSON.parse(r.result);
+          if (!Array.isArray(parsed)) throw new Error('File JSON harus berisi daftar produk.');
+          db.products = parsed;
+          save(); renderAll(); toast('Produk JSON diimpor');
+          return;
+        }
+
+        const rows = parseCsv(r.result);
+        if (rows.length < 2) throw new Error('CSV belum berisi baris produk.');
+        const normalizeHeader = value => value.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const headers = rows[0].map(normalizeHeader);
+        const aliases = {
+          name: ['namaproduk', 'nama', 'name', 'productname'],
+          category: ['kategori', 'category'],
+          sku: ['sku', 'barcode', 'kode', 'kodeproduk'],
+          variant: ['varian', 'variant'],
+          cost: ['hpp', 'modal', 'hargamodal', 'cost'],
+          price: ['hargajual', 'harga', 'price'],
+          stock: ['stok', 'stock'],
+          unit: ['satuan', 'unit'],
+          min: ['batasminimum', 'stokminimum', 'minimum', 'min']
+        };
+        const columns = Object.fromEntries(Object.entries(aliases).map(([key, names]) => [
+          key, headers.findIndex(header => names.includes(header))
+        ]));
+        const required = ['name', 'category', 'sku', 'price'];
+        const missing = required.filter(key => columns[key] < 0);
+        if (missing.length) {
+          throw new Error('Kolom wajib tidak ditemukan. Gunakan template CSV yang disediakan.');
+        }
+
+        const products = [], categories = [];
+        const knownCategories = new Set(db.categories.map(category => category.toLowerCase()));
+        const knownSkus = new Set(db.products.map(product => String(product.sku || '').trim().toLowerCase()));
+        const skipped = [];
+        let duplicates = 0;
+        const valueAt = (row, key) => columns[key] < 0 ? '' : String(row[columns[key]] || '').trim();
+        const readNumber = (row, key, fallback) => {
+          const value = valueAt(row, key);
+          return value ? parseCsvNumber(value) : fallback;
+        };
+
+        rows.slice(1).forEach((row, index) => {
+          const rowNumber = index + 2;
+          const name = valueAt(row, 'name');
+          const categoryValue = valueAt(row, 'category');
+          const sku = valueAt(row, 'sku');
+          const price = readNumber(row, 'price', NaN);
+          const cost = readNumber(row, 'cost', 0);
+          const stock = readNumber(row, 'stock', 0);
+          const min = readNumber(row, 'min', 5);
+          const unitValue = valueAt(row, 'unit').toLowerCase() || 'pcs';
+          const allowedUnits = ['pcs', 'kaleng', 'botol', 'kg', 'sesi', 'malam'];
+          let reason = '';
+
+          if (!name || !categoryValue || !sku) reason = 'Nama, kategori, dan SKU wajib diisi.';
+          else if (categoryValue.toLowerCase() === 'semua') reason = 'Kategori "Semua" tidak dapat digunakan.';
+          else if (!Number.isFinite(price) || price <= 0) reason = 'Harga jual harus berupa angka lebih dari 0.';
+          else if (!Number.isFinite(cost) || cost < 0) reason = 'HPP harus berupa angka 0 atau lebih.';
+          else if (!Number.isFinite(stock) || stock < 0) reason = 'Stok harus berupa angka 0 atau lebih.';
+          else if (!Number.isFinite(min) || min < 0) reason = 'Batas minimum harus berupa angka 0 atau lebih.';
+          else if (!allowedUnits.includes(unitValue)) reason = 'Satuan harus pcs, kaleng, botol, kg, sesi, atau malam.';
+
+          const skuKey = sku.toLowerCase();
+          if (!reason && knownSkus.has(skuKey)) {
+            duplicates++;
+            skipped.push({ rowNumber, reason: `SKU "${sku}" sudah ada; baris dilewati.` });
+            return;
+          }
+          if (reason) {
+            skipped.push({ rowNumber, reason });
+            return;
+          }
+
+          const category = db.categories.find(value => value.toLowerCase() === categoryValue.toLowerCase()) || categoryValue;
+          if (!knownCategories.has(category.toLowerCase())) {
+            categories.push(category);
+            knownCategories.add(category.toLowerCase());
+          }
+          knownSkus.add(skuKey);
+          products.push({
+            id: `p-import-${Date.now()}-${index}`,
+            name,
+            category,
+            sku,
+            badge: name.slice(0, 4).toUpperCase(),
+            variant: valueAt(row, 'variant'),
+            cost,
+            price,
+            unit: unitValue,
+            stock,
+            min,
+            color: '#e9f3ea',
+            emoji: '🐾',
+            service: ['grooming', 'penitipan', 'konsultasi'].includes(category.toLowerCase()),
+            weighted: unitValue === 'kg',
+            active: true
+          });
+        });
+
+        db.categories.push(...categories);
+        db.products.push(...products);
+        if (products.length) {
+          save();
+          renderAll();
+        }
+        const invalidCount = skipped.length - duplicates;
+        const details = skipped.slice(0, 8).map(item =>
+          `<li>Baris ${item.rowNumber}: ${esc(item.reason)}</li>`
+        ).join('');
+        modal(`
+          <h2>Hasil impor produk</h2>
+          <p class="panel-sub">${products.length} produk ditambahkan, ${duplicates} SKU duplikat dilewati, dan ${invalidCount} baris tidak valid.</p>
+          ${details ? `<ul style="padding-left:20px;font-size:12px">${details}</ul>` : '<p class="muted">Semua baris berhasil diproses.</p>'}
+          ${skipped.length > 8 ? `<p class="muted">Dan ${skipped.length - 8} baris lainnya dilewati.</p>` : ''}
+          <div class="modal-actions"><button class="primary-btn" data-close type="button">Selesai</button></div>
+        `);
+      } catch (error) {
+        toast(error.message || 'File impor tidak valid. Gunakan CSV template atau JSON produk.');
+      }
     };
+    r.onerror = () => toast('File tidak dapat dibaca.');
     r.readAsText(f);
+    e.target.value = '';
   };
 
   // 4. MANAJEMEN STOK
