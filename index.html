@@ -2909,7 +2909,7 @@
   }
 
   function drawProducts() {
-    const q = posSearch.toLowerCase();
+    const q = posSearch.trim().toLowerCase();
     const list = db.products.filter(p => p.active && (posCategory === 'Semua' || p.category === posCategory) && (!q || [p.name, p.sku, p.category, p.variant].join(' ').toLowerCase().includes(q)));
     $('#productsGrid').innerHTML = list.length ? list.map(p => `
       <button class="product" data-add="${p.id}" type="button">
@@ -2917,7 +2917,7 @@
           <span class="art-pill">${esc(p.badge || p.category.slice(0, 4).toUpperCase())}</span>
         </div>
         <div class="product-name">${esc(p.name)}</div>
-        <div class="product-meta">${esc(p.category)} · ${p.service ? 'Jasa' : `Stok ${p.stock}${p.weighted ? ' kg' : ''}`}</div>
+        <div class="product-meta">${esc(p.sku || p.category)} · ${p.service ? 'Jasa' : `Stok ${p.stock}${p.weighted ? ' kg' : ''}`}</div>
         <div class="product-foot">
           <span class="price">${fmt(p.price)}${p.weighted ? '/kg' : ''}</span>
           <span class="plus">＋</span>
@@ -3084,6 +3084,22 @@
     $('#posTodayBadge').textContent = 'Penjualan hari ini: ' + fmt(todaySum);
   }
 
+  function processBarcodeScan(rawCode) {
+    const code = String(rawCode || '').trim().toLowerCase();
+    if (!code) return false;
+    const exact = db.products.find(p => p.active && String(p.sku || '').trim().toLowerCase() === code);
+    if (exact) {
+      addToCart(exact.id);
+      $('#searchInput').value = '';
+      posSearch = '';
+      drawProducts();
+      toast('Scan: ' + exact.name);
+      return true;
+    }
+    toast(`Kode / SKU "${String(rawCode || '').trim()}" tidak ditemukan`);
+    return false;
+  }
+
   $('#searchInput').oninput = e => {
     posSearch = e.target.value;
     drawProducts();
@@ -3091,17 +3107,33 @@
   $('#searchInput').onkeydown = e => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      const code = $('#searchInput').value.trim().toLowerCase();
-      const exact = db.products.find(p => p.active && String(p.sku || '').toLowerCase() === code);
-      if (exact) {
-        addToCart(exact.id);
-        $('#searchInput').value = '';
-        posSearch = '';
-        drawProducts();
-        toast('Scan: ' + exact.name);
-      }
+      processBarcodeScan($('#searchInput').value);
     }
   };
+
+  // Global hardware barcode scanner support (USB/Bluetooth HID keyboard mode)
+  (() => {
+    let buf = '';
+    let lastKeyTime = 0;
+    document.addEventListener('keydown', e => {
+      if (!$('#page-pos')?.classList.contains('active')) return;
+      if ($('#modalBackdrop')?.classList.contains('show')) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const now = Date.now();
+      if (now - lastKeyTime > 80) buf = '';
+      lastKeyTime = now;
+      if (e.key === 'Enter') {
+        if (buf.length >= 3) {
+          e.preventDefault();
+          processBarcodeScan(buf);
+        }
+        buf = '';
+      } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        buf += e.key;
+      }
+    });
+  })();
   $('#weightBtn').onclick = () => {
     const p = db.products.find(x => x.active && x.weighted);
     if (p) openWeight(p);
