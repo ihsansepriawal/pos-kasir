@@ -4934,6 +4934,7 @@
           <div class="action-btns">
             <button class="mini-btn" data-edit-u="${u.id}" type="button">Edit</button>
             <button class="mini-btn" data-tog-u="${u.id}" ${u.id === currentUser?.id ? 'disabled' : ''} type="button">${u.active ? 'Nonaktif' : 'Aktifkan'}</button>
+            ${u.id !== currentUser?.id ? `<button class="mini-btn danger" data-del-u="${u.id}" type="button">Hapus</button>` : ''}
           </div>
         </td>
       </tr>
@@ -4947,7 +4948,10 @@
         </div>
         <div class="m-card-right">
           <span class="badge ${u.active ? '' : 'gray'}">${u.active ? 'Aktif' : 'Nonaktif'}</span>
-          <div style="margin-top:7px"><button class="mini-btn" data-edit-u="${u.id}" type="button">Edit</button></div>
+          <div class="action-btns" style="margin-top:7px;justify-content:flex-end">
+            <button class="mini-btn" data-edit-u="${u.id}" type="button">Edit</button>
+            ${u.id !== currentUser?.id ? `<button class="mini-btn danger" data-del-u="${u.id}" type="button">Hapus</button>` : ''}
+          </div>
         </div>
       </div>
     `).join('');
@@ -4958,6 +4962,15 @@
       if (!u || u.id === currentUser?.id) return;
       u.active = !u.active;
       save(); renderUsers(); toast('Status pengguna diperbarui');
+    });
+    $$('[data-del-u]').forEach(b => b.onclick = () => {
+      if (currentUser?.role !== 'Admin') return toast('Hanya Admin yang dapat menghapus akun');
+      const u = db.users.find(x => x.id === b.dataset.delU);
+      if (!u || u.id === currentUser?.id) return;
+      if (confirm(`Hapus akun ${u.name} (@${u.username}) secara permanen?`)) {
+        db.users = db.users.filter(x => x.id !== u.id);
+        save(); renderUsers(); toast('Akun pengguna dihapus');
+      }
     });
 
     $('#permissionToggles').innerHTML = PERM_LABELS.map(([key, label]) => `
@@ -4984,6 +4997,9 @@
     $('#saveUBtn').onclick = () => {
       const name = $('#uName').value.trim(), username = $('#uUser').value.trim(), pass = $('#uPass').value, role = $('#uRole').value;
       if (!name || !username || (!id && pass.length < 6)) return toast('Isi nama, username, dan password min. 6 karakter');
+      if (db.users.some(x => x.id !== id && x.username.toLowerCase() === username.toLowerCase())) {
+        return toast('Username sudah digunakan akun lain');
+      }
       if (id) {
         u.name = name; u.username = username; u.role = role;
         if (pass) u.password = pass;
