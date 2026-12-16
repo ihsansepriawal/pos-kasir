@@ -1517,6 +1517,122 @@
         background: rgba(18, 26, 22, .88);
         color: var(--ink);
       }
+      html[data-color-mode="dark"] .printer-section,
+      html[data-color-mode="dark"] .printer-choice-card {
+        background: var(--card);
+        border-color: var(--line);
+      }
+      html[data-color-mode="dark"] .printer-summary-box {
+        background: #17211c;
+        border-color: var(--line);
+      }
+      html[data-color-mode="dark"] .printer-choice-card.active {
+        background: rgba(63, 143, 98, .14);
+        border-color: var(--green);
+      }
+    }
+
+    .printer-stack { display: flex; flex-direction: column; gap: 14px; }
+    .printer-section {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      background: var(--card);
+    }
+    .printer-section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      margin: 0 0 4px;
+    }
+    .printer-section-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 12px;
+      line-height: 1.45;
+    }
+    .printer-summary-box {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .printer-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .printer-btn-row .outline-btn {
+      width: 100%;
+      justify-content: center;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+    }
+    .printer-btn-row .outline-btn:disabled,
+    .printer-full-btn:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+    .printer-full-btn {
+      width: 100%;
+      height: 40px;
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .printer-choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .printer-choice-card {
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: var(--card);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--ink);
+      transition: border-color .15s, background .15s;
+    }
+    .printer-choice-card:hover { border-color: var(--green); }
+    .printer-choice-card.active {
+      border-color: var(--green);
+      background: rgba(45, 106, 79, .06);
+    }
+    .printer-choice-card b { display: block; font-size: 14px; }
+    .printer-choice-card small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .printer-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid var(--green);
+      color: var(--green);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    @media (max-width: 640px) {
+      .printer-btn-row, .printer-choice-grid { grid-template-columns: 1fr; }
     }
 
     @media print {
@@ -2344,6 +2460,15 @@
         darkMode: false,
         receiptFooter: 'Terima kasih sudah berbelanja bersama kami 🐾\nSampai jumpa lagi!',
         paperSize: '58mm',
+        printer: {
+          mode: 'browser',
+          baudRate: 9600,
+          autoPrint: false,
+          autoCut: true,
+          openDrawerAuto: false,
+          drawerPin: 2,
+          deviceName: ''
+        },
         paymentMethods: { Tunai: true, QRIS: true, Transfer: true, Hutang: true },
         autoBackup: true
       },
@@ -2383,7 +2508,11 @@
   db = {
     ...baseSeed,
     ...db,
-    store: { ...baseSeed.store, ...(db.store || {}) },
+    store: {
+      ...baseSeed.store,
+      ...(db.store || {}),
+      printer: { ...baseSeed.store.printer, ...(db.store?.printer || {}) }
+    },
     cashierPermissions: { ...DEFAULT_PERMS, ...(db.cashierPermissions || {}) },
     openBills: Array.isArray(db.openBills) ? db.openBills : [],
     debts: Array.isArray(db.debts) ? db.debts : [],
@@ -2822,6 +2951,7 @@
   }
 
   function drawCart() {
+    db.cart = db.cart.filter(i => db.products.some(p => p.id === i.id));
     const count = db.cart.reduce((s, i) => s + (i.weight ? 1 : i.qty), 0);
     const t = totals();
     $('#cartCount').textContent = `${count} item`;
@@ -2890,9 +3020,9 @@
     const isPos = $('.page.active')?.id === 'page-pos';
     $('#cartFab').classList.toggle('hidden', !db.cart.length || !isPos);
 
-    // Update top today badge
-    const todayStr = new Date().toISOString().slice(0, 10);
-    const todaySum = db.transactions.filter(x => x.status !== 'Dibatalkan' && x.date.slice(0, 10) === todayStr).reduce((s, x) => s + x.total, 0);
+    // Update top today badge (local date)
+    const todayStr = toDateInputValue(new Date());
+    const todaySum = db.transactions.filter(x => x.status !== 'Dibatalkan' && toDateInputValue(new Date(x.date)) === todayStr).reduce((s, x) => s + x.total, 0);
     $('#posTodayBadge').textContent = 'Penjualan hari ini: ' + fmt(todaySum);
   }
 
@@ -3020,15 +3150,20 @@
   }
 
   function finishSale() {
+    if (!db.cart.length) return toast('Keranjang masih kosong');
     const t = totals();
-    const weightedQuantities = new Map();
-    db.cart.filter(i => i.weight).forEach(i => weightedQuantities.set(i.id, (weightedQuantities.get(i.id) || 0) + i.qty));
-    for (const [id, qty] of weightedQuantities) {
+    const requestedByProduct = new Map();
+    for (const item of db.cart) {
+      const p = db.products.find(x => x.id === item.id);
+      if (!p) return toast('Ada produk di keranjang yang sudah dihapus. Muat ulang keranjang.');
+      requestedByProduct.set(item.id, (requestedByProduct.get(item.id) || 0) + item.qty);
+    }
+    for (const [id, qty] of requestedByProduct) {
       const p = db.products.find(x => x.id === id);
       if (p && !p.service) {
         const availableStock = Number(p.stock);
         if (!Number.isFinite(availableStock)) return toast(`Stok ${p.name} tidak valid`);
-        if (qty > availableStock + 1e-9) return toast(`Stok ${p.name} tidak mencukupi`);
+        if (qty > availableStock + 1e-9) return toast(`Stok ${p.name} tidak mencukupi (tersisa ${availableStock})`);
       }
     }
     if (payMethod === 'Tunai' && cashPaid < t.total) return toast('Uang tunai belum mencukupi');
@@ -3092,12 +3227,400 @@
     save();
     closeModal();
     renderAll();
-    showReceipt(sale);
+    showReceipt(sale, { autoPrint: true });
   }
 
-  function showReceipt(s) {
+  // ---- THERMAL PRINTER (BLUETOOTH, SERIAL/COM, WEBUSB) ----
+  const thermalPrinter = (() => {
+    const BLE_SERVICES = [
+      '000018f0-0000-1000-8000-00805f9b34fb',
+      'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
+      '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+      '0000ffe0-0000-1000-8000-00805f9b34fb',
+      '0000ff00-0000-1000-8000-00805f9b34fb',
+      '6e400001-b5a3-f393-e0a9-e50e24dcca9e'
+    ];
+    const BLE_CHARS = [
+      '00002af1-0000-1000-8000-00805f9b34fb',
+      'bef8d6c9-9c21-4c9e-b632-bd58c1009f9f',
+      '49535343-8841-43f4-a8d4-ecbe34729bb3',
+      '0000ffe1-0000-1000-8000-00805f9b34fb',
+      '0000ff02-0000-1000-8000-00805f9b34fb',
+      '6e400002-b5a3-f393-e0a9-e50e24dcca9e'
+    ];
+
+    const state = {
+      type: null, // 'bluetooth' | 'serial' | 'usb'
+      name: '',
+      bleDevice: null,
+      bleChar: null,
+      serialPort: null,
+      usbDevice: null,
+      usbEndpoint: 0,
+      usbInterface: 0,
+      onStatusChange: null
+    };
+
+    const notify = () => {
+      if (typeof state.onStatusChange === 'function') state.onStatusChange(getStatus());
+    };
+
+    function getStatus() {
+      const connected = Boolean(
+        (state.type === 'bluetooth' && state.bleDevice?.gatt?.connected && state.bleChar) ||
+        (state.type === 'serial' && state.serialPort?.writable) ||
+        (state.type === 'usb' && state.usbDevice?.opened)
+      );
+      return {
+        connected,
+        type: connected ? state.type : null,
+        name: connected ? state.name : (db.store.printer?.deviceName || '')
+      };
+    }
+
+    async function disconnect(silent = false) {
+      try {
+        if (state.bleDevice?.gatt?.connected) state.bleDevice.gatt.disconnect();
+      } catch {}
+      try {
+        if (state.serialPort) await state.serialPort.close();
+      } catch {}
+      try {
+        if (state.usbDevice?.opened) {
+          try { await state.usbDevice.releaseInterface(state.usbInterface); } catch {}
+          await state.usbDevice.close();
+        }
+      } catch {}
+      state.type = null;
+      state.name = '';
+      state.bleDevice = null;
+      state.bleChar = null;
+      state.serialPort = null;
+      state.usbDevice = null;
+      state.usbEndpoint = 0;
+      state.usbInterface = 0;
+      notify();
+      if (!silent) toast('Koneksi printer diputus');
+    }
+
+    async function connectBluetooth() {
+      if (!navigator.bluetooth) {
+        throw new Error('Browser ini belum mendukung Web Bluetooth. Gunakan Chrome/Edge di Android atau Desktop (HTTPS/localhost).');
+      }
+      await disconnect(true);
+      const device = await navigator.bluetooth.requestDevice({
+        acceptAllDevices: true,
+        optionalServices: BLE_SERVICES
+      });
+      const server = await device.gatt.connect();
+      const services = await server.getPrimaryServices();
+      let writableChar = null;
+      for (const svc of services) {
+        const chars = await svc.getCharacteristics();
+        const preferred = chars.find(c => BLE_CHARS.includes(c.uuid.toLowerCase()) && (c.properties.write || c.properties.writeWithoutResponse));
+        if (preferred) { writableChar = preferred; break; }
+        const fallback = chars.find(c => c.properties.write || c.properties.writeWithoutResponse);
+        if (fallback && !writableChar) writableChar = fallback;
+      }
+      if (!writableChar) {
+        device.gatt.disconnect();
+        throw new Error('Printer Bluetooth tidak memiliki karakteristik tulis (GATT Write) yang kompatibel.');
+      }
+      device.addEventListener('gattserverdisconnected', () => {
+        if (state.bleDevice === device) {
+          state.type = null;
+          state.bleChar = null;
+          notify();
+        }
+      });
+      state.type = 'bluetooth';
+      state.name = device.name || 'Printer Bluetooth';
+      state.bleDevice = device;
+      state.bleChar = writableChar;
+      db.store.printer.mode = 'bluetooth';
+      db.store.printer.deviceName = state.name;
+      save();
+      notify();
+      return getStatus();
+    }
+
+    async function openSerialPort(port, baudRate) {
+      if (!port.writable) await port.open({ baudRate: Number(baudRate) || 9600 });
+      const info = port.getInfo ? port.getInfo() : {};
+      const label = info.usbVendorId
+        ? `Printer Kabel (VID:${info.usbVendorId.toString(16).toUpperCase()})`
+        : 'Printer Kabel (Serial/COM)';
+      state.type = 'serial';
+      state.name = label;
+      state.serialPort = port;
+      db.store.printer.mode = 'serial';
+      db.store.printer.deviceName = label;
+      save();
+      notify();
+      return getStatus();
+    }
+
+    async function connectSerial(baudRate = db.store.printer?.baudRate || 9600) {
+      if (!navigator.serial) {
+        throw new Error('Browser ini belum mendukung Web Serial. Gunakan Chrome/Edge di Desktop (HTTPS/localhost).');
+      }
+      await disconnect(true);
+      const port = await navigator.serial.requestPort();
+      return openSerialPort(port, baudRate);
+    }
+
+    async function openUsbDevice(device) {
+      if (!device.opened) await device.open();
+      if (device.configuration === null && device.configurations?.length) {
+        await device.selectConfiguration(device.configurations[0].configurationValue);
+      }
+      let targetIface = null;
+      let targetEp = null;
+      const interfaces = device.configuration?.interfaces || [];
+      for (const iface of interfaces) {
+        for (const alt of iface.alternates || []) {
+          const ep = (alt.endpoints || []).find(e => e.direction === 'out' && e.type === 'bulk');
+          if (ep && (alt.interfaceClass === 7 || !targetEp)) {
+            targetIface = { number: iface.interfaceNumber, alternate: alt.alternateSetting };
+            targetEp = ep.endpointNumber;
+            if (alt.interfaceClass === 7) break;
+          }
+        }
+        if (targetIface && targetEp) break;
+      }
+      if (targetIface === null || targetEp === null) {
+        await device.close();
+        throw new Error('Endpoint cetak USB (Bulk OUT) tidak ditemukan pada perangkat ini.');
+      }
+      await device.claimInterface(targetIface.number);
+      if (targetIface.alternate) {
+        try { await device.selectAlternateInterface(targetIface.number, targetIface.alternate); } catch {}
+      }
+      state.type = 'usb';
+      state.name = device.productName || 'Printer Kabel USB';
+      state.usbDevice = device;
+      state.usbInterface = targetIface.number;
+      state.usbEndpoint = targetEp;
+      db.store.printer.mode = 'usb';
+      db.store.printer.deviceName = state.name;
+      save();
+      notify();
+      return getStatus();
+    }
+
+    async function connectUSB() {
+      if (!navigator.usb) {
+        throw new Error('Browser ini belum mendukung WebUSB. Gunakan Chrome/Edge (HTTPS/localhost).');
+      }
+      await disconnect(true);
+      const device = await navigator.usb.requestDevice({ filters: [] });
+      return openUsbDevice(device);
+    }
+
+    async function tryAutoReconnect() {
+      const mode = db.store.printer?.mode;
+      try {
+        if (mode === 'serial' && navigator.serial?.getPorts) {
+          const ports = await navigator.serial.getPorts();
+          if (ports.length) await openSerialPort(ports[0], db.store.printer?.baudRate || 9600);
+        } else if (mode === 'usb' && navigator.usb?.getDevices) {
+          const devices = await navigator.usb.getDevices();
+          if (devices.length) await openUsbDevice(devices[0]);
+        }
+      } catch {
+        // Silent fallback: user can reconnect manually when ready
+      }
+    }
+
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+    async function writeBleChunks(bytes, chunkSize) {
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        const slice = bytes.slice(i, i + chunkSize);
+        if (state.bleChar.properties.writeWithoutResponse && state.bleChar.writeValueWithoutResponse) {
+          await state.bleChar.writeValueWithoutResponse(slice);
+        } else {
+          await state.bleChar.writeValue(slice);
+        }
+        await sleep(12);
+      }
+    }
+
+    async function writeBytes(bytes) {
+      const status = getStatus();
+      if (!status.connected) {
+        throw new Error('Printer belum terhubung. Hubungkan lewat Bluetooth atau Kabel di Pengaturan.');
+      }
+      if (state.type === 'bluetooth') {
+        try {
+          await writeBleChunks(bytes, 100);
+        } catch {
+          await writeBleChunks(bytes, 20);
+        }
+        return;
+      }
+      if (state.type === 'serial') {
+        const writer = state.serialPort.writable.getWriter();
+        try {
+          await writer.write(bytes);
+        } finally {
+          writer.releaseLock();
+        }
+        return;
+      }
+      if (state.type === 'usb') {
+        await state.usbDevice.transferOut(state.usbEndpoint, bytes);
+      }
+    }
+
+    const cleanAscii = str => String(str ?? '')
+      .replace(/×/g, 'x')
+      .replace(/[^\x20-\x7E\n]/g, '')
+      .trim();
+
+    function wrapText(text, width) {
+      const words = cleanAscii(text).split(/\s+/).filter(Boolean);
+      const lines = [];
+      let line = '';
+      for (const w of words) {
+        if (!line) {
+          line = w.length > width ? w.slice(0, width) : w;
+        } else if (line.length + 1 + w.length <= width) {
+          line += ' ' + w;
+        } else {
+          lines.push(line);
+          line = w.length > width ? w.slice(0, width) : w;
+        }
+      }
+      if (line) lines.push(line);
+      return lines.length ? lines : [''];
+    }
+
+    function lrLine(left, right, width) {
+      const l = cleanAscii(left);
+      const r = cleanAscii(right);
+      const space = width - l.length - r.length;
+      if (space >= 1) return l + ' '.repeat(space) + r;
+      const maxL = Math.max(1, width - r.length - 1);
+      return l.slice(0, maxL) + ' ' + r;
+    }
+
+    function encodeEscPos(commands) {
+      const out = [];
+      const pushStr = s => {
+        for (let i = 0; i < s.length; i++) out.push(s.charCodeAt(i) & 0x7F);
+      };
+      for (const cmd of commands) {
+        if (typeof cmd === 'string') pushStr(cmd);
+        else if (Array.isArray(cmd)) out.push(...cmd);
+      }
+      return new Uint8Array(out);
+    }
+
+    function buildReceiptCommands(s) {
+      const w = db.store.paperSize === '80mm' ? 48 : 32;
+      const dash = '-'.repeat(w) + '\n';
+      const cmds = [
+        [0x1B, 0x40],       // ESC @ Initialize
+        [0x1B, 0x61, 0x01], // Center
+        [0x1B, 0x45, 0x01], // Bold ON
+        [0x1D, 0x21, 0x01], // Double height
+        cleanAscii(db.store.name || 'PET SHOP').toUpperCase() + '\n',
+        [0x1D, 0x21, 0x00], // Normal size
+        [0x1B, 0x45, 0x00]  // Bold OFF
+      ];
+      if (db.store.address) wrapText(db.store.address, w).forEach(l => cmds.push(l + '\n'));
+      if (db.store.phone) cmds.push(cleanAscii(db.store.phone) + '\n');
+      cmds.push([0x1B, 0x61, 0x00], dash); // Left align
+      cmds.push(`No       : ${cleanAscii(s.id)}\n`);
+      cmds.push(`Tanggal  : ${cleanAscii(fmtDateTime(s.date))}\n`);
+      cmds.push(`Kasir    : ${cleanAscii(s.cashier)}\n`);
+      cmds.push(`Pelanggan: ${cleanAscii(s.customerName)}\n`);
+      cmds.push(dash);
+
+      for (const i of s.items) {
+        wrapText(i.name, w).forEach(l => cmds.push(l + '\n'));
+        const qtyLabel = i.weight ? `${Math.round(i.qty * 1000)}g` : `${i.qty} x ${fmt(i.price)}`;
+        cmds.push(lrLine('  ' + qtyLabel, fmt(i.total), w) + '\n');
+      }
+      cmds.push(dash);
+      cmds.push(lrLine('Subtotal', fmt(s.subtotal), w) + '\n');
+      if (s.discount) cmds.push(lrLine('Diskon', '-' + fmt(s.discount), w) + '\n');
+      if (s.tax) cmds.push(lrLine('Biaya layanan', fmt(s.tax), w) + '\n');
+      cmds.push([0x1B, 0x45, 0x01]); // Bold ON
+      cmds.push(lrLine('TOTAL', fmt(s.total), w) + '\n');
+      cmds.push([0x1B, 0x45, 0x00]); // Bold OFF
+      cmds.push(lrLine(s.payment, s.payment === 'Tunai' ? fmt(s.cash) : s.status, w) + '\n');
+      if (s.payment === 'Tunai') {
+        cmds.push(lrLine('Kembalian', fmt(Math.max(0, s.cash - s.total)), w) + '\n');
+      }
+      cmds.push(dash);
+      cmds.push([0x1B, 0x61, 0x01]); // Center
+      const footerLines = String(db.store.receiptFooter || '').split('\n');
+      for (const fl of footerLines) {
+        if (fl.trim()) wrapText(fl, w).forEach(l => cmds.push(l + '\n'));
+      }
+      cmds.push('\n\n\n');
+      if (db.store.printer?.autoCut !== false) {
+        cmds.push([0x1D, 0x56, 0x42, 0x00]); // GS V 66 0 Partial cut
+      }
+      return encodeEscPos(cmds);
+    }
+
+    async function printReceipt(s) {
+      const bytes = buildReceiptCommands(s);
+      await writeBytes(bytes);
+    }
+
+    async function printTest() {
+      const w = db.store.paperSize === '80mm' ? 48 : 32;
+      const dash = '-'.repeat(w) + '\n';
+      const st = getStatus();
+      const cmds = [
+        [0x1B, 0x40],
+        [0x1B, 0x61, 0x01],
+        [0x1B, 0x45, 0x01],
+        cleanAscii(db.store.name || 'PET SHOP').toUpperCase() + '\n',
+        [0x1B, 0x45, 0x00],
+        'TES CETAK PRINTER THERMAL\n',
+        dash,
+        [0x1B, 0x61, 0x00],
+        `Koneksi : ${cleanAscii((st.type || '-').toUpperCase())}\n`,
+        `Perangkat: ${cleanAscii(st.name || '-')}\n`,
+        `Kertas  : ${db.store.paperSize || '58mm'} (${w} kolom)\n`,
+        `Waktu   : ${cleanAscii(fmtDateTime(new Date().toISOString()))}\n`,
+        dash,
+        [0x1B, 0x61, 0x01],
+        'Printer siap digunakan!\n\n\n'
+      ];
+      if (db.store.printer?.autoCut !== false) cmds.push([0x1D, 0x56, 0x42, 0x00]);
+      await writeBytes(encodeEscPos(cmds));
+    }
+
+    async function openCashDrawer(pin = db.store.printer?.drawerPin || 2) {
+      const m = Number(pin) === 5 ? 1 : 0;
+      const bytes = new Uint8Array([0x1B, 0x70, m, 0x19, 0xFA]);
+      await writeBytes(bytes);
+    }
+
+    return {
+      getStatus,
+      connectBluetooth,
+      connectSerial,
+      connectUSB,
+      disconnect,
+      printReceipt,
+      printTest,
+      openCashDrawer,
+      tryAutoReconnect,
+      setStatusListener(fn) { state.onStatusChange = fn; }
+    };
+  })();
+
+  function showReceipt(s, opts = {}) {
     if (!s) return;
     const is80 = db.store.paperSize === '80mm';
+    const st = thermalPrinter.getStatus();
     modal(`
       <div class="receipt ${is80 ? 'paper-80' : 'paper-58'}">
         ${cachedLogo ? `<img src="${cachedLogo}" alt="Logo" style="width:38px;height:38px;object-fit:contain;display:block;margin:0 auto 6px;border-radius:8px">` : ''}
@@ -3126,11 +3649,34 @@
         <div class="center" style="font-size:11px;white-space:pre-line">${esc(db.store.receiptFooter || '')}</div>
       </div>
       <div class="modal-actions" style="justify-content:center">
-        <button class="outline-btn" id="printBtn" type="button">Cetak</button>
+        <button class="outline-btn" id="printBtn" type="button">Cetak Struk</button>
         <button class="primary-btn" data-close type="button">Selesai</button>
       </div>
     `);
-    $('#printBtn').onclick = () => window.print();
+    const doThermalPrint = async (isAuto = false) => {
+      const btn = $('#printBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Mencetak...'; }
+      try {
+        await thermalPrinter.printReceipt(s);
+        if (isAuto && s.payment === 'Tunai' && db.store.printer?.openDrawerAuto) {
+          try { await thermalPrinter.openCashDrawer(); } catch {}
+        }
+        toast('Struk berhasil dicetak ke printer');
+      } catch (err) {
+        toast(err?.message || 'Gagal mencetak ke printer', true);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Cetak Struk'; }
+      }
+    };
+    $('#printBtn').onclick = () => {
+      if (thermalPrinter.getStatus().connected) doThermalPrint(false);
+      else window.print();
+    };
+    if (opts.autoPrint && db.store.printer?.autoPrint && st.connected) {
+      doThermalPrint(true);
+    } else if (opts.autoPrint && s.payment === 'Tunai' && db.store.printer?.openDrawerAuto && st.connected) {
+      thermalPrinter.openCashDrawer().catch(() => {});
+    }
   }
 
   // 2. RINGKASAN (DASHBOARD)
@@ -4055,7 +4601,7 @@
     const stat = $('#txnStatus').value || 'all';
     const rows = db.transactions.filter(t =>
       (!q || [t.id, t.customerName, t.cashier].join(' ').toLowerCase().includes(q)) &&
-      (!day || t.date.slice(0, 10) === day) &&
+      (!day || toDateInputValue(new Date(t.date)) === day) &&
       (pay === 'all' || t.payment === pay) &&
       (stat === 'all' || t.status === stat)
     );
@@ -4109,7 +4655,27 @@
       const t = db.transactions.find(x => x.id === b.dataset.void);
       if (t && confirm(`Batalkan transaksi ${t.id}? Stok akan dikembalikan.`)) {
         t.status = 'Dibatalkan';
-        t.items.forEach(i => { const p = db.products.find(x => x.id === i.id || x.sku === i.sku); if (p && !p.service) p.stock += i.qty; });
+        t.items.forEach(i => {
+          const p = db.products.find(x => x.id === i.id || x.sku === i.sku);
+          if (p && !p.service) {
+            p.stock = +(Number(p.stock) + Number(i.qty)).toFixed(i.weight ? 3 : 2);
+            db.stockMoves.unshift({
+              id: 'sm-' + Date.now() + Math.random(),
+              date: new Date().toISOString(),
+              productId: p.id,
+              name: p.name,
+              sku: p.sku,
+              type: 'Pembatalan',
+              qty: +Number(i.qty).toFixed(i.weight ? 3 : 2),
+              after: p.stock,
+              note: `Batal ${t.id}`,
+              user: currentUser?.name?.split(' ')[0] || 'Admin'
+            });
+          }
+        });
+        if (t.payment === 'Hutang') {
+          db.debts = db.debts.filter(d => d.txnId !== t.id);
+        }
         save(); renderAll(); toast('Transaksi dibatalkan');
       }
     });
@@ -4117,7 +4683,7 @@
   ['txnSearch', 'txnDate', 'txnPayment', 'txnStatus'].forEach(id => $('#' + id).oninput = renderTransactions);
   $('#exportBtn').onclick = () => {
     const rows = [['ID', 'Tanggal', 'Pelanggan', 'Pembayaran', 'Total', 'Status'], ...db.transactions.map(t => [t.id, t.date, t.customerName, t.payment, t.total, t.status])];
-    downloadFile(rows.map(r => r.join(',')).join('\n'), 'pos-riwayat-transaksi.csv', 'text/csv');
+    downloadFile(rows.map(r => r.map(csvCell).join(',')).join('\n'), 'pos-riwayat-transaksi.csv', 'text/csv');
     toast('Riwayat diekspor');
   };
 
@@ -4340,7 +4906,7 @@
     $('#reportProductRows').innerHTML = Object.entries(prodMap).sort((a, b) => b[1].rev - a[1].rev).slice(0, 8).map(([name, d]) => `
       <tr>
         <td><b>${esc(name)}</b></td>
-        <td>${d.qty}</td>
+        <td>${Number.isInteger(d.qty) ? d.qty : +d.qty.toFixed(3)}</td>
         <td>${fmt(d.rev)}</td>
         <td><b>${fmt(d.gross)}</b></td>
         <td>${rev ? Math.round(d.rev / rev * 100) : 0}%</td>
@@ -4474,17 +5040,215 @@
         save(); applyBrand(); renderSettings(); toast('Profil toko disimpan');
       };
     } else if (activeSettingsTab === 'receipt') {
+      const pCfg = s.printer || (s.printer = { mode: 'browser', baudRate: 9600, autoPrint: false, autoCut: true, openDrawerAuto: false, drawerPin: 2, deviceName: '' });
+      const st = thermalPrinter.getStatus();
+      const typeLabel = st.type === 'bluetooth' ? 'Bluetooth' : st.type === 'serial' ? 'Kabel Serial/COM' : st.type === 'usb' ? 'Kabel USB' : '';
+      const is80 = s.paperSize === '80mm';
+      const drawerPin = Number(pCfg.drawerPin) === 5 ? 5 : 2;
       body.innerHTML = `
-        <h3>Struk &amp; printer</h3>
-        <p class="panel-sub">Atur ukuran kertas thermal dan catatan kaki struk</p>
-        <label class="field"><span>Ukuran kertas printer</span><select id="setPaper"><option ${s.paperSize === '58mm' ? 'selected' : ''}>58mm</option><option ${s.paperSize === '80mm' ? 'selected' : ''}>80mm</option></select></label>
-        <label class="field"><span>Catatan bawah struk</span><textarea id="setFooter">${esc(s.receiptFooter)}</textarea></label>
-        <div style="display:flex;justify-content:flex-end"><button class="primary-btn" id="saveSetRec" type="button">Simpan</button></div>
+        <h3>Printer &amp; Struk</h3>
+        <p class="panel-sub">Hubungkan printer thermal via Bluetooth atau Kabel, atur lebar kertas, dan laci kasir</p>
+        <div class="printer-stack">
+          <div class="printer-section">
+            <div class="printer-summary-box">
+              <div>
+                <div style="font-size:12px;color:var(--muted)">Printer struk</div>
+                <div style="font-size:14px;font-weight:600;margin-top:2px">
+                  ${st.connected
+                    ? `${esc(st.name)} <span class="badge" style="margin-left:6px">${esc(typeLabel)}</span>`
+                    : `<span class="muted">Belum dipilih</span>${pCfg.deviceName ? ` <small class="muted" style="font-weight:400">(Terakhir: ${esc(pCfg.deviceName)})</small>` : ''}`}
+                </div>
+              </div>
+              ${st.connected ? `<button class="outline-btn" id="btnDisconnectPrinter" type="button" style="height:34px;font-size:12px">Putuskan</button>` : ''}
+            </div>
+            <div class="printer-btn-row">
+              <button class="outline-btn" id="btnFindPrinter" type="button">🖨️ Cari printer</button>
+              <button class="outline-btn" id="btnTestPrint" type="button" ${st.connected ? '' : 'disabled'}>✓ Tes cetak</button>
+            </div>
+            <p class="printer-section-sub" style="margin:10px 0 0">
+              Printer USB: pasang driver di Windows terlebih dahulu atau pilih USB/Serial. Printer Bluetooth: hubungkan via Bluetooth atau pilih port COM-nya di sini.
+            </p>
+          </div>
+
+          <div class="printer-section">
+            <div class="printer-section-title">Ukuran kertas</div>
+            <p class="printer-section-sub">Sesuaikan dengan kertas yang digunakan printer Anda. Pilihan yang salah dapat memotong struk atau menyisakan ruang kosong.</p>
+            <div class="printer-choice-grid">
+              <button type="button" class="printer-choice-card ${!is80 ? 'active' : ''}" data-paper-pick="58mm">
+                <div>
+                  <b>58 mm</b>
+                  <small>32 karakter per baris</small>
+                </div>
+                ${!is80 ? '<span class="printer-check">✓</span>' : ''}
+              </button>
+              <button type="button" class="printer-choice-card ${is80 ? 'active' : ''}" data-paper-pick="80mm">
+                <div>
+                  <b>80 mm</b>
+                  <small>48 karakter per baris</small>
+                </div>
+                ${is80 ? '<span class="printer-check">✓</span>' : ''}
+              </button>
+            </div>
+          </div>
+
+          <div class="printer-section">
+            <label class="toggle-row" style="border:0;padding:0;margin:0">
+              <div>
+                <div style="font-weight:700;font-size:14px">Cetak struk otomatis</div>
+                <div class="muted" style="font-size:12px;margin-top:2px">Struk langsung dicetak ke printer utama tepat setelah transaksi selesai.</div>
+              </div>
+              <label class="switch"><input type="checkbox" id="setAutoPrint" ${pCfg.autoPrint ? 'checked' : ''}><span class="slider"></span></label>
+            </label>
+          </div>
+
+          <div class="printer-section">
+            <div class="printer-section-title">🗃️ Laci kasir (Cash drawer)</div>
+            <p class="printer-section-sub">Untuk laci uang yang terhubung ke port RJ11 (biasanya berlabel DK) pada printer. Printer tanpa port ini tidak terpengaruh.</p>
+            <label class="toggle-row" style="border:0;padding:0 0 12px;margin:0">
+              <div>
+                <div style="font-weight:600;font-size:13px">Buka laci otomatis</div>
+                <div class="muted" style="font-size:12px;margin-top:2px">Laci terbuka saat struk pembayaran tunai dicetak dari Kasir. Cetak ulang dari Riwayat tidak membuka laci.</div>
+              </div>
+              <label class="switch"><input type="checkbox" id="setOpenDrawerAuto" ${pCfg.openDrawerAuto ? 'checked' : ''}><span class="slider"></span></label>
+            </label>
+            <div style="font-weight:600;font-size:13px;margin-bottom:2px">Pin laci</div>
+            <p class="printer-section-sub" style="margin-bottom:8px">Sebagian besar laci memakai Pin 2. Coba Pin 5 jika laci tidak terbuka.</p>
+            <div class="printer-choice-grid">
+              <button type="button" class="printer-choice-card ${drawerPin === 2 ? 'active' : ''}" data-pin-pick="2">
+                <div><b>Pin 2</b></div>
+                ${drawerPin === 2 ? '<span class="printer-check">✓</span>' : ''}
+              </button>
+              <button type="button" class="printer-choice-card ${drawerPin === 5 ? 'active' : ''}" data-pin-pick="5">
+                <div><b>Pin 5</b></div>
+                ${drawerPin === 5 ? '<span class="printer-check">✓</span>' : ''}
+              </button>
+            </div>
+            <button class="outline-btn printer-full-btn" id="btnTestDrawer" type="button" ${st.connected ? '' : 'disabled'}>🗃️ Tes buka laci</button>
+          </div>
+
+          <div class="printer-section">
+            <div class="printer-section-title">Catatan struk &amp; pemotong kertas</div>
+            <label class="toggle-row" style="border:0;padding:6px 0 12px;margin:0">
+              <div>
+                <div style="font-weight:600;font-size:13px">Potong kertas otomatis (Auto-cut ESC/POS)</div>
+                <div class="muted" style="font-size:12px;margin-top:2px">Kirim perintah potong kertas setelah selesai mencetak.</div>
+              </div>
+              <label class="switch"><input type="checkbox" id="setAutoCut" ${pCfg.autoCut !== false ? 'checked' : ''}><span class="slider"></span></label>
+            </label>
+            <label class="field" style="margin-bottom:10px"><span>Catatan bawah struk</span><textarea id="setFooter">${esc(s.receiptFooter)}</textarea></label>
+            <div style="display:flex;justify-content:flex-end"><button class="primary-btn" id="saveSetRec" type="button">Simpan catatan</button></div>
+          </div>
+        </div>
       `;
+
+      const openFindPrinterModal = () => {
+        modal(`
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px">
+            <h3 style="margin:0">Cari &amp; Hubungkan Printer</h3>
+            <button class="outline-btn" data-close type="button" style="width:32px;height:32px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0" aria-label="Tutup">✕</button>
+          </div>
+          <p class="muted" style="font-size:12px;margin:0 0 14px;line-height:1.45">Pilih metode koneksi sesuai jenis printer thermal Anda (Chrome/Edge melalui HTTPS atau localhost).</p>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <button class="printer-choice-card" id="pickBT" type="button" style="width:100%">
+              <div>
+                <b>🔵 Bluetooth (Web Bluetooth)</b>
+                <small>Untuk printer thermal BLE (Xprinter, Zjiang, EppOS, Rongta, dll.)</small>
+              </div>
+              <span style="color:var(--muted);font-size:16px">›</span>
+            </button>
+            <div class="printer-section" style="padding:12px 14px;border-radius:12px">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+                <div>
+                  <b style="font-size:14px;display:block">🔌 Kabel / Port COM (Web Serial)</b>
+                  <small class="muted" style="font-size:11px;display:block;margin-top:2px">Untuk kabel USB-Serial atau Bluetooth SPP via port COM</small>
+                </div>
+                <select id="pickBaud" style="height:34px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--card);color:var(--ink);font-size:12px">
+                  ${[9600, 19200, 38400, 115200].map(b => `<option value="${b}" ${Number(pCfg.baudRate || 9600) === b ? 'selected' : ''}>${b} bps</option>`).join('')}
+                </select>
+              </div>
+              <button class="primary-btn" id="pickSerial" type="button" style="width:100%;height:38px">Pilih Port Serial / COM</button>
+            </div>
+            <button class="printer-choice-card" id="pickUSB" type="button" style="width:100%">
+              <div>
+                <b>🔗 Kabel USB Langsung (WebUSB)</b>
+                <small>Untuk printer USB dengan akses WebUSB langsung</small>
+              </div>
+              <span style="color:var(--muted);font-size:16px">›</span>
+            </button>
+          </div>
+          <div class="modal-actions" style="margin-top:14px"><button class="outline-btn" data-close type="button">Tutup</button></div>
+        `);
+        const runConnect = async (fn, btnId) => {
+          const b = $(btnId);
+          if (b) b.disabled = true;
+          try {
+            const res = await fn();
+            closeModal();
+            toast(`Terhubung ke ${res.name}`);
+            renderSettings();
+          } catch (err) {
+            if (err?.name !== 'NotFoundError') toast(err?.message || 'Gagal menghubungkan printer', true);
+            if (b) b.disabled = false;
+          }
+        };
+        $('#pickBT').onclick = () => runConnect(() => thermalPrinter.connectBluetooth(), '#pickBT');
+        $('#pickSerial').onclick = () => {
+          pCfg.baudRate = Number($('#pickBaud').value) || 9600;
+          save();
+          runConnect(() => thermalPrinter.connectSerial(pCfg.baudRate), '#pickSerial');
+        };
+        $('#pickUSB').onclick = () => runConnect(() => thermalPrinter.connectUSB(), '#pickUSB');
+      };
+
+      $('#btnFindPrinter').onclick = openFindPrinterModal;
+      if ($('#btnDisconnectPrinter')) {
+        $('#btnDisconnectPrinter').onclick = async () => {
+          await thermalPrinter.disconnect();
+          renderSettings();
+        };
+      }
+      if ($('#btnTestPrint')) {
+        $('#btnTestPrint').onclick = async () => {
+          const btn = $('#btnTestPrint');
+          btn.disabled = true; btn.textContent = 'Mencetak...';
+          try {
+            await thermalPrinter.printTest();
+            toast('Tes cetak dikirim ke printer');
+          } catch (err) {
+            toast(err?.message || 'Gagal tes cetak', true);
+          } finally {
+            btn.disabled = false; btn.textContent = '✓ Tes cetak';
+          }
+        };
+      }
+      if ($('#btnTestDrawer')) {
+        $('#btnTestDrawer').onclick = async () => {
+          const btn = $('#btnTestDrawer');
+          btn.disabled = true; btn.textContent = 'Membuka laci...';
+          try {
+            await thermalPrinter.openCashDrawer(pCfg.drawerPin);
+            toast('Perintah buka laci dikirim');
+          } catch (err) {
+            toast(err?.message || 'Gagal membuka laci', true);
+          } finally {
+            btn.disabled = false; btn.textContent = '🗃️ Tes buka laci';
+          }
+        };
+      }
+      $$('[data-paper-pick]').forEach(btn => btn.onclick = () => {
+        s.paperSize = btn.dataset.paperPick;
+        save(); renderSettings(); toast(`Ukuran kertas diubah ke ${s.paperSize}`);
+      });
+      $$('[data-pin-pick]').forEach(btn => btn.onclick = () => {
+        pCfg.drawerPin = Number(btn.dataset.pinPick);
+        save(); renderSettings(); toast(`Pin laci diubah ke Pin ${pCfg.drawerPin}`);
+      });
+      $('#setAutoPrint').onchange = () => { pCfg.autoPrint = $('#setAutoPrint').checked; save(); };
+      $('#setOpenDrawerAuto').onchange = () => { pCfg.openDrawerAuto = $('#setOpenDrawerAuto').checked; save(); };
+      $('#setAutoCut').onchange = () => { pCfg.autoCut = $('#setAutoCut').checked; save(); };
       $('#saveSetRec').onclick = () => {
-        s.paperSize = $('#setPaper').value;
         s.receiptFooter = $('#setFooter').value;
-        save(); toast('Pengaturan struk disimpan');
+        save(); toast('Catatan struk disimpan');
       };
     } else if (activeSettingsTab === 'payments') {
       body.innerHTML = `
@@ -4734,6 +5498,13 @@
 
   if (currentUser) establishSession(currentUser);
   else showLogin();
+
+  thermalPrinter.setStatusListener(() => {
+    if (document.body && activeSettingsTab === 'receipt' && $('#settingsPage')?.classList.contains('active')) {
+      renderSettings();
+    }
+  });
+  thermalPrinter.tryAutoReconnect();
 
   if ('serviceWorker' in navigator) {
     const serviceWorker = navigator.serviceWorker;
