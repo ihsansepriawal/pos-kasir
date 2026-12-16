@@ -1689,6 +1689,8 @@
         padding: 0 !important;
       }
       .modal {
+        background: #fff !important;
+        color: #000 !important;
         box-shadow: none !important;
         border: 0 !important;
         border-radius: 0 !important;
@@ -2452,12 +2454,12 @@
     const iso = (offsetMin = 0) => new Date(now + offsetMin * 60000).toISOString();
     return {
       products: [
-        { id: 'p1', name: 'Me-O Adult Tuna', category: 'Makanan', sku: '10000001', badge: 'ME-O', variant: 'Makanan kering', cost: 42000, price: 55000, unit: 'pcs', stock: 18, min: 5, color: '#fdf0e4', emoji: '🐱', service: false, weighted: false, active: true },
-        { id: 'p2', name: 'Snack Salmon Bites', category: 'Makanan', sku: '10000002', badge: 'PET', variant: 'Camilan kucing', cost: 17000, price: 28000, unit: 'pcs', stock: 26, min: 6, color: '#e9f3ea', emoji: '🐟', service: false, weighted: false, active: true },
-        { id: 'p3', name: 'Shampoo Anti Kutu', category: 'Perawatan', sku: '14000001', badge: 'CARE', variant: '250 ml', cost: 24000, price: 39000, unit: 'botol', stock: 3, min: 5, color: '#f3eaf5', emoji: '🧴', service: false, weighted: false, active: true },
-        { id: 'p4', name: 'Pasir Kucing 5 Liter', category: 'Aksesoris', sku: '11000001', badge: '5L', variant: 'Wangi lavender', cost: 21000, price: 32000, unit: 'pcs', stock: 10, min: 4, color: '#e7f0fa', emoji: '🪣', service: false, weighted: false, active: true },
-        { id: 'p5', name: 'Vitamin Bulu Sehat', category: 'Vitamin', sku: '13000001', badge: 'VIT', variant: '30 kapsul', cost: 24000, price: 35000, unit: 'botol', stock: 7, min: 5, color: '#f7f2dc', emoji: '💊', service: false, weighted: false, active: true },
-        { id: 'p6', name: 'Grooming Mandi', category: 'Grooming', sku: '15000001', badge: 'JASA', variant: 'Mandi lengkap', cost: 25000, price: 65000, unit: 'sesi', stock: 99, min: 0, color: '#fdf0e4', emoji: '✂️', service: true, weighted: false, active: true }
+        { id: 'p1', name: 'Me-O Adult Tuna', category: 'Makanan', sku: 'SKU-0001', badge: 'ME-O', variant: 'Makanan kering', cost: 42000, price: 55000, unit: 'pcs', stock: 18, min: 5, color: '#fdf0e4', emoji: '🐱', service: false, weighted: false, active: true },
+        { id: 'p2', name: 'Snack Salmon Bites', category: 'Makanan', sku: 'SKU-0002', badge: 'PET', variant: 'Camilan kucing', cost: 17000, price: 28000, unit: 'pcs', stock: 26, min: 6, color: '#e9f3ea', emoji: '🐟', service: false, weighted: false, active: true },
+        { id: 'p3', name: 'Shampoo Anti Kutu', category: 'Perawatan', sku: 'SKU-0003', badge: 'CARE', variant: '250 ml', cost: 24000, price: 39000, unit: 'botol', stock: 3, min: 5, color: '#f3eaf5', emoji: '🧴', service: false, weighted: false, active: true },
+        { id: 'p4', name: 'Pasir Kucing 5 Liter', category: 'Aksesoris', sku: 'SKU-0004', badge: '5L', variant: 'Wangi lavender', cost: 21000, price: 32000, unit: 'pcs', stock: 10, min: 4, color: '#e7f0fa', emoji: '🪣', service: false, weighted: false, active: true },
+        { id: 'p5', name: 'Vitamin Bulu Sehat', category: 'Vitamin', sku: 'SKU-0005', badge: 'VIT', variant: '30 kapsul', cost: 24000, price: 35000, unit: 'botol', stock: 7, min: 5, color: '#f7f2dc', emoji: '💊', service: false, weighted: false, active: true },
+        { id: 'p6', name: 'Grooming Mandi', category: 'Grooming', sku: 'SKU-0006', badge: 'JASA', variant: 'Mandi lengkap', cost: 25000, price: 65000, unit: 'sesi', stock: 99, min: 0, color: '#fdf0e4', emoji: '✂️', service: true, weighted: false, active: true }
       ],
       customers: [
         { id: 'c1', name: 'Nadia Putri', phone: '0812-3456-7890', notes: 'Alergi ayam', pets: [{ name: 'Mochi', type: 'Kucing', breed: 'Persia', age: '2 thn' }] },
@@ -2465,17 +2467,17 @@
         { id: 'c3', name: 'Citra Lestari', phone: '0821-7712-3309', notes: 'Kontrol rutin', pets: [{ name: 'Oreo', type: 'Kelinci', breed: 'Lop', age: '1 thn' }] }
       ],
       transactions: [
-        { id: 'RMH-031284', date: iso(-45), cashier: 'Nisa Rahma', customerId: 'c1', customerName: 'Nadia Putri', items: [{ id: 'p1', name: 'Me-O Adult Tuna', sku: '10000001', qty: 1, price: 55000, cost: 42000, total: 55000 }, { id: 'p2', name: 'Snack Salmon Bites', sku: '10000002', qty: 2, price: 28000, cost: 17000, total: 56000 }, { id: 'p6', name: 'Grooming Mandi', sku: '15000001', qty: 1, price: 65000, cost: 25000, total: 65000 }], subtotal: 176000, discount: 0, tax: 0, total: 176000, payment: 'Tunai', status: 'Selesai', cash: 200000 },
-        { id: 'RMH-031283', date: iso(-90), cashier: 'Ayu Lestari', customerId: 'c2', customerName: 'Bima Santoso', items: [{ id: 'p3', name: 'Shampoo Anti Kutu', sku: '14000001', qty: 1, price: 39000, cost: 24000, total: 39000 }, { id: 'p4', name: 'Pasir Kucing 5 Liter', sku: '11000001', qty: 1, price: 32000, cost: 21000, total: 32000 }], subtotal: 71000, discount: 0, tax: 0, total: 71000, payment: 'QRIS', status: 'Selesai', cash: 0 },
-        { id: 'RMH-031282', date: iso(-160), cashier: 'Nisa Rahma', customerId: '', customerName: 'Pelanggan umum', items: [{ id: 'p6', name: 'Grooming Mandi', sku: '15000001', qty: 1, price: 65000, cost: 25000, total: 65000 }], subtotal: 65000, discount: 0, tax: 0, total: 65000, payment: 'Tunai', status: 'Selesai', cash: 65000 }
+        { id: 'TRX-031284', date: iso(-45), cashier: 'Nisa Rahma', customerId: 'c1', customerName: 'Nadia Putri', items: [{ id: 'p1', name: 'Me-O Adult Tuna', sku: 'SKU-0001', qty: 1, price: 55000, cost: 42000, total: 55000 }, { id: 'p2', name: 'Snack Salmon Bites', sku: 'SKU-0002', qty: 2, price: 28000, cost: 17000, total: 56000 }, { id: 'p6', name: 'Grooming Mandi', sku: 'SKU-0006', qty: 1, price: 65000, cost: 25000, total: 65000 }], subtotal: 176000, discount: 0, tax: 0, total: 176000, payment: 'Tunai', status: 'Selesai', cash: 200000 },
+        { id: 'TRX-031283', date: iso(-90), cashier: 'Ayu Lestari', customerId: 'c2', customerName: 'Bima Santoso', items: [{ id: 'p3', name: 'Shampoo Anti Kutu', sku: 'SKU-0003', qty: 1, price: 39000, cost: 24000, total: 39000 }, { id: 'p4', name: 'Pasir Kucing 5 Liter', sku: 'SKU-0004', qty: 1, price: 32000, cost: 21000, total: 32000 }], subtotal: 71000, discount: 0, tax: 0, total: 71000, payment: 'QRIS', status: 'Selesai', cash: 0 },
+        { id: 'TRX-031282', date: iso(-160), cashier: 'Nisa Rahma', customerId: '', customerName: 'Pelanggan umum', items: [{ id: 'p6', name: 'Grooming Mandi', sku: 'SKU-0006', qty: 1, price: 65000, cost: 25000, total: 65000 }], subtotal: 65000, discount: 0, tax: 0, total: 65000, payment: 'Tunai', status: 'Selesai', cash: 65000 }
       ],
       cart: [],
       discount: 0,
       tax: 0,
       users: [],
       stockMoves: [
-        { id: 'sm1', date: iso(-120), productId: 'p1', name: 'Me-O Adult Tuna', sku: '10000001', type: 'Barang masuk', qty: 12, after: 18, note: 'Restock mingguan', user: 'Nisa' },
-        { id: 'sm2', date: iso(-90), productId: 'p3', name: 'Shampoo Anti Kutu', sku: '14000001', type: 'Penjualan', qty: -1, after: 3, note: 'RMH-031283', user: 'Ayu' }
+        { id: 'sm1', date: iso(-120), productId: 'p1', name: 'Me-O Adult Tuna', sku: 'SKU-0001', type: 'Barang masuk', qty: 12, after: 18, note: 'Restock mingguan', user: 'Nisa' },
+        { id: 'sm2', date: iso(-90), productId: 'p3', name: 'Shampoo Anti Kutu', sku: 'SKU-0003', type: 'Penjualan', qty: -1, after: 3, note: 'TRX-031283', user: 'Ayu' }
       ],
       bookings: [
         { id: 'BK-101', date: iso(60), customerId: 'c1', customerName: 'Nadia Putri', pet: 'Mochi', serviceId: 'p6', service: 'Grooming Mandi', price: 65000, note: 'Air hangat', status: 'Terjadwal' },
@@ -2485,8 +2487,8 @@
         { id: 'OB-101', createdAt: iso(-25), customerId: 'c1', customerName: 'Mochi · Nadia Putri', items: [{ id: 'p1', qty: 2 }, { id: 'p6', qty: 1 }], discount: 0, tax: 0, total: 175000 }
       ],
       debts: [
-        { id: 'DB-101', txnId: 'RMH-031190', customerId: 'c1', customerName: 'Nadia Putri', totalBill: 420000, paid: 200000, remaining: 220000, createdAt: iso(-2880), payments: [] },
-        { id: 'DB-102', txnId: 'RMH-031172', customerId: 'c2', customerName: 'Bima Santoso', totalBill: 680000, paid: 480000, remaining: 200000, createdAt: iso(-4320), payments: [] }
+        { id: 'DB-101', txnId: 'TRX-031190', customerId: 'c1', customerName: 'Nadia Putri', totalBill: 420000, paid: 200000, remaining: 220000, createdAt: iso(-2880), payments: [] },
+        { id: 'DB-102', txnId: 'TRX-031172', customerId: 'c2', customerName: 'Bima Santoso', totalBill: 680000, paid: 480000, remaining: 200000, createdAt: iso(-4320), payments: [] }
       ],
       expenses: [
         { id: 'EX-101', date: iso(-1440), title: 'Listrik & Air Toko', category: 'Operasional', amount: 645000, note: 'Tagihan bulan ini', user: 'Nisa' },
@@ -2568,6 +2570,18 @@
   };
   if (db.store.name === 'Ramah Petshop') db.store.name = 'Pet Shop';
   if (String(db.store.brand || '').trim().toLowerCase() === 'ramah') db.store.brand = '';
+  const LEGACY_SKU_MAP = {
+    '10000001': 'SKU-0001',
+    '10000002': 'SKU-0002',
+    '14000001': 'SKU-0003',
+    '11000001': 'SKU-0004',
+    '13000001': 'SKU-0005',
+    '15000001': 'SKU-0006'
+  };
+  db.products.forEach(p => { if (LEGACY_SKU_MAP[p.sku]) p.sku = LEGACY_SKU_MAP[p.sku]; });
+  db.stockMoves.forEach(sm => { if (LEGACY_SKU_MAP[sm.sku]) sm.sku = LEGACY_SKU_MAP[sm.sku]; });
+  db.transactions.forEach(t => { if (String(t.id || '').startsWith('RMH-')) t.id = 'TRX-' + t.id.slice(4); });
+  db.debts.forEach(d => { if (String(d.txnId || '').startsWith('RMH-')) d.txnId = 'TRX-' + d.txnId.slice(4); });
 
   const save = () => {
     try { localStorage.setItem(KEY, JSON.stringify(db)); }
@@ -3235,7 +3249,7 @@
     });
 
     const sale = {
-      id: 'RMH-' + Date.now().toString().slice(-6),
+      id: 'TRX-' + Date.now().toString().slice(-6),
       date: new Date().toISOString(),
       cashier: currentUser?.name || 'Admin',
       customerId: cust?.id || '',
@@ -3299,9 +3313,11 @@
       bleDevice: null,
       bleChar: null,
       serialPort: null,
+      serialWriter: null,
       usbDevice: null,
       usbEndpoint: 0,
       usbInterface: 0,
+      writeChain: Promise.resolve(),
       onStatusChange: null
     };
 
@@ -3327,6 +3343,11 @@
         if (state.bleDevice?.gatt?.connected) state.bleDevice.gatt.disconnect();
       } catch {}
       try {
+        if (state.serialWriter) {
+          try { await state.serialWriter.abort(); } catch {}
+          try { state.serialWriter.releaseLock(); } catch {}
+          state.serialWriter = null;
+        }
         if (state.serialPort) await state.serialPort.close();
       } catch {}
       try {
@@ -3340,6 +3361,7 @@
       state.bleDevice = null;
       state.bleChar = null;
       state.serialPort = null;
+      state.serialWriter = null;
       state.usbDevice = null;
       state.usbEndpoint = 0;
       state.usbInterface = 0;
@@ -3490,31 +3512,59 @@
       }
     }
 
-    async function writeBytes(bytes) {
-      const status = getStatus();
-      if (!status.connected) {
-        throw new Error('Printer belum terhubung. Hubungkan lewat Bluetooth atau Kabel di Pengaturan.');
+    async function writeSerialWithTimeout(bytes, timeoutMs = 8000) {
+      const writable = state.serialPort?.writable;
+      if (!writable) throw new Error('Port Serial tidak tersedia.');
+      if (writable.locked && !state.serialWriter) {
+        throw new Error('Port Serial sedang sibuk/terkunci. Putuskan lalu hubungkan ulang printer.');
       }
-      if (state.type === 'bluetooth') {
-        try {
-          await writeBleChunks(bytes, 100);
-        } catch {
-          await writeBleChunks(bytes, 20);
+      const writer = state.serialWriter || writable.getWriter();
+      state.serialWriter = writer;
+      let timer;
+      try {
+        const writeTask = (async () => {
+          for (let i = 0; i < bytes.length; i += 256) {
+            await writer.write(bytes.slice(i, i + 256));
+          }
+        })();
+        const timeoutTask = new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error('Printer tidak merespons (timeout). Pastikan printer menyala & port COM benar.')), timeoutMs);
+        });
+        await Promise.race([writeTask, timeoutTask]);
+      } catch (err) {
+        try { await writer.abort(); } catch {}
+        throw err;
+      } finally {
+        clearTimeout(timer);
+        try { writer.releaseLock(); } catch {}
+        state.serialWriter = null;
+      }
+    }
+
+    function writeBytes(bytes) {
+      const run = state.writeChain.then(async () => {
+        const status = getStatus();
+        if (!status.connected) {
+          throw new Error('Printer belum terhubung. Hubungkan lewat Bluetooth atau Kabel di Pengaturan.');
         }
-        return;
-      }
-      if (state.type === 'serial') {
-        const writer = state.serialPort.writable.getWriter();
-        try {
-          await writer.write(bytes);
-        } finally {
-          writer.releaseLock();
+        if (state.type === 'bluetooth') {
+          try {
+            await writeBleChunks(bytes, 100);
+          } catch {
+            await writeBleChunks(bytes, 20);
+          }
+          return;
         }
-        return;
-      }
-      if (state.type === 'usb') {
-        await state.usbDevice.transferOut(state.usbEndpoint, bytes);
-      }
+        if (state.type === 'serial') {
+          await writeSerialWithTimeout(bytes);
+          return;
+        }
+        if (state.type === 'usb') {
+          await state.usbDevice.transferOut(state.usbEndpoint, bytes);
+        }
+      });
+      state.writeChain = run.catch(() => {});
+      return run;
     }
 
     const cleanAscii = str => String(str ?? '')
@@ -3692,8 +3742,9 @@
         <hr>
         <div class="center" style="font-size:11px;white-space:pre-line">${esc(db.store.receiptFooter || '')}</div>
       </div>
-      <div class="modal-actions" style="justify-content:center">
+      <div class="modal-actions" style="justify-content:center;flex-wrap:wrap">
         <button class="outline-btn" id="printBtn" type="button">Cetak Struk</button>
+        <button class="outline-btn" id="printPdfBtn" type="button">Cetak / PDF</button>
         <button class="primary-btn" data-close type="button">Selesai</button>
       </div>
     `);
@@ -3714,8 +3765,9 @@
     };
     $('#printBtn').onclick = () => {
       if (thermalPrinter.getStatus().connected) doThermalPrint(false);
-      else window.print();
+      else toast('Mesin printer belum terhubung. Hubungkan di Pengaturan atau gunakan Cetak / PDF.');
     };
+    $('#printPdfBtn').onclick = () => window.print();
     if (opts.autoPrint && db.store.printer?.autoPrint && st.connected) {
       doThermalPrint(true);
     } else if (opts.autoPrint && s.payment === 'Tunai' && db.store.printer?.openDrawerAuto && st.connected) {
@@ -3991,7 +4043,7 @@
 
   async function editProduct(id) {
     const p = id ? db.products.find(x => x.id === id) : {
-      name: '', category: getCategories()[1] || 'Makanan', sku: String(10000000 + db.products.length + 1), badge: 'NEW',
+      name: '', category: getCategories()[1] || 'Makanan', sku: 'SKU-' + String(db.products.length + 1).padStart(4, '0'), badge: 'NEW',
       variant: '', cost: 0, price: 0, unit: 'pcs', stock: 0, min: 5, color: '#e9f3ea', emoji: '🐾', active: true
     };
     const cats = getCategories().slice(1);
@@ -4087,7 +4139,7 @@
         id: pid,
         name,
         category: cat,
-        sku: $('#fSku').value.trim() || String(Date.now()).slice(-8),
+        sku: $('#fSku').value.trim() || ('SKU-' + String(Date.now()).slice(-6)),
         variant: $('#fVar').value.trim(),
         cost: Number($('#fCost').value) || 0,
         price,
