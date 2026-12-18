@@ -1811,7 +1811,7 @@
     `).join('') || '<tr><td colspan="8" class="muted">Tidak ada produk</td></tr>';
 
     $('#productMobileList').innerHTML = rows.map(p => `
-      <div class="m-card" data-edit-prod="${p.id}" style="cursor:pointer">
+      <div class="m-card">
         <div class="m-card-left">
           <div class="prod-icon" data-prod-thumb="${p.id}" style="width:42px;height:42px;background:${p.color || '#eef3ee'}">${p.emoji || '🐾'}</div>
           <div>
@@ -1822,6 +1822,14 @@
         </div>
         <div class="m-card-right">
           <span class="badge ${p.service ? '' : (p.stock <= p.min ? 'peach' : '')}">${p.service ? 'Jasa' : `Stok ${p.stock}`}</span>
+          <div class="m-action-wrap">
+            <button class="mini-btn m-action-btn" data-m-menu="${p.id}" type="button" aria-label="Aksi">⋮</button>
+            <div class="m-action-menu" hidden>
+              <button type="button" data-edit-prod="${p.id}">Edit</button>
+              <button type="button" data-tog-prod="${p.id}">${p.active ? 'Nonaktif' : 'Aktifkan'}</button>
+              <button type="button" class="danger" data-del-prod="${p.id}">Hapus</button>
+            </div>
+          </div>
         </div>
       </div>
     `).join('') || '<div class="muted">Tidak ada produk</div>';
@@ -2365,7 +2373,15 @@
               <small style="display:block;color:var(--green);font-size:11px;font-weight:600">${st.count} kunjungan · ${fmtShort(st.sum)}</small>
             </div>
           </div>
-          <button class="soft-btn" data-edit-cust="${c.id}" type="button">Lihat profil</button>
+          <div class="m-card-right">
+            <div class="m-action-wrap">
+              <button class="mini-btn m-action-btn" data-m-menu="cust-${c.id}" type="button" aria-label="Aksi">⋮</button>
+              <div class="m-action-menu" hidden>
+                <button type="button" data-edit-cust="${c.id}">Edit</button>
+                <button type="button" class="danger" data-del-cust="${c.id}">Hapus</button>
+              </div>
+            </div>
+          </div>
         </div>`;
     }).join('') || '<div class="muted">Belum ada pelanggan</div>';
 
@@ -2480,7 +2496,16 @@
         </div>
         <div class="m-card-right">
           <span class="badge ${statusBadge(b.status)}">${esc(b.status)}</span>
-          ${b.status !== 'Dibatalkan' ? `<div style="margin-top:6px"><button class="soft-btn" data-book-pos="${b.id}" type="button">Kasir</button></div>` : ''}
+          ${b.status !== 'Dibatalkan' || b.status === 'Terjadwal' || b.status === 'Sedang jalan' ? `
+            <div class="m-action-wrap">
+              <button class="mini-btn m-action-btn" data-m-menu="book-${b.id}" type="button" aria-label="Aksi">⋮</button>
+              <div class="m-action-menu" hidden>
+                ${b.status !== 'Dibatalkan' ? `<button type="button" data-book-pos="${b.id}">Kasir</button>` : ''}
+                ${b.status === 'Terjadwal' ? `<button type="button" data-bst="${b.id}" data-val="Sedang jalan">Mulai</button>` : ''}
+                ${b.status === 'Sedang jalan' || b.status === 'Terjadwal' ? `<button type="button" data-bst="${b.id}" data-val="Selesai">Selesai</button>` : ''}
+                ${b.status !== 'Dibatalkan' && b.status !== 'Selesai' ? `<button type="button" class="danger" data-bst="${b.id}" data-val="Dibatalkan">Batal</button>` : ''}
+              </div>
+            </div>` : ''}
         </div>
       </div>
     `).join('') || '<div class="muted">Belum ada booking</div>';
@@ -2580,7 +2605,7 @@
     `).join('') || '<tr><td colspan="8" class="muted">Tidak ada transaksi</td></tr>';
 
     $('#transactionMobileList').innerHTML = rows.map(t => `
-      <div class="m-card" data-rec="${t.id}" style="cursor:pointer">
+      <div class="m-card">
         <div class="m-card-left">
           <div>
             <b>${esc(t.id)}</b>
@@ -2589,8 +2614,17 @@
           </div>
         </div>
         <div class="m-card-right">
-          <b>${fmt(t.total)}</b>
-          <div style="margin-top:4px"><span class="badge ${badgeCls(t.status)}">${esc(t.status)}</span></div>
+          <div>
+            <b>${fmt(t.total)}</b>
+            <div style="margin-top:4px"><span class="badge ${badgeCls(t.status)}">${esc(t.status)}</span></div>
+          </div>
+          <div class="m-action-wrap">
+            <button class="mini-btn m-action-btn" data-m-menu="txn-${t.id}" type="button" aria-label="Aksi">⋮</button>
+            <div class="m-action-menu" hidden>
+              <button type="button" data-rec="${t.id}">Struk</button>
+              ${t.status !== 'Dibatalkan' && can('voidSale') ? `<button type="button" class="danger" data-void="${t.id}">Batal</button>` : ''}
+            </div>
+          </div>
         </div>
       </div>
     `).join('') || '<div class="muted">Tidak ada transaksi</div>';
@@ -2660,7 +2694,13 @@
         </div>
         <div class="m-card-right">
           <b>${fmt(ob.total)}</b>
-          <div style="margin-top:4px"><button class="soft-btn" data-resume-ob="${ob.id}" type="button">Lanjut</button></div>
+          <div class="m-action-wrap">
+            <button class="mini-btn m-action-btn" data-m-menu="ob-${ob.id}" type="button" aria-label="Aksi">⋮</button>
+            <div class="m-action-menu" hidden>
+              <button type="button" data-resume-ob="${ob.id}">Lanjut</button>
+              <button type="button" class="danger" data-del-ob="${ob.id}">Hapus</button>
+            </div>
+          </div>
         </div>
       </div>
     `).join('') || '<div class="muted">Tidak ada open bill</div>';
@@ -2751,7 +2791,15 @@
         <div class="m-card-left">
           <div><b>${esc(e.title)}</b><small style="display:block;color:var(--muted);font-size:11px">${fmtDate(e.date)} · ${esc(e.category)}</small></div>
         </div>
-        <div class="m-card-right"><b>${fmt(e.amount)}</b></div>
+        <div class="m-card-right">
+          <b>${fmt(e.amount)}</b>
+          <div class="m-action-wrap">
+            <button class="mini-btn m-action-btn" data-m-menu="exp-${e.id}" type="button" aria-label="Aksi">⋮</button>
+            <div class="m-action-menu" hidden>
+              <button type="button" class="danger" data-del-exp="${e.id}">Hapus</button>
+            </div>
+          </div>
+        </div>
       </div>
     `).join('') || '<div class="muted">Belum ada pengeluaran</div>';
 
@@ -2894,9 +2942,13 @@
         </div>
         <div class="m-card-right">
           <span class="badge ${u.active ? '' : 'gray'}">${u.active ? 'Aktif' : 'Nonaktif'}</span>
-          <div class="action-btns" style="margin-top:7px;justify-content:flex-end">
-            <button class="mini-btn" data-edit-u="${u.id}" type="button">Edit</button>
-            ${u.id !== currentUser?.id ? `<button class="mini-btn danger" data-del-u="${u.id}" type="button">Hapus</button>` : ''}
+          <div class="m-action-wrap">
+            <button class="mini-btn m-action-btn" data-m-menu="usr-${u.id}" type="button" aria-label="Aksi">⋮</button>
+            <div class="m-action-menu" hidden>
+              <button type="button" data-edit-u="${u.id}">Edit</button>
+              <button type="button" data-tog-u="${u.id}" ${u.id === currentUser?.id ? 'disabled' : ''}>${u.active ? 'Nonaktif' : 'Aktifkan'}</button>
+              ${u.id !== currentUser?.id ? `<button type="button" class="danger" data-del-u="${u.id}">Hapus</button>` : ''}
+            </div>
           </div>
         </div>
       </div>
@@ -3504,6 +3556,23 @@
     renderSettings();
   }
 
+  // Global mobile action menu (⋮) delegation
+  document.addEventListener('click', e => {
+    const closeAll = () => $$('.m-action-menu').forEach(m => { m.hidden = true; });
+    const trigger = e.target.closest('[data-m-menu]');
+    if (trigger) {
+      e.stopPropagation();
+      const menu = trigger.nextElementSibling;
+      const willOpen = menu.hidden;
+      closeAll();
+      menu.hidden = !willOpen;
+      return;
+    }
+    if (e.target.closest('.m-action-menu button') || !e.target.closest('.m-action-wrap')) {
+      closeAll();
+    }
+  });
+
   if (currentUser) establishSession(currentUser);
   else showLogin();
 
@@ -3514,7 +3583,7 @@
   });
   thermalPrinter.tryAutoReconnect();
 
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     const serviceWorker = navigator.serviceWorker;
     if (serviceWorker.controller) {
       serviceWorker.addEventListener('controllerchange', () => {
@@ -3534,7 +3603,7 @@
         });
     });
   } else if ($('#creditsSwStatus')) {
-    $('#creditsSwStatus').textContent = location.protocol === 'file:' ? 'Nonaktif (file://)' : 'Tidak didukung';
+    $('#creditsSwStatus').textContent = !location.protocol.startsWith('http') ? 'Nonaktif (non-HTTP)' : 'Tidak didukung';
   }
 
   if ($('#creditsYear')) $('#creditsYear').textContent = new Date().getFullYear();

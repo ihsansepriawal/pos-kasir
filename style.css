@@ -1403,12 +1403,22 @@
         border-radius: 14px;
         padding: 13px 14px;
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: 10px;
       }
+      .toolbar .search-box { flex: 1 1 100%; }
       .m-card-left { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
-      .m-card-right { text-align: right; flex-shrink: 0; }
+      .m-card-right { text-align: right; flex-shrink: 0; display: flex; align-items: center; gap: 8px; }
+      .m-action-wrap { position: relative; }
+      .m-action-btn { width: 30px; height: 30px; padding: 0; font-size: 16px; line-height: 1; display: grid; place-items: center; }
+      .m-action-menu { position: absolute; right: 0; top: calc(100% + 6px); min-width: 128px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .18); padding: 4px; z-index: 25; display: flex; flex-direction: column; gap: 2px; }
+      .m-action-menu button { border: 0; background: transparent; color: var(--ink); text-align: left; padding: 8px 10px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; }
+      .m-action-menu button.danger { color: var(--red); }
+      .m-action-menu button:disabled { opacity: .45; cursor: not-allowed; }
+      .m-action-menu button:active { background: var(--line-soft); }
+      .m-action-menu button.danger:active { background: var(--red-soft); }
       .table-wrap.desktop-table { display: none; }
     }
 
