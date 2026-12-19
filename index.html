@@ -114,7 +114,7 @@
               <span>⌕</span>
               <input id="searchInput" placeholder="Cari nama atau scan barcode..." data-i18n-placeholder="pos_search_ph" autocomplete="off">
             </label>
-            <button class="outline-btn desktop-only" id="weightBtn" type="button" data-i18n="pos_weight">⚖ Gramasi</button>
+            <button class="outline-btn" id="weightBtn" type="button" data-i18n="pos_weight">⚖ Gramasi</button>
             <button class="outline-btn" id="heldBillsBtn" type="button">Tertunda (0)</button>
           </div>
           <div class="filters" id="filters"></div>
@@ -265,7 +265,7 @@
         </div>
       </div>
       <div class="tip-bar green" style="margin:0 0 14px">
-        <span data-i18n="prod_csv_tip">Kolom wajib: Nama Produk, Kategori, SKU, dan Harga Jual. SKU duplikat akan dilewati saat impor.</span>
+        <span data-i18n="prod_csv_tip">Kolom wajib: Nama Produk, Kategori, dan Harga Jual (SKU opsional, dibuat otomatis jika kosong). SKU duplikat dilewati saat impor.</span>
       </div>
       <div class="panel">
         <div class="toolbar">
@@ -296,7 +296,6 @@
           <p data-i18n="inv_sub">Pantau jumlah barang dan catat setiap pergerakan stok</p>
         </div>
         <div class="head-actions">
-          <button class="outline-btn" id="splitStockBtn" type="button" data-i18n="btn_split_stock">📦 Pecah stok</button>
           <button class="outline-btn" id="opnameBtn" type="button" data-i18n="btn_opname">📋 Stock opname</button>
           <button class="primary-btn" id="stockMoveBtn" type="button" data-i18n="btn_stock_move">+ Catat stok</button>
         </div>
@@ -615,6 +614,7 @@
             <button data-set-tab="categories" type="button" data-i18n="set_tab_categories">Kategori &amp; satuan</button>
             <button data-set-tab="backup" type="button" data-i18n="set_tab_backup">Backup data</button>
             <button data-set-tab="appearance" type="button" data-i18n="set_tab_appearance">Tampilan aplikasi</button>
+            <button data-set-tab="ai" type="button" data-i18n="set_tab_ai">Asisten AI</button>
           </div>
         </div>
         <div class="panel" id="settingsBody"></div>
@@ -803,17 +803,40 @@
 </section>
 
 <script src="app.js?v=44" defer></script>
-<button class="help-fab" id="helpFab" type="button" title="Bantuan Cepat" aria-label="Bantuan Cepat" data-i18n-title="help_title">?</button>
-<div class="help-panel" id="helpPanel" role="dialog" aria-label="Bantuan Cepat">
+<button class="help-fab" id="helpFab" type="button" title="Bantuan" aria-label="Bantuan" data-i18n-title="help_title">?</button>
+<div class="help-panel" id="helpPanel" role="dialog" aria-label="Bantuan">
   <div class="help-head">
-    <b data-i18n="help_title">Bantuan Cepat</b>
+    <div class="help-head-title">
+      <span class="help-head-icon" aria-hidden="true">?</span>
+      <b data-i18n="help_title">Bantuan</b>
+    </div>
     <button class="help-close" id="helpClose" type="button" aria-label="Tutup">×</button>
   </div>
-  <div class="help-search">
-    <input id="helpSearch" type="search" placeholder="Cari bantuan (mis. barcode, printer, hutang)..." data-i18n-placeholder="help_search_ph">
+  <div class="help-tabs" role="tablist">
+    <button class="help-tab active" id="helpTabFaq" data-help-tab="faq" type="button" role="tab" aria-selected="true" data-i18n="help_tab_faq">FAQ Offline</button>
+    <button class="help-tab" id="helpTabAi" data-help-tab="ai" type="button" role="tab" aria-selected="false" data-i18n="help_tab_ai">Tanya AI</button>
   </div>
-  <div class="help-chips" id="helpChips"></div>
-  <div class="help-body" id="helpList"></div>
+  <div class="help-view" id="helpFaqView">
+    <div class="help-search">
+      <input id="helpSearch" type="search" placeholder="Cari bantuan (mis. barcode, printer, hutang)..." data-i18n-placeholder="help_search_ph">
+    </div>
+    <div class="help-chips" id="helpChips"></div>
+    <div class="help-body" id="helpList"></div>
+    <div class="help-faq-footer">
+      <button type="button" class="help-guide-link" id="helpGuideLink" data-i18n="help_guide_link">Lihat Panduan Lengkap →</button>
+    </div>
+  </div>
+  <div class="help-view help-ai-view hidden" id="helpAiView">
+    <div class="help-ai-messages" id="helpAiMessages"></div>
+    <div class="help-ai-prompts" id="helpAiPrompts"></div>
+    <form class="help-ai-form" id="helpAiForm">
+      <input class="help-ai-input" id="helpAiInput" type="text" placeholder="Tulis pertanyaan..." autocomplete="off" data-i18n-placeholder="help_ai_ph">
+      <button class="help-ai-send" id="helpAiSend" type="submit" aria-label="Kirim">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+      </button>
+    </form>
+    <div class="help-ai-footer" data-i18n="help_ai_footer">Didukung oleh AI Pet Shop • Offline FAQ siap sedia</div>
+  </div>
 </div>
 </body>
 </html>

@@ -77,12 +77,12 @@
       th_name: 'NAMA', th_role: 'PERAN',
       prod_sub: 'Kelola katalog, harga, HPP, dan ketersediaan produk. Impor banyak produk dari template CSV di Excel.',
       btn_export_csv: 'Ekspor CSV', btn_tpl_csv: 'Template CSV', btn_import_prod: 'Impor produk', btn_add_prod: '+ Tambah produk',
-      prod_csv_tip: 'Kolom wajib: Nama Produk, Kategori, SKU, dan Harga Jual. SKU duplikat akan dilewati saat impor.',
+      prod_csv_tip: 'Kolom wajib: Nama Produk, Kategori, dan Harga Jual (SKU opsional, dibuat otomatis jika kosong). SKU duplikat dilewati saat impor.',
       prod_search_ph: 'Cari nama, SKU, atau kategori...', opt_all_cat: 'Semua kategori',
       opt_all_status: 'Semua status', opt_active: 'Aktif', opt_inactive: 'Nonaktif',
       prod_cost_tip: 'Harga grosir & HPP: Perubahan HPP otomatis memperbarui perhitungan laba kotor di laporan.',
       inv_sub: 'Pantau jumlah barang dan catat setiap pergerakan stok',
-      btn_opname: '📋 Stock opname', btn_split_stock: '📦 Pecah stok', btn_stock_move: '+ Catat stok', btn_start_opname: 'Mulai opname',
+      btn_opname: '📋 Stock opname', btn_stock_move: '+ Catat stok', btn_start_opname: 'Mulai opname',
       inv_log_title: 'Pergerakan stok terakhir', inv_log_sub: 'Riwayat barang masuk, penjualan, dan penyesuaian',
       inv_tip: 'Stock opname: Sesuaikan jumlah fisik di rak dengan catatan sistem secara berkala.',
       cust_sub: 'Kenali pelanggan dan sahabat bulunya agar layanan terasa personal',
@@ -107,7 +107,7 @@
       usr_perm_title: 'Hak akses kasir', usr_perm_sub: 'Pilih fitur yang dapat dibuka oleh pengguna berstatus Kasir', btn_save_perms: 'Simpan akses',
       set_title: 'Pengaturan toko', set_sub: 'Sesuaikan identitas toko, struk, pembayaran, dan cadangan data',
       set_tab_profile: 'Profil toko', set_tab_receipt: 'Struk & printer', set_tab_payments: 'Metode pembayaran',
-      set_tab_categories: 'Kategori & satuan', set_tab_backup: 'Backup data', set_tab_appearance: 'Tampilan aplikasi',
+      set_tab_categories: 'Kategori & satuan', set_tab_backup: 'Backup data', set_tab_appearance: 'Tampilan aplikasi', set_tab_ai: 'Asisten AI',
       guide_title: 'Panduan Penggunaan Aplikasi',
       guide_sub: 'Panduan operasional harian, alur kerja, dan solusi cepat',
       guide_search_ph: 'Cari panduan atau fitur... (mis. shift, printer, expired)',
@@ -129,7 +129,10 @@
       login_user: 'Username', login_user_ph: 'Masukkan username',
       login_pass: 'Password', login_pass_ph: 'Masukkan password',
       login_submit: 'Masuk ke aplikasi →', login_hint: 'Masuk menggunakan username dan password yang terdaftar.',
-      help_title: 'Bantuan Cepat', help_search_ph: 'Cari bantuan (mis. barcode, printer, hutang)...',
+      help_title: 'Bantuan', help_search_ph: 'Cari bantuan (mis. barcode, printer, hutang)...',
+      help_tab_faq: 'FAQ Offline', help_tab_ai: 'Tanya AI',
+      help_ai_ph: 'Tulis pertanyaan...', help_ai_footer: 'Didukung oleh AI Pet Shop • Offline FAQ siap sedia',
+      help_guide_link: 'Lihat Panduan Lengkap →',
       help_empty: 'Topik belum ditemukan. Coba kata kunci: barcode, wa, open bill, hutang, booking, printer, backup, atau tema.'
     },
     en: {
@@ -181,12 +184,12 @@
       th_name: 'NAME', th_role: 'ROLE',
       prod_sub: 'Manage catalog, pricing, COGS, and product availability. Import multiple products from Excel CSV template.',
       btn_export_csv: 'Export CSV', btn_tpl_csv: 'CSV Template', btn_import_prod: 'Import products', btn_add_prod: '+ Add product',
-      prod_csv_tip: 'Required columns: Product Name, Category, SKU, and Sell Price. Duplicate SKUs will be skipped on import.',
+      prod_csv_tip: 'Required columns: Product Name, Category, and Sell Price (SKU optional, auto-generated if empty). Duplicate SKUs are skipped on import.',
       prod_search_ph: 'Search name, SKU, or category...', opt_all_cat: 'All categories',
       opt_all_status: 'All statuses', opt_active: 'Active', opt_inactive: 'Inactive',
       prod_cost_tip: 'Wholesale price & COGS: Updating COGS automatically updates gross profit calculations in reports.',
       inv_sub: 'Monitor item quantities and record every stock movement',
-      btn_opname: '📋 Stock opname', btn_split_stock: '📦 Split stock', btn_stock_move: '+ Record stock', btn_start_opname: 'Start opname',
+      btn_opname: '📋 Stock opname', btn_stock_move: '+ Record stock', btn_start_opname: 'Start opname',
       inv_log_title: 'Recent stock movements', inv_log_sub: 'History of stock in, sales, and adjustments',
       inv_tip: 'Stock opname: Periodically match physical shelf counts with system records.',
       cust_sub: 'Know your customers and their furry friends for personalized service',
@@ -211,7 +214,7 @@
       usr_perm_title: 'Cashier permissions', usr_perm_sub: 'Select features accessible by Cashier accounts', btn_save_perms: 'Save permissions',
       set_title: 'Store settings', set_sub: 'Customize store identity, receipts, payments, and data backups',
       set_tab_profile: 'Store profile', set_tab_receipt: 'Receipt & printer', set_tab_payments: 'Payment methods',
-      set_tab_categories: 'Categories & units', set_tab_backup: 'Data backup', set_tab_appearance: 'App appearance',
+      set_tab_categories: 'Categories & units', set_tab_backup: 'Data backup', set_tab_appearance: 'App appearance', set_tab_ai: 'AI Assistant',
       guide_title: 'App User Guide',
       guide_sub: 'Daily operations guide, workflows, and quick solutions',
       guide_search_ph: 'Search guides or features... (e.g. shift, printer, expired)',
@@ -233,7 +236,10 @@
       login_user: 'Username', login_user_ph: 'Enter username',
       login_pass: 'Password', login_pass_ph: 'Enter password',
       login_submit: 'Sign in to app →', login_hint: 'Sign in using your registered username and password.',
-      help_title: 'Quick Help', help_search_ph: 'Search help (e.g. barcode, printer, debt)...',
+      help_title: 'Help', help_search_ph: 'Search help (e.g. barcode, printer, debt)...',
+      help_tab_faq: 'Offline FAQ', help_tab_ai: 'Ask AI',
+      help_ai_ph: 'Type a question...', help_ai_footer: 'Powered by Pet Shop AI • Offline FAQ ready',
+      help_guide_link: 'View Full Guide →',
       help_empty: 'No matching topics. Try keywords: barcode, wa, open bill, debt, booking, printer, backup, or theme.'
     }
   };
@@ -252,9 +258,30 @@
     'Jasa': 'Service', 'Gramasi': 'By weight', 'Produk fisik': 'Physical product',
     'Tunai': 'Cash', 'Hutang': 'Debt', 'Kasir': 'Cashier',
     'Masuk': 'In', 'Penjualan': 'Sale', 'Batal': 'Void',
-    'Pecah stok (+)': 'Split stock (+)', 'Pecah stok (-)': 'Split stock (-)'
+    'Pecah stok (+)': 'Split stock (+)', 'Pecah stok (-)': 'Split stock (-)',
+    'Pecah stok otomatis': 'Auto-split stock'
   };
   const trStatus = v => (getLang() === 'en' ? (STATUS_EN[v] ?? v) : v);
+
+  function hasBulkUnit(p) {
+    return !!(p && !p.service && p.bulkUnit && p.bulkUnit.unitName && Number(p.bulkUnit.qtyPerBulk) > 0 && Number(p.bulkUnit.bulkPrice) > 0);
+  }
+  function getStockBreakdown(p, stockOverride) {
+    const raw = Number(stockOverride ?? p?.stock) || 0;
+    const total = +Math.max(0, raw).toFixed(3);
+    if (!hasBulkUnit(p)) return { total, bulkCount: 0, retailStock: total, factor: 1, unitName: '' };
+    const factor = Number(p.bulkUnit.qtyPerBulk);
+    const bulkCount = Math.floor((total + 1e-9) / factor);
+    const retailStock = +Math.max(0, total - bulkCount * factor).toFixed(3);
+    return { total, bulkCount, retailStock, factor, unitName: p.bulkUnit.unitName };
+  }
+  function formatStockLabel(p, stockOverride) {
+    if (!p) return String(stockOverride ?? 0);
+    if (p.service) return '—';
+    const b = getStockBreakdown(p, stockOverride);
+    if (!b.unitName) return `${b.total} ${esc(p.unit)}`;
+    return `${b.total} ${esc(p.unit)} (${b.bulkCount} ${esc(b.unitName)} + ${b.retailStock} ${esc(p.unit)})`;
+  }
 
   function getExpiryInfo(p) {
     if (!p || p.service || !p.expiryDate) return null;
@@ -462,9 +489,10 @@
           deviceName: ''
         },
         paymentMethods: { Tunai: true, QRIS: true, Transfer: true, Hutang: true },
-        autoBackup: true,
+        autoBackup: false,
         autoBackupFreq: 'weekly',
-        lastAutoBackup: ''
+        lastAutoBackup: '',
+        soundOnSale: true
       },
       cashierPermissions: { ...DEFAULT_PERMS },
       categories: [...DEFAULT_CATEGORIES],
@@ -771,7 +799,7 @@
     applyRole();
     const savedPage = location.hash.replace('#', '') || sessionStorage.getItem(PAGE_KEY) || 'pos';
     navTo(savedPage);
-    setTimeout(checkAutoBackup, 1000);
+    if (db.store.autoBackup) setTimeout(checkAutoBackup, 1000);
   }
 
   $('#loginForm').onsubmit = e => {
@@ -847,9 +875,39 @@
     navTo(b.dataset.morePage);
   });
 
+  function enhancePasswordInputs(root = document) {
+    if (!root) return;
+    const EYE_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+    const EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>';
+    root.querySelectorAll('input[type="password"]:not([data-pw-ready])').forEach(inp => {
+      inp.setAttribute('data-pw-ready', '1');
+      const wrap = document.createElement('div');
+      wrap.className = 'pw-wrap';
+      inp.parentNode.insertBefore(wrap, inp);
+      wrap.appendChild(inp);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pw-toggle';
+      const syncBtn = shown => {
+        const lbl = shown ? tr('Sembunyikan kata sandi', 'Hide password') : tr('Tampilkan kata sandi', 'Show password');
+        btn.innerHTML = shown ? EYE_OFF : EYE_OPEN;
+        btn.setAttribute('aria-label', lbl);
+        btn.title = lbl;
+      };
+      syncBtn(false);
+      btn.onclick = () => {
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        syncBtn(show);
+      };
+      wrap.appendChild(btn);
+    });
+  }
+
   // Modal Helper
   function modal(html) {
     $('#modal').innerHTML = html;
+    enhancePasswordInputs($('#modal'));
     $('#modalBackdrop').classList.add('show');
     $$('[data-close]').forEach(x => x.onclick = closeModal);
     $('#modalBackdrop').onclick = e => { if (e.target === $('#modalBackdrop')) closeModal(); };
@@ -1281,7 +1339,7 @@
           <span class="art-pill">${esc(p.badge || p.category.slice(0, 4).toUpperCase())}</span>
         </div>
         <div class="product-name">${esc(p.name)}</div>
-        <div class="product-meta">${esc(p.sku || p.category)} · ${p.service ? tr('Jasa', 'Service') : `${tr('Stok', 'Stock')} ${p.stock}${p.weighted ? ' kg' : ''}`}${!p.service && p.bulkUnit?.unitName ? ` · ${esc(p.bulkUnit.unitName)}` : ''}</div>
+        <div class="product-meta">${esc(p.sku || p.category)} · ${p.service ? tr('Jasa', 'Service') : `${tr('Stok', 'Stock')} ${hasBulkUnit(p) ? formatStockLabel(p) : `${p.stock}${p.weighted ? ' kg' : ''}`}`}</div>
         <div class="product-foot">
           <span class="price">${fmt(p.price)}${p.weighted ? '/kg' : ''}</span>
           <span class="plus">＋</span>
@@ -1304,7 +1362,7 @@
   function addToCart(id, weight, unitMode) {
     const p = db.products.find(x => x.id === id);
     if (!p) return false;
-    const hasBulk = !p.service && p.bulkUnit && p.bulkUnit.unitName && Number(p.bulkUnit.qtyPerBulk) > 0 && Number(p.bulkUnit.bulkPrice) > 0;
+    const hasBulk = hasBulkUnit(p);
     if (!p.service && !p.weighted && Number(p.stock) <= 0) { toast(tr('Stok produk habis', 'Product is out of stock')); return false; }
     if (hasBulk && weight == null && !unitMode) { openUnitPicker(p); return false; }
     const inCartStock = db.cart.filter(x => x.id === id).reduce((s, x) => s + x.qty * (x.unitFactor || 1), 0);
@@ -1359,11 +1417,11 @@
     const bu = p.bulkUnit;
     const inCartStock = db.cart.filter(x => x.id === p.id).reduce((s, x) => s + x.qty * (x.unitFactor || 1), 0);
     const remaining = Math.max(0, +(Number(p.stock) - inCartStock).toFixed(3));
-    const canBase = remaining >= 1 - 1e-9 || p.weighted;
+    const canBase = remaining >= 1 - 1e-9 || (p.weighted && remaining > 1e-9);
     const canBulk = remaining + 1e-9 >= Number(bu.qtyPerBulk);
     modal(`
       <h2>${tr('Pilih satuan jual', 'Select sale unit')}</h2>
-      <p class="muted" style="font-size:12px">${esc(p.name)} · ${tr('Sisa stok', 'Remaining stock')}: <b>${remaining} ${esc(p.unit)}</b></p>
+      <p class="muted" style="font-size:12px">${esc(p.name)} · ${tr('Sisa stok', 'Remaining stock')}: <b>${formatStockLabel(p, remaining)}</b></p>
       <div class="unit-picker-list">
         <button class="unit-picker-btn" id="pickBaseUnit" type="button" ${canBase ? '' : 'disabled'}>
           <div>
@@ -1398,13 +1456,38 @@
   function openWeight(p) {
     if (!p.weighted) return toast(tr('Pilih produk dengan satuan kg untuk dijual berdasarkan gramasi', 'Select a kg-unit product to sell by weight'));
     if (!Number.isFinite(Number(p.stock))) return toast(tr('Stok produk tidak valid', 'Invalid product stock'));
-    if (Number(p.stock) <= 0) return toast(tr('Stok produk habis', 'Product is out of stock'));
+    const inCartStock = db.cart.filter(x => x.id === p.id).reduce((s, x) => s + x.qty * (x.unitFactor || 1), 0);
+    const remainingGrams = Math.floor(Math.max(0, Number(p.stock) - inCartStock) * 1000 + 1e-9);
+    if (Number(p.stock) <= 0 || remainingGrams <= 0) return toast(tr('Stok produk habis', 'Product is out of stock'));
+    const quickOpts = [[100, '100g'], [250, '250g'], [500, '500g'], [1000, '1kg']];
     modal(`
       <h2>${tr('⚖ Jual berdasarkan gramasi', '⚖ Sell by weight')}</h2>
-      <p class="muted" style="font-size:12px">${esc(p.name)} · ${fmt(p.price)}/kg</p>
+      <p class="muted" style="font-size:12px">${esc(p.name)} · ${fmt(p.price)}/kg · ${tr('Sisa stok', 'Remaining')}: <b>${remainingGrams} g</b></p>
+      <div class="weight-quick-row" id="wQuickRow">
+        ${quickOpts.map(([g, lbl]) => `<button type="button" class="weight-quick-btn" data-wgram="${g}" ${g > remainingGrams ? 'disabled' : ''}>${lbl}</button>`).join('')}
+      </div>
       <label class="field"><span>${tr('Berat (gram)', 'Weight (grams)')}</span><input id="wGram" type="number" min="1" step="1" placeholder="${tr('Contoh: 250', 'Example: 250')}"></label>
-      <div class="modal-actions"><button class="outline-btn" data-close>${tr('btn_cancel')}</button><button class="primary-btn" id="wAdd">${tr('Tambahkan', 'Add')}</button></div>
+      <div class="weight-preview" id="wPricePreview">= ${fmt(0)}</div>
+      <div class="modal-actions"><button class="outline-btn" data-close type="button">${tr('btn_cancel')}</button><button class="primary-btn" id="wAdd" type="button">${tr('Tambahkan', 'Add')}</button></div>
     `);
+    const updateWeightPreview = () => {
+      const g = Number($('#wGram').value) || 0;
+      const est = g > 0 ? Math.round((Number(p.price) * g) / 1000) : 0;
+      const over = g > remainingGrams;
+      $('#wPricePreview').textContent = over
+        ? `= ${fmt(est)} · ${tr(`Melebihi sisa stok (${remainingGrams} g)`, `Exceeds remaining stock (${remainingGrams} g)`)}`
+        : `= ${fmt(est)}`;
+      $('#wPricePreview').classList.toggle('is-over', over);
+      $$('[data-wgram]').forEach(b => b.classList.toggle('active', Number(b.dataset.wgram) === g));
+    };
+    $('#wGram').oninput = updateWeightPreview;
+    $('#wGram').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('#wAdd').click(); } };
+    $$('[data-wgram]').forEach(b => b.onclick = () => {
+      $('#wGram').value = b.dataset.wgram;
+      updateWeightPreview();
+      $('#wGram').focus();
+    });
+    setTimeout(() => $('#wGram')?.focus(), 40);
     $('#wAdd').onclick = () => {
       const g = Number($('#wGram').value);
       if (Number.isInteger(g) && g > 0) {
@@ -1476,14 +1559,14 @@
       const i = db.cart[+b.dataset.qty], d = Number(b.dataset.d);
       if (i.weight) {
         const p = db.products.find(x => x.id === i.id);
-        const nextWeight = Math.max(0.001, +(i.qty + d * 0.05).toFixed(3));
-        const currentWeight = db.cart.filter(x => x.id === i.id && x.weight).reduce((s, x) => s + x.qty, 0);
+        const nextWeight = +(i.qty + d * 0.05).toFixed(3);
+        const inCartStock = db.cart.filter(x => x.id === i.id).reduce((s, x) => s + x.qty * (x.unitFactor || 1), 0);
         if (d > 0 && p) {
           const availableStock = Number(p.stock);
-          if (!Number.isFinite(availableStock)) return toast('Stok produk tidak valid');
-          if (currentWeight - i.qty + nextWeight > availableStock + 1e-9) {
-            const remainingGrams = Math.floor(Math.max(0, availableStock - currentWeight) * 1000 + 1e-9);
-            return toast(`Stok tersisa ${remainingGrams} gram`);
+          if (!Number.isFinite(availableStock)) return toast(tr('Stok produk tidak valid', 'Invalid product stock'));
+          if (inCartStock - i.qty + nextWeight > availableStock + 1e-9) {
+            const remainingGrams = Math.floor(Math.max(0, availableStock - inCartStock) * 1000 + 1e-9);
+            return toast(tr(`Stok tersisa ${remainingGrams} gram`, `Remaining stock: ${remainingGrams} grams`));
           }
         }
         i.qty = nextWeight;
@@ -1578,9 +1661,32 @@
     });
   })();
   $('#weightBtn').onclick = () => {
-    const p = db.products.find(x => x.active && x.weighted);
-    if (p) openWeight(p);
-    else toast('Tambahkan produk dengan satuan kg terlebih dahulu');
+    const weightedList = db.products.filter(x => x.active && x.weighted);
+    if (!weightedList.length) return toast(tr('Tambahkan produk dengan satuan kg terlebih dahulu', 'Add a kg-unit product first'));
+    if (weightedList.length === 1) return openWeight(weightedList[0]);
+    modal(`
+      <h2>${tr('⚖ Pilih produk gramasi', '⚖ Select weighted product')}</h2>
+      <p class="muted" style="font-size:12px">${tr('Pilih produk bersatuan kg untuk ditimbang.', 'Select a kg-unit product to weigh.')}</p>
+      <div class="unit-picker-list weight-prod-list">
+        ${weightedList.map(p => {
+          const inCart = db.cart.filter(x => x.id === p.id).reduce((s, x) => s + x.qty * (x.unitFactor || 1), 0);
+          const remGrams = Math.floor(Math.max(0, Number(p.stock) - inCart) * 1000 + 1e-9);
+          return `
+            <button class="unit-picker-btn" data-pick-weight="${p.id}" type="button" ${remGrams <= 0 ? 'disabled' : ''}>
+              <div>
+                <b>${esc(p.name)}</b>
+                <small>${tr('Sisa stok', 'Remaining')}: ${remGrams} g</small>
+              </div>
+              <span class="unit-picker-price">${fmt(p.price)}/kg</span>
+            </button>`;
+        }).join('')}
+      </div>
+      <div class="modal-actions"><button class="outline-btn" data-close type="button">${tr('btn_cancel')}</button></div>
+    `);
+    $$('[data-pick-weight]').forEach(b => b.onclick = () => {
+      const prod = weightedList.find(x => x.id === b.dataset.pickWeight);
+      if (prod) { closeModal(); openWeight(prod); }
+    });
   };
   $('#discountBtn').onclick = () => {
     modal(`
@@ -1783,6 +1889,35 @@
     $('#finishSaleBtn').onclick = finishSale;
   }
 
+  function playSuccessSound() {
+    try {
+      if (db.store?.soundOnSale === false) return;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const now = ctx.currentTime;
+      [
+        [1318.5, 0, 0.08, 'triangle', 0.2],
+        [1760.0, 0.06, 0.08, 'triangle', 0.2],
+        [2093.0, 0.12, 0.35, 'sine', 0.22]
+      ].forEach(([freq, offset, dur, type, peak]) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now + offset);
+        gain.gain.setValueAtTime(0.001, now + offset);
+        gain.gain.linearRampToValueAtTime(peak, now + offset + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + offset);
+        osc.stop(now + offset + dur + 0.02);
+      });
+      setTimeout(() => { try { ctx.close().catch(() => {}); } catch {} }, 900);
+    } catch {}
+  }
+
   function finishSale() {
     if (!db.cart.length) return toast('Keranjang masih kosong');
     const t = totals();
@@ -1804,16 +1939,54 @@
     const cust = db.customers.find(c => c.id === $('#saleCustomer').value);
     if (payMethod === 'Hutang' && !cust) return toast('Pilih pelanggan terlebih dahulu untuk transaksi Hutang');
     const txnId = 'TRX-' + Date.now().toString().slice(-6);
+    const nowIso = new Date().toISOString();
+    const moveUser = currentUser?.name?.split(' ')[0] || 'Kasir';
+    const autoSplitByProduct = new Map();
+    const cartByProduct = new Map();
+    for (const item of db.cart) {
+      if (!cartByProduct.has(item.id)) cartByProduct.set(item.id, []);
+      cartByProduct.get(item.id).push(item);
+    }
+    for (const [pid, pItems] of cartByProduct) {
+      const p = db.products.find(x => x.id === pid);
+      if (!hasBulkUnit(p)) continue;
+      const stockBefore = Number(p.stock);
+      const { bulkCount, retailStock, factor, unitName } = getStockBreakdown(p, stockBefore);
+      const retailSold = pItems.filter(x => !x.unitName).reduce((s, x) => s + x.qty * (x.unitFactor || 1), 0);
+      if (retailSold > retailStock + 1e-9 && bulkCount > 0) {
+        const autoOpened = Math.ceil((retailSold - retailStock - 1e-9) / factor);
+        const convertedQty = +(autoOpened * factor).toFixed(3);
+        autoSplitByProduct.set(pid, { autoOpened, convertedQty, unitName, stockBefore });
+      }
+    }
+    const autoSplitNotes = [];
 
     const items = db.cart.map(i => {
       const p = db.products.find(x => x.id === i.id);
       const factor = i.unitFactor || 1;
       const stockDelta = +(i.qty * factor).toFixed(i.weight || factor % 1 !== 0 ? 3 : 2);
       if (!p.service) {
+        const splitInfo = autoSplitByProduct.get(p.id);
+        if (splitInfo) {
+          db.stockMoves.unshift({
+            id: 'sm-' + Date.now() + Math.random(),
+            date: nowIso,
+            productId: p.id,
+            name: p.name,
+            sku: p.sku,
+            type: 'Pecah stok otomatis',
+            qty: 0,
+            after: splitInfo.stockBefore,
+            note: `${txnId}: ${splitInfo.autoOpened} ${splitInfo.unitName} → ${splitInfo.convertedQty} ${p.unit}`,
+            user: moveUser
+          });
+          autoSplitNotes.push(`${p.name}: ${splitInfo.autoOpened} ${splitInfo.unitName} → ${splitInfo.convertedQty} ${p.unit}`);
+          autoSplitByProduct.delete(p.id);
+        }
         p.stock = Math.max(0, +(p.stock - stockDelta).toFixed(i.weight || stockDelta % 1 !== 0 ? 3 : 2));
         db.stockMoves.unshift({
           id: 'sm-' + Date.now() + Math.random(),
-          date: new Date().toISOString(),
+          date: nowIso,
           productId: p.id,
           name: p.name,
           sku: p.sku,
@@ -1821,7 +1994,7 @@
           qty: -stockDelta,
           after: p.stock,
           note: i.unitName ? `${txnId} (${i.qty} ${i.unitName})` : txnId,
-          user: currentUser?.name?.split(' ')[0] || 'Kasir'
+          user: moveUser
         });
       }
       return {
@@ -1878,6 +2051,10 @@
     closeModal();
     renderAll();
     showReceipt(sale, { autoPrint: true });
+    playSuccessSound();
+    if (autoSplitNotes.length) {
+      toast(`${tr('Pecah stok otomatis', 'Auto-split stock')}: ${autoSplitNotes.join(', ')}`);
+    }
   }
 
   // ---- THERMAL PRINTER (BLUETOOTH, SERIAL/COM, WEBUSB) ----
@@ -2589,36 +2766,62 @@
       </div>
     `).join('');
 
-    const firstDay = new Date(start.getFullYear(), start.getMonth(), start.getDate());
-    const lastDay = new Date(end.getFullYear(), end.getMonth(), end.getDate());
-    const dayCount = Math.max(1, Math.floor((lastDay - firstDay) / 86400000) + 1);
-    const daysPerBucket = Math.max(1, Math.ceil(dayCount / 12));
     const buckets = [];
-    for (let offset = 0; offset < dayCount; offset += daysPerBucket) {
-      const bucketStart = new Date(firstDay);
-      bucketStart.setDate(bucketStart.getDate() + offset);
-      const bucketEnd = new Date(firstDay);
-      bucketEnd.setDate(bucketEnd.getDate() + Math.min(offset + daysPerBucket, dayCount) - 1);
-      bucketEnd.setHours(23, 59, 59, 999);
-      const total = txns.filter(t => {
-        const time = new Date(t.date).getTime();
-        return time >= bucketStart.getTime() && time <= bucketEnd.getTime();
-      }).reduce((sum, t) => sum + t.total, 0);
-      const startLabel = bucketStart.toLocaleDateString(getLocale(), { day: 'numeric', month: 'short' });
-      const endLabel = bucketEnd.toLocaleDateString(getLocale(), { day: 'numeric', month: 'short' });
-      buckets.push({
-        label: daysPerBucket === 1 ? startLabel : `${startLabel}–${endLabel}`,
-        title: `${bucketStart.toLocaleDateString(getLocale())} – ${bucketEnd.toLocaleDateString(getLocale())}: ${fmt(total)}`,
-        total
+    if (period === 'today') {
+      const slots = [[0, 8], [8, 10], [10, 12], [12, 14], [14, 16], [16, 18], [18, 20], [20, 24]];
+      slots.forEach(([hStart, hEnd]) => {
+        const slotTxns = txns.filter(t => {
+          const h = new Date(t.date).getHours();
+          return h >= hStart && h < hEnd;
+        });
+        const total = slotTxns.reduce((sum, t) => sum + t.total, 0);
+        const label = `${String(hStart).padStart(2, '0')}–${String(hEnd).padStart(2, '0')}`;
+        buckets.push({
+          label,
+          title: `${label}: ${fmt(total)} (${slotTxns.length} ${tr('transaksi', 'transactions')})`,
+          total
+        });
       });
+    } else {
+      const firstDay = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+      const lastDay = new Date(end.getFullYear(), end.getMonth(), end.getDate());
+      const dayCount = Math.max(1, Math.floor((lastDay - firstDay) / 86400000) + 1);
+      const daysPerBucket = Math.max(1, Math.ceil(dayCount / 12));
+      for (let offset = 0; offset < dayCount; offset += daysPerBucket) {
+        const bucketStart = new Date(firstDay);
+        bucketStart.setDate(bucketStart.getDate() + offset);
+        const bucketEnd = new Date(firstDay);
+        bucketEnd.setDate(bucketEnd.getDate() + Math.min(offset + daysPerBucket, dayCount) - 1);
+        bucketEnd.setHours(23, 59, 59, 999);
+        const bucketTxns = txns.filter(t => {
+          const time = new Date(t.date).getTime();
+          return time >= bucketStart.getTime() && time <= bucketEnd.getTime();
+        });
+        const total = bucketTxns.reduce((sum, t) => sum + t.total, 0);
+        const startLabel = bucketStart.toLocaleDateString(getLocale(), { day: 'numeric', month: 'short' });
+        const endLabel = bucketEnd.toLocaleDateString(getLocale(), { day: 'numeric', month: 'short' });
+        buckets.push({
+          label: daysPerBucket === 1 ? startLabel : `${startLabel}–${endLabel}`,
+          title: `${bucketStart.toLocaleDateString(getLocale())} – ${bucketEnd.toLocaleDateString(getLocale())}: ${fmt(total)} (${bucketTxns.length} ${tr('transaksi', 'transactions')})`,
+          total
+        });
+      }
     }
-    const max = Math.max(...buckets.map(bucket => bucket.total), 1);
-    $('#salesChart').innerHTML = buckets.map((bucket, idx) => `
-      <div class="bar-col">
-        <div class="bar-fill ${idx === buckets.length - 1 ? 'hot' : ''}" style="height:${Math.max(8, Math.round(bucket.total / max * 150))}px" title="${esc(bucket.title)}"></div>
-        <span class="bar-lbl">${esc(bucket.label)}</span>
-      </div>
-    `).join('');
+    const peak = Math.max(...buckets.map(b => b.total), 0);
+    const max = Math.max(peak, 1);
+    $('#salesChart').innerHTML = buckets.map(bucket => {
+      const isHot = peak > 0 && bucket.total === peak;
+      const isEmpty = bucket.total <= 0;
+      const hPx = isEmpty ? 4 : Math.max(12, Math.round(bucket.total / max * 136));
+      const shortVal = bucket.total > 0 ? fmtShort(bucket.total).replace(/^Rp\s*/i, '') : '';
+      return `
+        <div class="bar-col" title="${esc(bucket.title)}">
+          ${shortVal ? `<span class="bar-val${isHot ? ' hot' : ''}">${esc(shortVal)}</span>` : ''}
+          <div class="bar-fill${isHot ? ' hot' : ''}${isEmpty ? ' is-empty' : ''}" style="height:${hPx}px"></div>
+          <span class="bar-lbl">${esc(bucket.label)}</span>
+        </div>
+      `;
+    }).join('');
 
     // Best products
     const best = {};
@@ -2739,7 +2942,7 @@
         <td style="font-family:monospace">${esc(p.sku)}</td>
         <td>${fmt(p.cost || 0)}</td>
         <td><b>${fmt(p.price)}</b></td>
-        <td>${p.service ? '—' : `${p.stock} ${esc(p.unit)}`}</td>
+        <td>${p.service ? '—' : formatStockLabel(p)}</td>
         <td><span class="badge ${!p.active ? 'gray' : (!p.service && p.stock <= p.min ? 'peach' : '')}">${!p.active ? trStatus('Nonaktif') : (!p.service && p.stock <= p.min ? trStatus('Stok rendah') : trStatus('Aktif'))}</span></td>
         <td>
           <div class="action-btns">
@@ -2765,7 +2968,7 @@
           </div>
         </div>
         <div class="m-card-right">
-          <span class="badge ${!p.active ? 'gray' : (p.service ? '' : (p.stock <= p.min ? 'peach' : ''))}">${!p.active ? trStatus('Nonaktif') : (p.service ? trStatus('Jasa') : `${tr('Stok', 'Stock')} ${p.stock}`)}</span>
+          <span class="badge ${!p.active ? 'gray' : (p.service ? '' : (p.stock <= p.min ? 'peach' : ''))}">${!p.active ? trStatus('Nonaktif') : (p.service ? trStatus('Jasa') : (hasBulkUnit(p) ? formatStockLabel(p) : `${tr('Stok', 'Stock')} ${p.stock}${p.weighted ? ' kg' : ''}`))}</span>
           <div class="m-action-wrap">
             <button class="mini-btn m-action-btn" data-m-menu="${p.id}" type="button" aria-label="Aksi">⋮</button>
             <div class="m-action-menu" hidden>
@@ -2828,7 +3031,7 @@
     const statusCls = !p.active ? 'gray' : (!p.service && p.stock <= p.min ? 'peach' : '');
     const statusTxt = !p.active ? trStatus('Nonaktif') : (!p.service && p.stock <= p.min ? trStatus('Stok rendah') : trStatus('Aktif'));
     const tipeTxt = p.service ? trStatus('Jasa') : (p.weighted ? trStatus('Gramasi') : trStatus('Produk fisik'));
-    const stokTxt = p.service ? '—' : `${p.stock} ${esc(p.unit)} (min ${p.min ?? 0})`;
+    const stokTxt = p.service ? '—' : `${formatStockLabel(p)} (min ${p.min ?? 0})`;
     const expInfo = getExpiryInfo(p);
     const expTxt = expInfo ? `${esc(expInfo.dateText)} ${expInfo.status !== 'ok' ? expiryBadge(p) : ''}` : '—';
     modal(`
@@ -2863,9 +3066,19 @@
     $('#detailEditProd').onclick = () => editProduct(p.id);
   }
 
+  function generateNextSku(usedSet) {
+    const taken = usedSet || new Set(db.products.map(p => String(p.sku || '').trim().toLowerCase()).filter(Boolean));
+    let n = 1;
+    while (true) {
+      const candidate = `SKU-${String(n).padStart(4, '0')}`;
+      if (!taken.has(candidate.toLowerCase())) return candidate;
+      n++;
+    }
+  }
+
   async function editProduct(id) {
     const p = id ? db.products.find(x => x.id === id) : {
-      name: '', category: getCategories()[1] || 'Makanan', sku: 'SKU-' + String(db.products.length + 1).padStart(4, '0'), badge: 'NEW',
+      name: '', category: getCategories()[1] || 'Makanan', sku: generateNextSku(), badge: 'NEW',
       variant: '', cost: 0, price: 0, unit: 'pcs', stock: 0, min: 5, color: '#e9f3ea', emoji: '🐾', active: true
     };
     const cats = getCategories().slice(1);
@@ -2989,13 +3202,19 @@
       if (bulkName && (!(bulkQty > 0) || !(bulkPrice > 0))) {
         return toast(tr('Isi faktor konversi dan harga satuan konversi dengan benar', 'Enter valid conversion factor and price'));
       }
+      const taken = new Set(db.products.filter(x => x.id !== id).map(x => String(x.sku || '').trim().toLowerCase()).filter(Boolean));
+      const rawSku = $('#fSku').value.trim();
+      if (rawSku && taken.has(rawSku.toLowerCase())) {
+        return toast(tr(`SKU "${rawSku}" sudah digunakan produk lain`, `SKU "${rawSku}" is already used by another product`));
+      }
+      const sku = rawSku || generateNextSku(taken);
       const pid = p.id || 'p' + Date.now();
       const item = {
         ...p,
         id: pid,
         name,
         category: cat,
-        sku: $('#fSku').value.trim() || ('SKU-' + String(Date.now()).slice(-6)),
+        sku,
         variant: $('#fVar').value.trim(),
         cost: Number($('#fCost').value) || 0,
         price,
@@ -3138,7 +3357,7 @@
         const columns = Object.fromEntries(Object.entries(aliases).map(([key, names]) => [
           key, headers.findIndex(header => names.includes(header))
         ]));
-        const required = ['name', 'category', 'sku', 'price'];
+        const required = ['name', 'category', 'price'];
         const missing = required.filter(key => columns[key] < 0);
         if (missing.length) {
           throw new Error('Kolom wajib tidak ditemukan. Gunakan template CSV yang disediakan.');
@@ -3159,7 +3378,7 @@
           const rowNumber = index + 2;
           const name = valueAt(row, 'name');
           const categoryValue = valueAt(row, 'category');
-          const sku = valueAt(row, 'sku');
+          let sku = valueAt(row, 'sku');
           const price = readNumber(row, 'price', NaN);
           const cost = readNumber(row, 'cost', 0);
           const stock = readNumber(row, 'stock', 0);
@@ -3168,7 +3387,7 @@
           const allowedUnits = ['pcs', 'kaleng', 'botol', 'kg', 'sesi', 'malam'];
           let reason = '';
 
-          if (!name || !categoryValue || !sku) reason = 'Nama, kategori, dan SKU wajib diisi.';
+          if (!name || !categoryValue) reason = 'Nama dan kategori wajib diisi.';
           else if (categoryValue.toLowerCase() === 'semua') reason = 'Kategori "Semua" tidak dapat digunakan.';
           else if (!Number.isFinite(price) || price <= 0) reason = 'Harga jual harus berupa angka lebih dari 0.';
           else if (!Number.isFinite(cost) || cost < 0) reason = 'HPP harus berupa angka 0 atau lebih.';
@@ -3176,8 +3395,7 @@
           else if (!Number.isFinite(min) || min < 0) reason = 'Batas minimum harus berupa angka 0 atau lebih.';
           else if (!allowedUnits.includes(unitValue)) reason = 'Satuan harus pcs, kaleng, botol, kg, sesi, atau malam.';
 
-          const skuKey = sku.toLowerCase();
-          if (!reason && knownSkus.has(skuKey)) {
+          if (!reason && sku && knownSkus.has(sku.toLowerCase())) {
             duplicates++;
             skipped.push({ rowNumber, reason: `SKU "${sku}" sudah ada; baris dilewati.` });
             return;
@@ -3186,6 +3404,8 @@
             skipped.push({ rowNumber, reason });
             return;
           }
+          if (!sku) sku = generateNextSku(knownSkus);
+          const skuKey = sku.toLowerCase();
 
           const category = db.categories.find(value => value.toLowerCase() === categoryValue.toLowerCase()) || categoryValue;
           if (!knownCategories.has(category.toLowerCase())) {
@@ -3259,19 +3479,26 @@
     `).join('');
 
     const moves = paginate('stock', db.stockMoves, '#stockPager', renderInventory);
-    $('#stockRows').innerHTML = moves.map(m => `
+    $('#stockRows').innerHTML = moves.map(m => {
+      const prod = db.products.find(x => x.id === m.productId);
+      const afterTxt = prod ? formatStockLabel(prod, m.after) : m.after;
+      return `
       <tr>
         <td>${fmtDateTime(m.date)}</td>
         <td><b>${esc(m.name)}</b></td>
         <td>${esc(trStatus(m.type))}</td>
         <td style="font-weight:700;color:${m.qty >= 0 ? 'var(--green)' : 'var(--red)'}">${m.qty > 0 ? '+' : ''}${m.qty}</td>
-        <td>${m.after}</td>
+        <td>${afterTxt}</td>
         <td>${esc(m.note || '—')}</td>
         <td>${esc(m.user || '—')}</td>
       </tr>
-    `).join('') || `<tr><td colspan="7" class="muted">${tr('Belum ada pergerakan stok', 'No stock movements yet')}</td></tr>`;
+    `;
+    }).join('') || `<tr><td colspan="7" class="muted">${tr('Belum ada pergerakan stok', 'No stock movements yet')}</td></tr>`;
 
-    $('#stockMobileList').innerHTML = moves.map(m => `
+    $('#stockMobileList').innerHTML = moves.map(m => {
+      const prod = db.products.find(x => x.id === m.productId);
+      const afterTxt = prod ? formatStockLabel(prod, m.after) : `${m.after} ${tr('sisa', 'left')}`;
+      return `
       <div class="m-card">
         <div class="m-card-left">
           <div class="avatar-circle ${m.qty >= 0 ? 'green' : ''}">↕</div>
@@ -3279,10 +3506,11 @@
         </div>
         <div class="m-card-right">
           <b style="color:${m.qty >= 0 ? 'var(--green)' : 'var(--red)'}">${m.qty > 0 ? '+' : ''}${m.qty}</b>
-          <small style="display:block;color:var(--muted);font-size:10px">${m.after} ${tr('sisa', 'left')}</small>
+          <small style="display:block;color:var(--muted);font-size:10px">${afterTxt}</small>
         </div>
       </div>
-    `).join('') || `<div class="muted">${tr('Belum ada pergerakan stok', 'No stock movements yet')}</div>`;
+    `;
+    }).join('') || `<div class="muted">${tr('Belum ada pergerakan stok', 'No stock movements yet')}</div>`;
 
     const expiringItems = getExpiringProducts();
     if ($('#invExpiryBadge')) {
@@ -3296,7 +3524,7 @@
         <tr>
           <td><b>${esc(p.name)}</b></td>
           <td style="font-family:monospace">${esc(p.batchNo || '—')}</td>
-          <td>${p.stock} ${esc(p.unit)}</td>
+          <td>${formatStockLabel(p)}</td>
           <td>${esc(info.dateText)}</td>
           <td><span class="badge ${info.cls}">${esc(info.label)}</span></td>
         </tr>
@@ -3308,7 +3536,7 @@
           <div class="m-card-left">
             <div>
               <b>${esc(p.name)}</b>
-              <small style="display:block;color:var(--muted);font-size:11px">${p.stock} ${esc(p.unit)} · ${esc(info.dateText)}${p.batchNo ? ` · Batch ${esc(p.batchNo)}` : ''}</small>
+              <small style="display:block;color:var(--muted);font-size:11px">${formatStockLabel(p)} · ${esc(info.dateText)}${p.batchNo ? ` · Batch ${esc(p.batchNo)}` : ''}</small>
             </div>
           </div>
           <div class="m-card-right"><span class="badge ${info.cls}">${esc(info.label)}</span></div>
@@ -3322,9 +3550,9 @@
     if (!goods.length) return toast('Tidak ada produk stok');
     modal(`
       <h2>Catat pergerakan stok</h2>
-      <label class="field"><span>Produk</span><select id="smProd">${goods.map(p => `<option value="${p.id}">${esc(p.name)} (stok ${p.stock} ${esc(p.unit)})</option>`).join('')}</select></label>
+      <label class="field"><span>Produk</span><select id="smProd">${goods.map(p => `<option value="${p.id}">${esc(p.name)} (stok ${formatStockLabel(p)})</option>`).join('')}</select></label>
       <label class="field"><span>Jenis</span><select id="smType"><option>Barang masuk</option><option>Penyesuaian bertambah</option><option>Penyesuaian berkurang</option></select></label>
-      <label class="field"><span>Jumlah</span><input id="smQty" type="number" min="1" placeholder="Contoh: 10"></label>
+      <label class="field"><span>Jumlah</span><input id="smQty" type="number" min="0.001" step="any" placeholder="Contoh: 10"></label>
       <label class="field"><span>Catatan / pemasok</span><input id="smNote" placeholder="Contoh: Kiriman supplier"></label>
       <div class="modal-actions"><button class="outline-btn" data-close>Batal</button><button class="primary-btn" id="smSave">Simpan</button></div>
     `);
@@ -3334,7 +3562,7 @@
       if (!p || q <= 0) return toast('Masukkan jumlah valid');
       const delta = type === 'Penyesuaian berkurang' ? -q : q;
       if (p.stock + delta < 0) return toast('Stok tidak boleh minus');
-      p.stock += delta;
+      p.stock = +(Number(p.stock) + delta).toFixed(3);
       db.stockMoves.unshift({
         id: 'sm-' + Date.now(), date: new Date().toISOString(),
         productId: p.id, name: p.name, sku: p.sku, type, qty: delta, after: p.stock,
@@ -3351,8 +3579,8 @@
       <div style="max-height:50vh;overflow-y:auto">
         ${goods.map(p => `
           <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line-soft)">
-            <div><b>${esc(p.name)}</b><small style="display:block;color:var(--muted)">Sistem: ${p.stock} ${esc(p.unit)}</small></div>
-            <input type="number" min="0" data-op="${p.id}" value="${p.stock}" style="width:78px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;text-align:right">
+            <div><b>${esc(p.name)}</b><small style="display:block;color:var(--muted)">Sistem: ${formatStockLabel(p)}</small></div>
+            <input type="number" min="0" step="any" data-op="${p.id}" value="${p.stock}" style="width:78px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;text-align:right">
           </div>
         `).join('')}
       </div>
@@ -3377,83 +3605,8 @@
       save(); closeModal(); renderAll(); toast(changed ? `${changed} produk disesuaikan` : 'Tidak ada perubahan stok');
     };
   }
-  function openSplitStock() {
-    const goods = db.products.filter(p => p.active && !p.service);
-    if (goods.length < 2) return toast(tr('Butuh minimal 2 produk barang untuk pecah stok', 'Need at least 2 physical products to split stock'));
-    modal(`
-      <h2>📦 ${tr('Pecah stok (Induk → Eceran)', 'Split stock (Bulk → Retail)')}</h2>
-      <p class="muted" style="font-size:12px">${tr('Kurangi stok produk induk (mis. Karung) dan tambahkan ke produk eceran (mis. Kg/Pcs).', 'Deduct stock from parent product (e.g. Sack) and add to retail product (e.g. Kg/Pcs).')}</p>
-      <label class="field"><span>${tr('Produk induk (sumber)', 'Parent product (source)')}</span><select id="ssParent">${goods.map(p => `<option value="${p.id}">${esc(p.name)} (${p.stock} ${esc(p.unit)})</option>`).join('')}</select></label>
-      <label class="field"><span>${tr('Produk anak / eceran (tujuan)', 'Child / retail product (target)')}</span><select id="ssChild">${goods.map((p, idx) => `<option value="${p.id}" ${idx === 1 ? 'selected' : ''}>${esc(p.name)} (${p.stock} ${esc(p.unit)})</option>`).join('')}</select></label>
-      <div class="form-grid">
-        <label class="field"><span>${tr('Jumlah induk dipecah', 'Parent qty to split')}</span><input id="ssParentQty" type="number" step="any" min="0.001" value="1"></label>
-        <label class="field"><span>${tr('Konversi (1 induk = ? anak)', 'Conversion (1 parent = ? child)')}</span><input id="ssFactor" type="number" step="any" min="0.001" value="10"></label>
-      </div>
-      <div class="split-preview" id="ssPreview"></div>
-      <label class="field"><span>${tr('Catatan (opsional)', 'Note (optional)')}</span><input id="ssNote" placeholder="${tr('Contoh: Pecah karung untuk eceran', 'Example: Split sack for retail')}"></label>
-      <div class="modal-actions"><button class="outline-btn" data-close type="button">${tr('btn_cancel')}</button><button class="primary-btn" id="ssSave" type="button">${tr('Pecah stok', 'Split stock')}</button></div>
-    `);
-    const syncFactor = () => {
-      const parent = db.products.find(x => x.id === $('#ssParent').value);
-      const child = db.products.find(x => x.id === $('#ssChild').value);
-      const suggested = parent?.bulkUnit?.qtyPerBulk || child?.bulkUnit?.qtyPerBulk;
-      if (suggested > 0) $('#ssFactor').value = suggested;
-      updatePreview();
-    };
-    const updatePreview = () => {
-      const parent = db.products.find(x => x.id === $('#ssParent').value);
-      const child = db.products.find(x => x.id === $('#ssChild').value);
-      const pq = Number($('#ssParentQty').value) || 0;
-      const fac = Number($('#ssFactor').value) || 0;
-      const addChild = +(pq * fac).toFixed(3);
-      if (!parent || !child) return;
-      if (parent.id === child.id) {
-        $('#ssPreview').innerHTML = `<span style="color:var(--red)">${tr('Pilih produk induk dan anak yang berbeda.', 'Select different parent and child products.')}</span>`;
-        return;
-      }
-      const afterParent = +(Number(parent.stock) - pq).toFixed(3);
-      const afterChild = +(Number(child.stock) + addChild).toFixed(3);
-      $('#ssPreview').innerHTML = `
-        <div><b>${esc(parent.name)}:</b> ${parent.stock} → <b style="color:${afterParent < 0 ? 'var(--red)' : 'var(--ink)'}">${afterParent} ${esc(parent.unit)}</b> <span style="color:var(--red)">(-${pq})</span></div>
-        <div><b>${esc(child.name)}:</b> ${child.stock} → <b style="color:var(--green)">${afterChild} ${esc(child.unit)}</b> <span style="color:var(--green)">(+${addChild})</span></div>
-      `;
-    };
-    $('#ssParent').onchange = syncFactor;
-    $('#ssChild').onchange = syncFactor;
-    $('#ssParentQty').oninput = updatePreview;
-    $('#ssFactor').oninput = updatePreview;
-    syncFactor();
-    $('#ssSave').onclick = () => {
-      const parent = db.products.find(x => x.id === $('#ssParent').value);
-      const child = db.products.find(x => x.id === $('#ssChild').value);
-      const pq = Number($('#ssParentQty').value);
-      const fac = Number($('#ssFactor').value);
-      if (!parent || !child) return;
-      if (parent.id === child.id) return toast(tr('Produk induk dan anak harus berbeda', 'Parent and child products must be different'));
-      if (!Number.isFinite(pq) || pq <= 0 || !Number.isFinite(fac) || fac <= 0) return toast(tr('Masukkan jumlah dan faktor konversi valid', 'Enter valid quantity and conversion factor'));
-      if (Number(parent.stock) < pq) return toast(tr('Stok produk induk tidak mencukupi', 'Insufficient parent product stock'));
-      const addChild = +(pq * fac).toFixed(3);
-      parent.stock = +(Number(parent.stock) - pq).toFixed(3);
-      child.stock = +(Number(child.stock) + addChild).toFixed(3);
-      const note = $('#ssNote').value.trim();
-      const user = currentUser?.name?.split(' ')[0] || 'Admin';
-      const now = new Date().toISOString();
-      db.stockMoves.unshift({
-        id: 'sm-' + Date.now() + Math.random(), date: now,
-        productId: child.id, name: child.name, sku: child.sku, type: 'Pecah stok (+)', qty: addChild, after: child.stock,
-        note: note || `${tr('Dari', 'From')} ${parent.name} (-${pq} ${parent.unit})`, user
-      });
-      db.stockMoves.unshift({
-        id: 'sm-' + Date.now() + Math.random(), date: now,
-        productId: parent.id, name: parent.name, sku: parent.sku, type: 'Pecah stok (-)', qty: -pq, after: parent.stock,
-        note: note || `${tr('Ke', 'To')} ${child.name} (+${addChild} ${child.unit})`, user
-      });
-      save(); closeModal(); renderAll(); toast(tr('Stok berhasil dipecah', 'Stock split successfully'));
-    };
-  }
   $('#stockMoveBtn').onclick = openStockMove;
   $('#opnameBtn').onclick = openOpname;
-  if ($('#splitStockBtn')) $('#splitStockBtn').onclick = openSplitStock;
   $('#opnameBtn2').onclick = openOpname;
 
   // 5. PELANGGAN & HEWAN
@@ -4176,11 +4329,12 @@
           </div>
         </div>
         <div class="receipt-preview">
-          <b>${tr('Pratinjau struk', 'Receipt preview')}</b><br>
+          <b>${tr('Pratinjau struk', 'Receipt preview')}</b>
           <div style="margin-top:6px;font-weight:700">${esc((s.name || 'PET SHOP').toUpperCase())}</div>
-          <div class="muted" style="white-space:pre-line">${esc(s.receiptFooter)}</div>
+          ${(s.address || s.phone) ? `<div class="muted" style="font-size:11px">${esc([s.address, s.phone].filter(Boolean).join(' · '))}</div>` : ''}
+          <div class="muted" style="white-space:pre-line;margin-top:4px">${esc(s.receiptFooter)}</div>
         </div>
-        <div style="display:flex;justify-content:flex-end"><button class="primary-btn" id="saveSetProfile" type="button">${tr('Simpan perubahan', 'Save changes')}</button></div>
+        <div class="settings-actions"><button class="primary-btn" id="saveSetProfile" type="button">${tr('Simpan perubahan', 'Save changes')}</button></div>
       `;
       $$('[data-swatch]').forEach(b => b.onclick = () => {
         s.theme = b.dataset.swatch;
@@ -4253,6 +4407,13 @@
                 <div class="muted" style="font-size:12px;margin-top:2px">Struk langsung dicetak ke printer utama tepat setelah transaksi selesai.</div>
               </div>
               <label class="switch"><input type="checkbox" id="setAutoPrint" ${pCfg.autoPrint ? 'checked' : ''}><span class="slider"></span></label>
+            </label>
+            <label class="toggle-row" style="border:0;padding:12px 0 0;margin:12px 0 0;border-top:1px solid var(--line)">
+              <div>
+                <div style="font-weight:700;font-size:14px">Suara notifikasi transaksi berhasil</div>
+                <div class="muted" style="font-size:12px;margin-top:2px">Putar nada chime singkat saat pembayaran berhasil diselesaikan.</div>
+              </div>
+              <label class="switch"><input type="checkbox" id="setSoundOnSale" ${s.soundOnSale !== false ? 'checked' : ''}><span class="slider"></span></label>
             </label>
           </div>
 
@@ -4399,6 +4560,11 @@
         save(); renderSettings(); toast(`Pin laci diubah ke Pin ${pCfg.drawerPin}`);
       });
       $('#setAutoPrint').onchange = () => { pCfg.autoPrint = $('#setAutoPrint').checked; save(); };
+      $('#setSoundOnSale').onchange = () => {
+        s.soundOnSale = $('#setSoundOnSale').checked;
+        save();
+        if (s.soundOnSale) playSuccessSound();
+      };
       $('#setOpenDrawerAuto').onchange = () => { pCfg.openDrawerAuto = $('#setOpenDrawerAuto').checked; save(); };
       $('#setAutoCut').onchange = () => { pCfg.autoCut = $('#setAutoCut').checked; save(); };
       $('#saveSetRec').onclick = () => {
@@ -4590,7 +4756,7 @@
         };
         r.readAsText(f);
       };
-    } else {
+    } else if (activeSettingsTab === 'appearance') {
       body.innerHTML = `
         <h3>${tr('Tampilan & logo aplikasi', 'App appearance & logo')}</h3>
         <p class="panel-sub">${tr('Sesuaikan logo, nama brand pada sidebar, dan tema warna', 'Customize logo, sidebar brand name, and color theme')}</p>
@@ -4669,7 +4835,44 @@
         s.subtitle = $('#setBrandSub').value.trim() || 'PETSHOP & CARE';
         save(); applyBrand(); toast('Tampilan diperbarui');
       };
+    } else if (activeSettingsTab === 'ai') {
+      const aiCfg = getAiConfig();
+      body.innerHTML = `
+        <h3>${tr('Pengaturan Asisten AI (Tanya AI)', 'AI Assistant Settings (Ask AI)')}</h3>
+        <p class="panel-sub">${tr('Konfigurasi opsional untuk tab Tanya AI pada widget Bantuan. Disimpan hanya di localStorage perangkat ini.', 'Optional configuration for the Ask AI tab in the Help widget. Stored only in this device localStorage.')}</p>
+        <label class="toggle-row">
+          <div>
+            <div style="font-weight:700;font-size:13px">${tr('Aktifkan Tanya AI', 'Enable Ask AI')}</div>
+            <div class="muted" style="font-size:12px;margin-top:2px">${tr('Jika nonaktif atau offline, pertanyaan otomatis diarahkan ke FAQ Offline.', 'When disabled or offline, questions automatically fall back to Offline FAQ.')}</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="setAiEnabled" ${aiCfg.enabled ? 'checked' : ''}><span class="slider"></span></label>
+        </label>
+        <div class="form-grid" style="margin-top:10px">
+          <label class="field"><span>${tr('Endpoint API', 'API Endpoint')}</span><input id="setAiEndpoint" value="${esc(aiCfg.endpoint)}" placeholder="https://api.openai.com/v1/chat/completions"></label>
+          <label class="field"><span>${tr('Model (opsional)', 'Model (optional)')}</span><input id="setAiModel" value="${esc(aiCfg.model)}" placeholder="gpt-4o-mini"></label>
+        </div>
+        <label class="field"><span>${tr('API Key', 'API Key')}</span><input id="setAiKey" type="password" value="${esc(aiCfg.apiKey)}" placeholder="sk-..." autocomplete="off"></label>
+        <div class="settings-actions">
+          <button class="outline-btn" id="clearAiChatBtn" type="button">${tr('Hapus riwayat chat AI', 'Clear AI chat history')}</button>
+          <button class="primary-btn" id="saveAiCfgBtn" type="button">${tr('Simpan pengaturan AI', 'Save AI settings')}</button>
+        </div>
+      `;
+      $('#saveAiCfgBtn').onclick = () => {
+        saveAiConfig({
+          enabled: $('#setAiEnabled').checked,
+          endpoint: $('#setAiEndpoint').value.trim(),
+          model: $('#setAiModel').value.trim(),
+          apiKey: $('#setAiKey').value.trim()
+        });
+        toast(tr('Pengaturan AI disimpan di perangkat', 'AI settings saved on this device'));
+      };
+      $('#clearAiChatBtn').onclick = () => {
+        localStorage.removeItem(AI_CHAT_KEY);
+        if (typeof window._refreshHelpAi === 'function') window._refreshHelpAi();
+        toast(tr('Riwayat chat AI dihapus', 'AI chat history cleared'));
+      };
     }
+    enhancePasswordInputs($('#settingsBody'));
   }
   $$('[data-set-tab]').forEach(b => b.onclick = () => { activeSettingsTab = b.dataset.setTab; renderSettings(); });
 
@@ -4917,50 +5120,318 @@
     }
   });
 
+  const AI_CFG_KEY = 'pos_kasir_ai_cfg_v1';
+  const AI_CHAT_KEY = 'pos_kasir_help_ai_chat_v1';
+  function getAiConfig() {
+    const def = { enabled: false, endpoint: '', apiKey: '', model: '' };
+    try {
+      const raw = localStorage.getItem(AI_CFG_KEY);
+      return raw ? { ...def, ...JSON.parse(raw) } : def;
+    } catch { return def; }
+  }
+  function saveAiConfig(cfg) {
+    try { localStorage.setItem(AI_CFG_KEY, JSON.stringify({ ...getAiConfig(), ...cfg })); } catch {}
+  }
+
   const initHelpWidget = () => {
-    const fab = $('#helpFab'), panel = $('#helpPanel'), closeBtn = $('#helpClose'), searchIn = $('#helpSearch'), chipsEl = $('#helpChips'), listEl = $('#helpList');
+    const fab = $('#helpFab'), panel = $('#helpPanel'), closeBtn = $('#helpClose'), searchIn = $('#helpSearch'), chipsEl = $('#helpChips'), listEl = $('#helpList'), guideLink = $('#helpGuideLink');
+    const tabFaq = $('#helpTabFaq'), tabAi = $('#helpTabAi'), faqView = $('#helpFaqView'), aiView = $('#helpAiView');
+    const aiMsgsEl = $('#helpAiMessages'), aiPromptsEl = $('#helpAiPrompts'), aiForm = $('#helpAiForm'), aiInput = $('#helpAiInput'), aiSend = $('#helpAiSend');
     if (!fab || !panel) return;
-    const HELP_TOPICS = [
-      { id: 'barcode', label: 'Scan barcode', enLabel: 'Barcode scan', title: 'Scan Barcode & SKU', enTitle: 'Barcode & SKU Scan', keywords: ['sku', 'barcode', 'scan', 'scanner'], answer: 'Arahkan scanner USB/BT langsung di halaman Kasir (atau ketik SKU di kolom pencarian lalu tekan Enter) untuk memasukkan produk ke keranjang.', enAnswer: 'Point your USB/BT scanner directly on the Cashier page (or type the SKU in the search box and press Enter) to add items to the cart.' },
-      { id: 'gramasi', label: 'Gramasi', enLabel: 'By weight', title: 'Produk Gramasi (kg/gram)', enTitle: 'Weight-based Products (kg/gram)', keywords: ['gram', 'kg', 'timbang', 'berat', 'weight'], answer: 'Klik tombol ⚖ Gramasi atau klik produk bersatuan kg, lalu masukkan berat dalam satuan gram. Harga dihitung otomatis.', enAnswer: 'Click the ⚖ By weight button or click a kg-unit product, then enter the weight in grams. Price is calculated automatically.' },
-      { id: 'openbill', label: 'Open bill', enLabel: 'Open bill', title: 'Simpan & Lanjut Open Bill', enTitle: 'Save & Resume Open Bill', keywords: ['open bill', 'tahan', 'simpan pesanan', 'hold'], answer: 'Klik Simpan Open Bill di keranjang Kasir untuk menahan pesanan. Untuk melanjutkan bayar, buka Keuangan → Open bill → klik Lanjut.', enAnswer: 'Click Save Open Bill in the Cashier cart to hold an order. To resume payment, go to Finance → Open bills → click Resume.' },
-      { id: 'hutang', label: 'Hutang', enLabel: 'Debt', title: 'Hutang & Pembayaran Cicilan', enTitle: 'Debts & Installment Payments', keywords: ['hutang', 'piutang', 'cicil', 'belum lunas', 'debt', 'unpaid'], answer: 'Pilih pelanggan terlebih dahulu lalu pilih metode bayar Hutang. Catat cicilan atau pelunasan di menu Keuangan → Daftar hutang.', enAnswer: 'Select a customer first, then choose Debt as the payment method. Record installments or full payments under Finance → Debt list.' },
-      { id: 'batal', label: 'Batal transaksi', enLabel: 'Void sale', title: 'Pembatalan Transaksi (Void)', enTitle: 'Void Transaction', keywords: ['batal', 'void', 'refund', 'hapus transaksi', 'cancel'], answer: 'Buka Riwayat transaksi → klik Batal pada transaksi terkait. Stok otomatis kembali dan tagihan hutang dibersihkan (butuh izin voidSale).', enAnswer: 'Open Transactions → click Cancel on the target transaction. Stock is automatically restored and debt records are cleared (requires voidSale permission).' },
-      { id: 'booking', label: 'Booking', enLabel: 'Booking', title: 'Booking Layanan & Kasir', enTitle: 'Service Booking & Cashier', keywords: ['booking', 'grooming', 'jadwal', 'kasir', 'schedule'], answer: 'Buat jadwal di Booking layanan dan ubah statusnya (Terjadwal / Sedang jalan / Selesai). Klik tombol Kasir pada jadwal (status selain Dibatalkan) untuk otomatis memasukkan layanan & pelanggan ke keranjang Kasir.', enAnswer: 'Create a schedule in Bookings and update its status (Scheduled / In progress / Completed). Click Cashier on a non-cancelled booking to load the service & customer into the Cashier cart.' },
-      { id: 'wa', label: 'Kirim WA', enLabel: 'Send WA', title: 'Kirim Struk WhatsApp', enTitle: 'Send WhatsApp Receipt', keywords: ['wa', 'whatsapp', 'kirim struk', 'struk wa', 'pesan', 'receipt'], answer: 'Setelah transaksi selesai (atau buka ulang dari Riwayat → Struk), klik Kirim WA. Jika pelanggan belum punya nomor HP, isi lewat dialog aplikasi (format 08xx otomatis diubah ke 62xx) lalu tekan Kirim di WhatsApp.', enAnswer: 'After completing a sale (or reopening from Transactions → Receipt), click Send WA. If the customer has no phone number, enter it in the dialog (08xx is auto-converted to 62xx) and send via WhatsApp.' },
-      { id: 'printer', label: 'Printer & laci', enLabel: 'Printer & drawer', title: 'Printer Thermal & Laci Kasir', enTitle: 'Thermal Printer & Cash Drawer', keywords: ['printer', 'bluetooth', 'usb', 'serial', 'com', 'struk', 'laci', 'drawer', 'kertas', 'paper'], answer: 'Wajib buka aplikasi lewat http://localhost atau https:// di Chrome/Edge → Pengaturan → Struk & printer → Cari printer. Pilih kertas 58mm/80mm dan Pin 2/5 untuk laci RJ11.', enAnswer: 'Open the app via http://localhost or https:// in Chrome/Edge → Settings → Receipt & printer → Find printer. Choose 58mm/80mm paper and Pin 2/5 for RJ11 cash drawer.' },
-      { id: 'backup', label: 'Backup & CSV', enLabel: 'Backup & CSV', title: 'Backup Data, Impor CSV & Reset', enTitle: 'Data Backup, CSV Import & Reset', keywords: ['backup', 'otomatis', 'harian', 'mingguan', 'bulanan', 'restore', 'json', 'csv', 'excel', 'reset'], answer: 'Aktifkan Backup otomatis (Harian / Mingguan / Bulanan) untuk akun Admin di Pengaturan → Backup data (izinkan automatic downloads di browser jika terblokir). Impor produk massal pakai Template CSV di menu Produk & jasa.', enAnswer: 'Enable Auto backup (Daily / Weekly / Monthly) for Admin accounts in Settings → Data backup (allow automatic downloads if blocked). Bulk import products using CSV Template in Products & services.' },
-      { id: 'tema', label: 'Tema & gelap', enLabel: 'Theme & dark', title: 'Tema & Mode Gelap', enTitle: 'Theme & Dark Mode', keywords: ['tema', 'warna', 'dark mode', 'gelap', 'terang', 'tampilan', 'logo', 'theme'], answer: 'Ubah warna aksen tema, logo toko, dan Mode gelap di Pengaturan → Tampilan aplikasi. Semua elemen termasuk grafik laporan otomatis mengikuti warna tema yang dipilih.', enAnswer: 'Change accent color, store logo, and Dark mode in Settings → App appearance. All elements including report charts automatically follow the selected theme.' }
+    const HELP_CATS = [
+      { id: 'Kasir', label: 'Kasir', enLabel: 'Cashier' },
+      { id: 'Stok', label: 'Stok', enLabel: 'Stock' },
+      { id: 'Layanan', label: 'Layanan', enLabel: 'Services' },
+      { id: 'Sistem', label: 'Sistem', enLabel: 'System' }
     ];
+    const HELP_TOPICS = [
+      { id: 'pecah', cat: 'Stok', icon: '📦', label: 'Pecah stok', enLabel: 'Split stock', title: 'Konversi Satuan & Pecah Stok Otomatis', enTitle: 'Unit Conversion & Auto-Split Stock', keywords: ['pecah', 'stok', 'karung', 'eceran', 'konversi', 'bulk', 'satuan', 'split'], answer: '1. Atur satuan konversi (mis. 1 Karung = 10 kg) di Produk & jasa → Edit produk.\n2. Saat transaksi Kasir, pilih jual eceran atau satuan besar.\n3. Jika stok eceran kurang dan stok karung tersedia, pecah stok berjalan otomatis saat pembayaran dan tercatat di Manajemen stok.', enAnswer: '1. Set conversion unit (e.g. 1 Sack = 10 kg) in Products & services → Edit product.\n2. At Cashier, choose retail or bulk unit.\n3. When retail stock is insufficient and bulk stock is available, stock splits automatically at checkout and is logged in Inventory.' },
+      { id: 'shift', cat: 'Kasir', icon: '🧾', label: 'Tutup shift', enLabel: 'Close shift', title: 'Buka & Tutup Shift (Z-Report)', enTitle: 'Open & Close Shift (Z-Report)', keywords: ['shift', 'tutup shift', 'buka shift', 'z-report', 'modal awal', 'kas'], answer: '1. Klik tombol Shift di pojok kanan atas halaman Kasir untuk buka shift dengan modal kas awal.\n2. Di akhir sesi, klik Shift → Tutup Shift & Cetak Z-Report.\n3. Masukkan kas fisik akhir untuk menghitung selisih otomatis dan mencetak ringkasan.', enAnswer: '1. Click the Shift button at top-right of Cashier to open a shift with starting cash.\n2. At end of shift, click Shift → Close Shift & Print Z-Report.\n3. Enter actual closing cash to calculate variance and print the summary.' },
+      { id: 'barcode', cat: 'Kasir', icon: '⌕', label: 'Scan barcode', enLabel: 'Barcode scan', title: 'Scan Barcode & SKU', enTitle: 'Barcode & SKU Scan', keywords: ['sku', 'barcode', 'scan', 'scanner'], answer: 'Arahkan scanner USB/BT langsung di halaman Kasir (atau ketik SKU di kolom pencarian lalu tekan Enter) untuk memasukkan produk ke keranjang.', enAnswer: 'Point your USB/BT scanner directly on the Cashier page (or type the SKU in the search box and press Enter) to add items to the cart.' },
+      { id: 'gramasi', cat: 'Kasir', icon: '⚖', label: 'Gramasi', enLabel: 'By weight', title: 'Produk Gramasi (kg/gram)', enTitle: 'Weight-based Products (kg/gram)', keywords: ['gram', 'kg', 'timbang', 'berat', 'weight', '100g', '250g', '500g', '1kg'], answer: '1. Klik produk bersatuan kg atau tombol ⚖ Gramasi (pilih produk jika lebih dari satu).\n2. Pilih tombol cepat (100g, 250g, 500g, 1kg) atau ketik berat dalam gram — estimasi harga & sisa stok tampil otomatis.\n3. Di keranjang, gunakan tombol ＋/ − (±50g) atau kurangi hingga 0 untuk menghapus.', enAnswer: '1. Click a kg-unit product or the ⚖ By weight button (pick a product if more than one exists).\n2. Choose a quick preset (100g, 250g, 500g, 1kg) or enter grams — price preview & remaining stock update automatically.\n3. In cart, use ＋/ − (±50g) or decrease to 0 to remove.' },
+      { id: 'openbill', cat: 'Kasir', icon: '🗂', label: 'Hold / Open bill', enLabel: 'Hold / Open bill', title: 'Hold Bill & Open Bill', enTitle: 'Hold Bill & Open Bill', keywords: ['open bill', 'tahan', 'simpan pesanan', 'hold', 'hold bill'], answer: 'Klik Hold / Tahan di keranjang Kasir untuk menahan pesanan sementara, atau Simpan Open Bill untuk tagihan berjalan di Keuangan → Open bill.', enAnswer: 'Click Hold in the Cashier cart to hold an order temporarily, or Save Open Bill to manage ongoing tabs under Finance → Open bills.' },
+      { id: 'hutang', cat: 'Kasir', icon: '💳', label: 'Hutang', enLabel: 'Debt', title: 'Hutang & Pembayaran Cicilan', enTitle: 'Debts & Installment Payments', keywords: ['hutang', 'piutang', 'cicil', 'belum lunas', 'debt', 'unpaid'], answer: 'Pilih pelanggan terlebih dahulu lalu pilih metode bayar Hutang. Catat cicilan atau pelunasan di menu Keuangan → Daftar hutang.', enAnswer: 'Select a customer first, then choose Debt as the payment method. Record installments or full payments under Finance → Debt list.' },
+      { id: 'batal', cat: 'Kasir', icon: '↩', label: 'Batal transaksi', enLabel: 'Void sale', title: 'Pembatalan Transaksi (Void)', enTitle: 'Void Transaction', keywords: ['batal', 'void', 'refund', 'hapus transaksi', 'cancel'], answer: 'Buka Riwayat transaksi → klik Batal pada transaksi terkait. Stok otomatis kembali dan tagihan hutang dibersihkan (butuh izin voidSale).', enAnswer: 'Open Transactions → click Cancel on the target transaction. Stock is automatically restored and debt records are cleared (requires voidSale permission).' },
+      { id: 'booking', cat: 'Layanan', icon: '📅', label: 'Booking', enLabel: 'Booking', title: 'Booking Layanan & Kasir', enTitle: 'Service Booking & Cashier', keywords: ['booking', 'grooming', 'jadwal', 'kasir', 'schedule'], answer: 'Buat jadwal di Booking layanan dan ubah statusnya (Terjadwal / Sedang jalan / Selesai). Klik tombol Kasir pada jadwal (status selain Dibatalkan) untuk otomatis memasukkan layanan & pelanggan ke keranjang Kasir.', enAnswer: 'Create a schedule in Bookings and update its status (Scheduled / In progress / Completed). Click Cashier on a non-cancelled booking to load the service & customer into the Cashier cart.' },
+      { id: 'wa', cat: 'Layanan', icon: '💬', label: 'Kirim WA', enLabel: 'Send WA', title: 'Kirim Struk WhatsApp', enTitle: 'Send WhatsApp Receipt', keywords: ['wa', 'whatsapp', 'kirim struk', 'struk wa', 'pesan', 'receipt'], answer: 'Setelah transaksi selesai (atau buka ulang dari Riwayat → Struk), klik Kirim WA. Jika pelanggan belum punya nomor HP, isi lewat dialog aplikasi (format 08xx otomatis diubah ke 62xx) lalu tekan Kirim di WhatsApp.', enAnswer: 'After completing a sale (or reopening from Transactions → Receipt), click Send WA. If the customer has no phone number, enter it in the dialog (08xx is auto-converted to 62xx) and send via WhatsApp.' },
+      { id: 'printer', cat: 'Sistem', icon: '🖨', label: 'Printer & laci', enLabel: 'Printer & drawer', title: 'Printer Thermal & Laci Kasir', enTitle: 'Thermal Printer & Cash Drawer', keywords: ['printer', 'thermal', 'koneksi', 'bluetooth', 'usb', 'serial', 'com', 'struk', 'laci', 'drawer', 'rj11', 'kertas', 'paper'], answer: '1. Buka aplikasi lewat http://localhost atau https:// di Chrome/Edge.\n2. Masuk ke Pengaturan → Struk & printer → Cari printer (Bluetooth / Serial COM / USB).\n3. Pilih ukuran kertas 58mm/80mm dan Pin 2/5 untuk laci kasir RJ11.', enAnswer: '1. Open the app via http://localhost or https:// in Chrome/Edge.\n2. Go to Settings → Receipt & printer → Find printer (Bluetooth / Serial COM / USB).\n3. Choose 58mm/80mm paper and Pin 2/5 for the RJ11 cash drawer.' },
+      { id: 'backup', cat: 'Sistem', icon: '💾', label: 'Backup & CSV', enLabel: 'Backup & CSV', title: 'Backup Data, Impor CSV & Reset', enTitle: 'Data Backup, CSV Import & Reset', keywords: ['backup', 'otomatis', 'harian', 'mingguan', 'bulanan', 'restore', 'json', 'csv', 'excel', 'reset'], answer: 'Backup otomatis nonaktif secara default saat setup awal dan dapat diaktifkan kapan saja oleh Admin di Pengaturan → Backup data (Harian / Mingguan / Bulanan; izinkan automatic downloads di browser jika terblokir). Impor produk massal pakai Template CSV di menu Produk & jasa.', enAnswer: 'Auto backup is off by default on initial setup and can be enabled anytime by Admin in Settings → Data backup (Daily / Weekly / Monthly; allow automatic downloads if blocked). Bulk import products using CSV Template in Products & services.' },
+      { id: 'tema', cat: 'Sistem', icon: '🎨', label: 'Tema & gelap', enLabel: 'Theme & dark', title: 'Tema & Mode Gelap', enTitle: 'Theme & Dark Mode', keywords: ['tema', 'warna', 'dark mode', 'gelap', 'terang', 'tampilan', 'logo', 'theme'], answer: 'Ubah warna aksen tema, logo toko, dan Mode gelap di Pengaturan → Tampilan aplikasi. Semua elemen termasuk grafik laporan otomatis mengikuti warna tema yang dipilih.', enAnswer: 'Change accent color, store logo, and Dark mode in Settings → App appearance. All elements including report charts automatically follow the selected theme.' }
+    ];
+    let activeTab = 'faq';
+    let activeCat = '';
     let activeTopic = '';
+    let isAiBusy = false;
+
+    const loadAiChat = () => {
+      try {
+        const raw = localStorage.getItem(AI_CHAT_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list : [];
+      } catch { return []; }
+    };
+    const saveAiChat = list => {
+      try { localStorage.setItem(AI_CHAT_KEY, JSON.stringify(list.slice(-30))); } catch {}
+    };
+    let aiChat = loadAiChat();
+
+    const formatAiText = raw => {
+      const lines = String(raw || '').split(/\r?\n/);
+      let html = '', listType = '';
+      const closeList = () => { if (listType) { html += `</${listType}>`; listType = ''; } };
+      const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+      for (const line of lines) {
+        const t = line.trim();
+        if (!t) { closeList(); continue; }
+        const ol = t.match(/^\d+[.)]\s+(.*)$/);
+        const ul = t.match(/^[-*•]\s+(.*)$/);
+        if (ol) {
+          if (listType !== 'ol') { closeList(); html += '<ol>'; listType = 'ol'; }
+          html += `<li>${inline(ol[1])}</li>`;
+        } else if (ul) {
+          if (listType !== 'ul') { closeList(); html += '<ul>'; listType = 'ul'; }
+          html += `<li>${inline(ul[1])}</li>`;
+        } else {
+          closeList();
+          html += `<p>${inline(t)}</p>`;
+        }
+      }
+      closeList();
+      return html || `<p>${esc(raw)}</p>`;
+    };
+
+    const findRelevantFaq = query => {
+      const words = String(query || '').toLowerCase().split(/\s+/).filter(w => w.length >= 2);
+      if (!words.length) return null;
+      let best = null, bestScore = 0;
+      for (const t of HELP_TOPICS) {
+        const titleHay = `${t.title} ${t.enTitle} ${t.label} ${t.enLabel}`.toLowerCase();
+        const kwHay = t.keywords.join(' ').toLowerCase();
+        const bodyHay = `${t.answer} ${t.enAnswer}`.toLowerCase();
+        let score = 0;
+        for (const w of words) {
+          if (kwHay.includes(w)) score += 3;
+          if (titleHay.includes(w)) score += 2;
+          if (bodyHay.includes(w)) score += 1;
+        }
+        if (score > bestScore) { bestScore = score; best = t; }
+      }
+      return bestScore > 0 ? best : null;
+    };
+
+    const switchHelpTab = tab => {
+      activeTab = tab === 'ai' ? 'ai' : 'faq';
+      const isAi = activeTab === 'ai';
+      tabFaq?.classList.toggle('active', !isAi);
+      tabAi?.classList.toggle('active', isAi);
+      tabFaq?.setAttribute('aria-selected', String(!isAi));
+      tabAi?.setAttribute('aria-selected', String(isAi));
+      faqView?.classList.toggle('hidden', isAi);
+      aiView?.classList.toggle('hidden', !isAi);
+      if (isAi) { renderAiChat(); setTimeout(() => aiInput?.focus(), 60); }
+      else { renderHelp(); setTimeout(() => searchIn?.focus(), 60); }
+    };
+
     const renderHelp = () => {
       const isEn = getLang() === 'en';
       const raw = (searchIn.value || '').trim().toLowerCase();
       const terms = raw.split(/\s+/).filter(Boolean);
-      chipsEl.innerHTML = HELP_TOPICS.map(t => `<button type="button" class="help-chip ${activeTopic === t.id && !raw ? 'active' : ''}" data-ht="${t.id}">${isEn ? t.enLabel : t.label}</button>`).join('');
+      if (chipsEl) {
+        chipsEl.innerHTML = HELP_CATS.map(c => `<button type="button" class="help-chip${activeCat === c.id && !raw ? ' active' : ''}" data-hcat="${c.id}">${isEn ? c.enLabel : c.label}</button>`).join('');
+        $$('[data-hcat]').forEach(b => b.onclick = () => {
+          activeCat = activeCat === b.dataset.hcat ? '' : b.dataset.hcat;
+          activeTopic = '';
+          searchIn.value = '';
+          renderHelp();
+        });
+      }
       const items = raw
         ? HELP_TOPICS.filter(t => {
-            const hay = [t.title, t.enTitle, t.answer, t.enAnswer, ...t.keywords].join(' ').toLowerCase();
+            const hay = [t.title, t.enTitle, t.answer, t.enAnswer, t.cat, ...t.keywords].join(' ').toLowerCase();
             return terms.every(w => hay.includes(w));
           })
-        : (activeTopic ? HELP_TOPICS.filter(t => t.id === activeTopic) : HELP_TOPICS);
+        : (activeCat ? HELP_TOPICS.filter(t => t.cat === activeCat) : HELP_TOPICS);
       listEl.innerHTML = items.length
-        ? items.map(t => `<div class="help-item"><b>${isEn ? t.enTitle : t.title}</b><p>${isEn ? t.enAnswer : t.answer}</p></div>`).join('')
-        : `<div class="help-item"><p>${tr('help_empty')}</p></div>`;
+        ? items.map(t => {
+            const isOpen = raw ? true : activeTopic === t.id;
+            return `
+              <div class="help-item${isOpen ? ' open' : ''}">
+                <button type="button" class="help-acc-btn" data-ht="${t.id}" aria-expanded="${isOpen}">
+                  <span class="help-acc-title"><span class="help-acc-ico" aria-hidden="true">${t.icon}</span><span>${esc(isEn ? t.enTitle : t.title)}</span></span>
+                  <span class="help-acc-chev" aria-hidden="true">⌄</span>
+                </button>
+                <div class="help-acc-body">${formatAiText(isEn ? t.enAnswer : t.answer)}</div>
+              </div>`;
+          }).join('')
+        : `<p class="help-empty">${tr('help_empty')}</p>`;
       $$('[data-ht]').forEach(c => c.onclick = () => {
         activeTopic = activeTopic === c.dataset.ht ? '' : c.dataset.ht;
-        searchIn.value = '';
+        if (raw) searchIn.value = '';
         renderHelp();
       });
     };
-    window._refreshHelpLang = () => { if (panel.classList.contains('show')) renderHelp(); };
+
+    const renderAiChat = () => {
+      if (!aiMsgsEl || !aiPromptsEl) return;
+      const isEn = getLang() === 'en';
+      const prompts = isEn
+        ? ['How to split stock', 'How to close shift', 'Thermal printer setup']
+        : ['Cara pecah stok', 'Cara tutup shift', 'Koneksi printer thermal'];
+      aiPromptsEl.innerHTML = prompts.map(p => `<button type="button" class="help-prompt-chip" data-ai-prompt="${esc(p)}">${esc(p)}</button>`).join('');
+      $$('[data-ai-prompt]').forEach(b => b.onclick = () => askAiAssistant(b.dataset.aiPrompt));
+
+      const welcome = {
+        role: 'bot',
+        text: isEn
+          ? 'Hi! Ask me anything about Pet Shop POS features:\n1. Cashier, unit conversion & auto-split stock\n2. Shift / Z-Report, Hold Bill & Debt\n3. Expiry/Batch, Thermal Printer, WA & Backup'
+          : 'Halo! Tanyakan seputar fitur POS Pet Shop:\n1. Kasir, konversi satuan & pecah stok otomatis\n2. Shift / Z-Report, Hold Bill & Hutang\n3. Kedaluwarsa/Batch, Printer Thermal, WA & Backup',
+        time: ''
+      };
+      const displayList = aiChat.length ? aiChat : [welcome];
+      aiMsgsEl.innerHTML = displayList.map(m => `
+        <div class="help-msg ${m.role === 'user' ? 'user' : 'bot'}">
+          ${m.role === 'user' ? '' : '<span class="help-bot-ava" aria-hidden="true">🤖</span>'}
+          <div class="help-msg-bubble">
+            ${m.role === 'user' ? `<p>${esc(m.text)}</p>` : formatAiText(m.text)}
+            ${m.faqId ? `<button type="button" class="help-ai-faq-btn" data-open-faq="${esc(m.faqId)}">${tr('Lihat di FAQ Offline', 'View in Offline FAQ')}</button>` : ''}
+            ${m.time ? `<span class="help-msg-time">${esc(m.time)}</span>` : ''}
+          </div>
+        </div>
+      `).join('') + (isAiBusy ? `<div class="help-msg bot"><span class="help-bot-ava" aria-hidden="true">🤖</span><div class="help-msg-bubble"><p class="muted">${tr('Menyusun jawaban...', 'Thinking...')}</p></div></div>` : '');
+
+      $$('[data-open-faq]').forEach(btn => btn.onclick = () => {
+        activeTopic = btn.dataset.openFaq;
+        searchIn.value = '';
+        switchHelpTab('faq');
+      });
+      aiMsgsEl.scrollTop = aiMsgsEl.scrollHeight;
+    };
+
+    const buildFallbackReply = (reasonText, question) => {
+      const match = findRelevantFaq(question);
+      const isEn = getLang() === 'en';
+      if (match) {
+        const title = isEn ? match.enTitle : match.title;
+        const ans = isEn ? match.enAnswer : match.answer;
+        return {
+          text: `${reasonText}\n\n**${title}**\n${ans}`,
+          faqId: match.id
+        };
+      }
+      return {
+        text: `${reasonText} ${tr('Silakan cek topik lengkap di tab FAQ Offline.', 'Please check the full topics in the Offline FAQ tab.')}`,
+        faqId: 'pecah'
+      };
+    };
+
+    const askAiAssistant = async rawQuestion => {
+      const q = String(rawQuestion || '').trim();
+      if (!q || isAiBusy) return;
+      if (aiInput) aiInput.value = '';
+      const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      aiChat.push({ role: 'user', text: q, time: nowTime });
+      saveAiChat(aiChat);
+
+      const cfg = getAiConfig();
+      const isEn = getLang() === 'en';
+      if (!cfg.enabled || !navigator.onLine || !cfg.endpoint || !cfg.apiKey) {
+        const reason = !navigator.onLine
+          ? tr('Perangkat sedang offline. Berikut panduan dari FAQ Offline:', 'Device is offline. Here is a guide from Offline FAQ:')
+          : (!cfg.enabled
+            ? tr('Asisten AI belum diaktifkan di Pengaturan → Asisten AI. Berikut jawaban dari FAQ Offline:', 'AI Assistant is disabled in Settings → AI Assistant. Here is the answer from Offline FAQ:')
+            : tr('API key / endpoint AI belum diisi di Pengaturan → Asisten AI. Berikut jawaban dari FAQ Offline:', 'AI API key / endpoint is not set in Settings → AI Assistant. Here is the answer from Offline FAQ:'));
+        const fb = buildFallbackReply(reason, q);
+        aiChat.push({ role: 'bot', text: fb.text, faqId: fb.faqId, time: nowTime });
+        saveAiChat(aiChat);
+        renderAiChat();
+        return;
+      }
+
+      isAiBusy = true;
+      if (aiSend) aiSend.disabled = true;
+      renderAiChat();
+
+      const sysPrompt = isEn
+        ? 'You are the Pet Shop POS Cashier Assistant. Answer concisely using numbered steps (1., 2., 3.) in English. Focus strictly on POS Pet Shop features: Cashier, Shift/Z-Report, Hold Bill, Unit Conversion/Auto-Split Stock, Expiry/Batch, Thermal Printer/RJ11 Cash Drawer, WhatsApp Receipt, and Backup.'
+        : 'Anda adalah Asisten POS Kasir Pet Shop. Jawab singkat, jelas, dan terstruktur dengan langkah bernomor (1., 2., 3.) dalam Bahasa Indonesia. Fokus hanya pada fitur POS Pet Shop: Kasir, Shift/Z-Report, Hold Bill, Konversi Satuan/Pecah Stok otomatis, Kedaluwarsa/Batch, Printer Thermal/Laci RJ11, Kirim Struk WA, dan Backup.';
+
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 15000);
+      try {
+        let replyText = '';
+        const isGemini = /generativelanguage\.googleapis\.com|:generateContent/i.test(cfg.endpoint);
+        if (isGemini) {
+          const url = cfg.endpoint.includes('key=') ? cfg.endpoint : `${cfg.endpoint}${cfg.endpoint.includes('?') ? '&' : '?'}key=${encodeURIComponent(cfg.apiKey)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: ctrl.signal,
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: sysPrompt }] },
+              contents: [{ role: 'user', parts: [{ text: q }] }]
+            })
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          replyText = data?.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || '';
+        } else {
+          const res = await fetch(cfg.endpoint, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${cfg.apiKey}`
+            },
+            signal: ctrl.signal,
+            body: JSON.stringify({
+              model: cfg.model || 'gpt-4o-mini',
+              messages: [
+                { role: 'system', content: sysPrompt },
+                ...aiChat.slice(-6, -1).map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text })),
+                { role: 'user', content: q }
+              ],
+              temperature: 0.3
+            })
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          replyText = data?.choices?.[0]?.message?.content || '';
+        }
+        if (!replyText.trim()) throw new Error('Empty response');
+        aiChat.push({ role: 'bot', text: replyText.trim(), time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+      } catch {
+        const fb = buildFallbackReply(tr('Koneksi AI sedang terkendala. Berikut panduan dari FAQ Offline:', 'AI request failed. Here is a guide from Offline FAQ:'), q);
+        aiChat.push({ role: 'bot', text: fb.text, faqId: fb.faqId, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+      } finally {
+        clearTimeout(timer);
+        isAiBusy = false;
+        if (aiSend) aiSend.disabled = false;
+        saveAiChat(aiChat);
+        renderAiChat();
+      }
+    };
+
+    window._refreshHelpLang = () => {
+      if (panel.classList.contains('show')) {
+        if (activeTab === 'ai') renderAiChat();
+        else renderHelp();
+      }
+    };
+    window._refreshHelpAi = () => {
+      aiChat = loadAiChat();
+      if (panel.classList.contains('show') && activeTab === 'ai') renderAiChat();
+    };
     fab.onclick = () => {
       const open = panel.classList.toggle('show');
-      if (open) { renderHelp(); setTimeout(() => searchIn.focus(), 60); }
+      if (open) switchHelpTab(activeTab);
     };
     closeBtn.onclick = () => panel.classList.remove('show');
+    if (tabFaq) tabFaq.onclick = () => switchHelpTab('faq');
+    if (tabAi) tabAi.onclick = () => switchHelpTab('ai');
     searchIn.oninput = () => { activeTopic = ''; renderHelp(); };
+    if (guideLink) guideLink.onclick = () => { panel.classList.remove('show'); navTo('guide'); };
+    if (aiForm) aiForm.onsubmit = e => { e.preventDefault(); askAiAssistant(aiInput?.value); };
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initHelpWidget);
   else initHelpWidget();
+  enhancePasswordInputs();
 })();

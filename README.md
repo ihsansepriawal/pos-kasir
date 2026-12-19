@@ -103,7 +103,7 @@ Saat pertama kali dibuka:
 ### 1. Kasir
 - Klik produk untuk menambahkan ke keranjang, atau ketik nama/SKU di kolom pencarian (kode SKU juga tampil langsung pada setiap kartu produk).
 - **Scan Barcode (USB / Bluetooth Scanner)**: Arahkan alat scanner langsung di halaman Kasir (tidak perlu klik kolom pencarian terlebih dahulu) atau ketik SKU lalu tekan `Enter` — produk aktif langsung masuk ke keranjang. Jika kode tidak ditemukan, muncul notifikasi peringatan.
-- **Produk Gramasi (`kg`)**: Klik produk bertipe berat atau tombol timbangan (`⚖`), masukkan berat dalam **gram** (contoh: `250`), harga akan dihitung otomatis.
+- **Produk Gramasi (`kg`)**: Klik produk bertipe berat atau tombol timbangan (`⚖`), pilih produk jika tersedia lebih dari satu produk gramasi, lalu pilih tombol cepat (`100g`, `250g`, `500g`, `1kg`) atau masukkan berat dalam **gram** (contoh: `250`). Preview estimasi harga & sisa stok (gram) tampil otomatis.
 - **Diskon & Biaya Layanan**: Atur potongan harga (Rp) atau biaya tambahan langsung di ringkasan keranjang.
 - **Simpan Open Bill**: Gunakan tombol **Open Bill** untuk menahan transaksi sementara (misalnya pelanggan masih menunggu layanan grooming) dan lanjutkan nanti dari menu **Keuangan** (nama pelanggan ikut dimuat otomatis).
 - **Bayar, Struk & Kirim WA**: Pilih metode pembayaran (**Tunai**, **QRIS**, **Transfer**, atau **Hutang**). Setelah selesai, transaksi mendapat nomor **`TRX-xxxxxx`** dan jendela struk muncul dengan pilihan **Cetak Struk**, **Cetak / PDF**, dan **Kirim WA**.
