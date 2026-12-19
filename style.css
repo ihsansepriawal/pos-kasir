@@ -30,6 +30,7 @@
       color: var(--ink);
       font: 13px/1.45 'DM Sans', system-ui, -apple-system, sans-serif;
       -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
     }
     h1, h2, h3, .brand b, .metric-val {
       font-family: 'Manrope', 'DM Sans', system-ui, sans-serif;
@@ -261,6 +262,8 @@
       font-size: 12px;
     }
     .icon-circle-btn:hover { background: var(--green2); color: var(--green); border-color: var(--green-mid); }
+    .lang-toggle-btn { width: auto; padding: 0 10px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; }
+    .lang-flag { width: 16px; height: 12px; border-radius: 2px; flex-shrink: 0; display: block; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
     .logout-btn {
       height: 36px;
       padding: 0 12px;
@@ -448,6 +451,44 @@
 
     /* Tables */
     .table-wrap { overflow-x: auto; }
+    .table-pager {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .pager-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pager-size {
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 12px;
+    }
+    .pager-btns { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .pager-btn {
+      min-width: 30px;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pager-btn:hover:not(:disabled):not(.active) { background: var(--line-soft); }
+    .pager-btn.active { background: var(--green); border-color: var(--green); color: #fff; }
+    .pager-btn:disabled { opacity: .4; cursor: not-allowed; }
+    .pager-dots { padding: 0 3px; color: var(--muted); }
     .data-table {
       width: 100%;
       border-collapse: collapse;
@@ -971,6 +1012,14 @@
     }
     .swatch.active { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
     .setup-theme-label { display: block; margin-top: 12px; color: var(--muted); font-size: 12px; font-weight: 600; }
+    .lang-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .lang-btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line);
+      background: var(--paper); color: var(--ink); font-size: 12px; font-weight: 600;
+    }
+    .lang-btn:hover { border-color: var(--green-mid); }
+    .lang-btn.active { border-color: var(--green); background: var(--green2); color: var(--accent-text); font-weight: 700; }
 
     .receipt-preview {
       background: #f8faf8;
@@ -1143,9 +1192,9 @@
 
     .toast {
       position: fixed;
-      bottom: 24px;
+      top: calc(16px + env(safe-area-inset-top));
       left: 50%;
-      transform: translateX(-50%) translateY(16px);
+      transform: translateX(-50%) translateY(-16px);
       background: #1e2a24;
       color: #fff;
       padding: 10px 16px;
@@ -1155,7 +1204,7 @@
       opacity: 0;
       pointer-events: none;
       transition: .2s;
-      z-index: 90;
+      z-index: 120;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .toast.error { background: var(--red); }
@@ -1214,10 +1263,10 @@
       .mobile-brand small { display: block; font-size: 8px; letter-spacing: .7px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
       .mobile-top-right { display: flex; align-items: center; gap: 8px; }
 
-      .metrics { grid-template-columns: 1fr 1fr; gap: 10px; }
-      .metrics.cols-3 { grid-template-columns: repeat(3, 1fr); gap: 8px; }
-      .metric { padding: 13px; border-radius: 14px; }
-      .metric-val { font-size: 17px; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .metrics.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .metric { padding: 13px; border-radius: 14px; min-width: 0; }
+      .metric-val { font-size: 17px; overflow-wrap: anywhere; }
 
       .dashboard-grid, .two-col, .settings-layout { grid-template-columns: 1fr; }
       .pos-grid { display: block; }
@@ -1410,6 +1459,9 @@
       }
       .toolbar .search-box { flex: 1 1 100%; }
       .m-card-left { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
+      .m-card-left > div { min-width: 0; overflow-wrap: anywhere; }
+      .m-card.is-inactive,
+      html[data-color-mode="dark"] .m-card.is-inactive { opacity: .6; filter: grayscale(1); background: var(--line-soft); }
       .m-card-right { text-align: right; flex-shrink: 0; display: flex; align-items: center; gap: 8px; }
       .m-action-wrap { position: relative; }
       .m-action-btn { width: 30px; height: 30px; padding: 0; font-size: 16px; line-height: 1; display: grid; place-items: center; }
@@ -1420,6 +1472,12 @@
       .m-action-menu button:active { background: var(--line-soft); }
       .m-action-menu button.danger:active { background: var(--red-soft); }
       .table-wrap.desktop-table { display: none; }
+    }
+
+    @media (max-width: 480px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .table-pager { flex-direction: column; align-items: stretch; gap: 8px; }
+      .pager-controls { justify-content: space-between; }
     }
 
     @media (min-width: 769px) {
@@ -1514,7 +1572,8 @@
       html[data-color-mode="dark"] .login-hint,
       html[data-color-mode="dark"] .receipt-preview,
       html[data-color-mode="dark"] .store-pill,
-      html[data-color-mode="dark"] .icon-circle-btn {
+      html[data-color-mode="dark"] .icon-circle-btn,
+      html[data-color-mode="dark"] .cart-close {
         background-color: var(--bg);
         color: var(--ink);
       }

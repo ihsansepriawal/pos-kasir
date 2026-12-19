@@ -27,7 +27,7 @@ pos-kasir/
 ├── index.html            # Struktur HTML utama aplikasi
 ├── style.css             # Styling UI, tema warna dinamis & Dark Mode
 ├── app.js                # Seluruh logika aplikasi, printer, backup & FAQ offline
-├── sw.js                 # Service Worker untuk cache & mode offline (PWA v22)
+├── sw.js                 # Service Worker untuk cache & mode offline (PWA v36)
 ├── manifest.webmanifest  # Konfigurasi instalasi PWA
 ├── pet-shop-logo-192.png # Ikon aplikasi (192x192)
 ├── pet-shop-logo-512.png # Ikon aplikasi (512x512)
@@ -50,6 +50,8 @@ pos-kasir/
 - **Backup Otomatis Terjadwal**: Pengaturan backup otomatis **Harian / Mingguan / Bulanan** ke file `.json` selain backup/restore manual.
 - **Multi-Pengguna & Hak Akses**: Admin dapat menambah, mengedit, menonaktifkan, atau menghapus akun pengguna lain serta mengatur izin fitur untuk peran **Kasir**.
 - **Dialog Kustom & Tema Dinamis**: Semua konfirmasi dan input menggunakan modal bawaan aplikasi (tanpa *alert/prompt* bawaan browser), dilengkapi pilihan warna aksen yang menyeluruh (termasuk grafik & indikator) dan **Dark Mode**.
+- **Multi-Bahasa (Indonesia & English)**: Tombol switch bahasa berikon bendera SVG di header topbar desktop & mobile serta pilihan bahasa di Setup Awal, lengkap dengan format tanggal/waktu sesuai locale.
+- **Pagination Tabel & UI Mobile**: Seluruh tabel memiliki pagination reusable (`10`/`25`/`50`/`100` baris), notifikasi toast di atas layar, kartu produk nonaktif abu-abu, dan modal **Detail Produk** di tampilan mobile.
 
 ---
 
@@ -90,7 +92,7 @@ Klik kanan pada file `index.html` → pilih **Open with Live Server**.
 
 Saat pertama kali dibuka:
 1. Aplikasi akan menampilkan layar **Setup Awal**.
-2. Isi **Nama Aplikasi / Toko**, pilih tema warna, dan buat **Akun Admin** pertama (Nama, Username, Password minimal 6 karakter).
+2. Isi **Nama Aplikasi / Toko**, pilih tema warna serta **Bahasa Aplikasi** (Indonesia / English), dan buat **Akun Admin** pertama (Nama, Username, Password minimal 6 karakter).
 3. Setelah tersimpan, masuk menggunakan username & password tersebut.
 4. Anda juga dapat menambahkan akun **Kasir** atau **Admin** tambahan di menu **Pengguna**.
 

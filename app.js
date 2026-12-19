@@ -17,9 +17,209 @@
     return fmt(n);
   };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const fmtTime = d => new Date(d).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-  const fmtDate = d => new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
-  const fmtDateTime = d => new Date(d).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const getLang = () => (typeof db !== 'undefined' && db?.store?.lang === 'en' ? 'en' : 'id');
+  const getLocale = () => (getLang() === 'en' ? 'en-US' : 'id-ID');
+  const fmtTime = d => new Date(d).toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' });
+  const fmtDate = d => new Date(d).toLocaleDateString(getLocale(), { day: 'numeric', month: 'short', year: 'numeric' });
+  const fmtDateTime = d => new Date(d).toLocaleString(getLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+  const FLAG_SVG = {
+    id: '<svg class="lang-flag" viewBox="0 0 24 18" aria-hidden="true"><rect width="24" height="9" fill="#ce1126"/><rect y="9" width="24" height="9" fill="#ffffff"/></svg>',
+    en: '<svg class="lang-flag" viewBox="0 0 24 18" aria-hidden="true"><rect width="24" height="18" fill="#012169"/><path d="M0 0L24 18M24 0L0 18" stroke="#fff" stroke-width="3.6"/><path d="M0 0L24 18M24 0L0 18" stroke="#C8102E" stroke-width="2"/><path d="M12 0V18M0 9H24" stroke="#fff" stroke-width="5.6"/><path d="M12 0V18M0 9H24" stroke="#C8102E" stroke-width="3.2"/></svg>'
+  };
+  const I18N = {
+    id: {
+      menu_store: 'MENU TOKO', nav_pos: 'Kasir', nav_dashboard: 'Ringkasan', nav_products: 'Produk & jasa',
+      nav_inventory: 'Manajemen stok', nav_customers: 'Pelanggan & hewan', nav_bookings: 'Booking layanan',
+      nav_transactions: 'Riwayat transaksi', nav_finance: 'Keuangan', nav_reports: 'Laporan laba',
+      nav_users: 'Pengguna', nav_settings: 'Pengaturan', nav_credits: 'Kredit',
+      nav_home: 'Utama', nav_prod_short: 'Produk', nav_rep_short: 'Laporan', nav_more: 'Lainnya',
+      nav_more_title: 'Menu lainnya', nav_inv_short: 'Stok', nav_cust_short: 'Pelanggan',
+      nav_book_short: 'Booking', nav_txn_short: 'Riwayat', nav_users_short: 'Tim & Akses',
+      logout: 'Keluar', lang_switch_title: 'Ganti Bahasa',
+      greeting_hello: 'Halo, {name}! Senang bertemu lagi ✨', role_admin: 'Admin toko', role_cashier: 'Kasir',
+      store_open: 'Toko buka · ', store_closed: 'Toko tutup · ',
+      pos_sub_m: 'Pilih produk untuk mulai transaksi', pos_sub_d: 'Pilih produk, atur pesanan, lalu lanjutkan pembayaran.',
+      pos_today: 'Penjualan hari ini: ', pos_pick: 'Pilih produk',
+      pos_pick_sub: 'Klik barang atau scan barcode untuk menambahkan', pos_search_ph: 'Cari nama atau scan barcode...',
+      pos_weight: '⚖ Gramasi', pos_cart_title: 'Pesanan berjalan', pos_cust_general: 'Pelanggan umum',
+      pos_discount: '🏷️ Tambahkan diskon', pos_discount_set: '+ Atur', pos_subtotal: 'Subtotal',
+      pos_tax: 'Pajak / biaya layanan', pos_total: 'Total pembayaran',
+      pos_checkout: 'Lanjut ke pembayaran →', pos_openbill: 'Simpan Open Bill',
+      pos_autosave: 'Data transaksi tersimpan otomatis di perangkat ini', pos_fab_view: 'Lihat keranjang',
+      pos_tip: '💡 Tips: scan arah barcode untuk memasukkan produk lebih cepat atau klik kartu produk untuk menambahkan ke pesanan.',
+      pos_openbill_btn: 'Open bill →',
+      dash_title: 'Ringkasan toko', dash_sub: 'Pantau kondisi toko dengan ringkasan yang mudah dibaca',
+      period_today: 'Hari ini', period_week: '7 hari terakhir', period_month: 'Bulan ini', period_range: 'Rentang tanggal', period_all: 'Semua waktu',
+      lbl_from: 'Dari', lbl_to: 'Sampai',
+      dash_best_title: 'Produk terlaris', dash_best_sub: 'Berdasarkan jumlah terjual',
+      dash_recent_title: 'Transaksi terbaru', dash_recent_sub: 'Aktivitas kasir paling baru',
+      dash_low_title: 'Stok menipis', dash_low_sub: 'Perlu segera restock',
+      th_time: 'WAKTU', th_customer: 'PELANGGAN', th_total: 'TOTAL', th_status: 'STATUS',
+      th_product: 'PRODUK', th_left: 'SISA', th_category: 'KATEGORI', th_sku: 'SKU',
+      th_cost: 'HPP', th_price: 'HARGA JUAL', th_stock: 'STOK', th_action: 'AKSI',
+      th_type: 'JENIS', th_change: 'PERUBAHAN', th_final_stock: 'STOK AKHIR', th_note: 'CATATAN', th_staff: 'PETUGAS',
+      th_contact: 'KONTAK', th_pet: 'HEWAN', th_visits: 'KUNJUNGAN', th_spend: 'BELANJA',
+      th_hour: 'JAM', th_service: 'LAYANAN', th_txn_no: 'NO. TRANSAKSI', th_cashier: 'KASIR', th_payment: 'PEMBAYARAN',
+      th_created: 'DIBUAT', th_item: 'ITEM', th_txn: 'TRANSAKSI', th_bill: 'TAGIHAN',
+      th_date: 'TANGGAL', th_desc: 'KETERANGAN', th_amount: 'NOMINAL',
+      th_sold: 'TERJUAL', th_sales: 'PENJUALAN', th_gross: 'LABA KOTOR', th_contrib: 'KONTRIBUSI',
+      th_name: 'NAMA', th_role: 'PERAN',
+      prod_sub: 'Kelola katalog, harga, HPP, dan ketersediaan produk. Impor banyak produk dari template CSV di Excel.',
+      btn_export_csv: 'Ekspor CSV', btn_tpl_csv: 'Template CSV', btn_import_prod: 'Impor produk', btn_add_prod: '+ Tambah produk',
+      prod_csv_tip: 'Kolom wajib: Nama Produk, Kategori, SKU, dan Harga Jual. SKU duplikat akan dilewati saat impor.',
+      prod_search_ph: 'Cari nama, SKU, atau kategori...', opt_all_cat: 'Semua kategori',
+      opt_all_status: 'Semua status', opt_active: 'Aktif', opt_inactive: 'Nonaktif',
+      prod_cost_tip: 'Harga grosir & HPP: Perubahan HPP otomatis memperbarui perhitungan laba kotor di laporan.',
+      inv_sub: 'Pantau jumlah barang dan catat setiap pergerakan stok',
+      btn_opname: '📋 Stock opname', btn_stock_move: '+ Catat stok', btn_start_opname: 'Mulai opname',
+      inv_log_title: 'Pergerakan stok terakhir', inv_log_sub: 'Riwayat barang masuk, penjualan, dan penyesuaian',
+      inv_tip: 'Stock opname: Sesuaikan jumlah fisik di rak dengan catatan sistem secara berkala.',
+      cust_sub: 'Kenali pelanggan dan sahabat bulunya agar layanan terasa personal',
+      btn_export_data: 'Ekspor data', btn_add_cust: '+ Tambah pelanggan', cust_search_ph: 'Cari nama, nomor telepon, atau nama hewan...',
+      book_sub: 'Atur jadwal grooming, penitipan, dan konsultasi tanpa bentrok',
+      btn_all_bookings: 'Semua jadwal', btn_add_booking: '+ Booking baru', book_week_title: 'Jadwal minggu ini',
+      st_scheduled: 'Terjadwal', st_in_progress: 'Sedang jalan', st_completed: 'Selesai', st_cancelled: 'Dibatalkan', st_unpaid: 'Belum lunas',
+      txn_sub: 'Cari transaksi, periksa detail, atau cetak ulang struk dengan cepat', txn_search_ph: 'Cari ID atau pelanggan...',
+      opt_all_pay: 'Semua pembayaran', pay_cash: 'Tunai', pay_debt: 'Hutang',
+      fin_title: 'Keuangan toko', fin_sub: 'Open bill, piutang pelanggan, dan pengeluaran operasional',
+      btn_add_exp: '+ Catat pengeluaran', opt_all: 'Semua', fin_tab_ob: 'Open bill', fin_tab_debt: 'Daftar hutang', fin_tab_exp: 'Pengeluaran',
+      fin_ob_sub: 'Pesanan yang disimpan sementara', fin_ob_tip: 'Klik Lanjut untuk memuat ulang pesanan ke layar Kasir.',
+      fin_debt_title: 'Hutang pelanggan', fin_debt_sub: 'Catat cicilan atau pelunasan tagihan',
+      fin_exp_title: 'Pengeluaran bulan ini', fin_exp_sub: 'Biaya listrik, gaji, perlengkapan, dan operasional lainnya',
+      rep_title: 'Laporan laba & penjualan', rep_sub: 'Pahami omzet, modal (HPP), pengeluaran, dan keuntungan toko',
+      rep_flow_title: 'Alur pendapatan & laba', rep_flow_sub: 'Perbandingan penjualan, HPP, biaya, dan laba bersih',
+      rep_pay_title: 'Metode pembayaran', rep_pay_sub: 'Komposisi transaksi masuk',
+      rep_prod_title: 'Kontribusi produk terlaris', rep_prod_sub: 'Penjualan dan estimasi laba kotor per produk',
+      usr_sub: 'Atur akun kasir dan batasi akses sesuai tanggung jawab', btn_add_user: '+ Tambah pengguna',
+      usr_team_title: 'Anggota tim', usr_team_sub: 'Daftar akun aktif dan nonaktif',
+      usr_tip: '🔒 Setiap akun login menggunakan username & password masing-masing.',
+      usr_perm_title: 'Hak akses kasir', usr_perm_sub: 'Pilih fitur yang dapat dibuka oleh pengguna berstatus Kasir', btn_save_perms: 'Simpan akses',
+      set_title: 'Pengaturan toko', set_sub: 'Sesuaikan identitas toko, struk, pembayaran, dan cadangan data',
+      set_tab_profile: 'Profil toko', set_tab_receipt: 'Struk & printer', set_tab_payments: 'Metode pembayaran',
+      set_tab_categories: 'Kategori & satuan', set_tab_backup: 'Backup data', set_tab_appearance: 'Tampilan aplikasi',
+      cred_sub: 'Informasi pengembang, tautan resmi, dan spesifikasi aplikasi',
+      cred_desc: 'Aplikasi kasir Pet Shop & Grooming berbasis PWA yang ringan untuk transaksi cepat, manajemen stok, pelanggan, dan cetak struk thermal.',
+      cred_sw_lbl: 'Status SW:', cred_links: 'Tautan Resmi', btn_open: 'Buka ↗', btn_copy_link: 'Salin Link',
+      cred_storage: 'Penyimpanan Data', cred_printer: 'Dukungan Printer',
+      btn_save: 'Simpan', btn_cancel: 'Batal', btn_delete: 'Hapus', btn_edit: 'Edit',
+      btn_add: 'Tambah', btn_search: 'Cari', btn_export: 'Ekspor', btn_import: 'Impor', btn_close: 'Tutup',
+      setup_title: 'Siapkan aplikasi kasir', setup_desc: 'Tentukan nama aplikasi dan buat akun Admin untuk memulai.',
+      setup_brand_label: 'Nama aplikasi kasir', setup_brand_ph: 'Contoh: Kasir Toko Saya',
+      setup_theme_label: 'Warna tema aplikasi', setup_lang_label: 'Bahasa aplikasi',
+      setup_hint: 'Belum ada akun. Masukkan username dan password (min. 6 karakter) untuk membuat akun <b>Admin</b> pertama.',
+      login_title: 'Selamat datang!', login_desc: 'Masuk untuk mengelola kasir & operasional toko.',
+      login_user: 'Username', login_user_ph: 'Masukkan username',
+      login_pass: 'Password', login_pass_ph: 'Masukkan password',
+      login_submit: 'Masuk ke aplikasi →', login_hint: 'Masuk menggunakan username dan password yang terdaftar.',
+      help_title: 'Bantuan Cepat', help_search_ph: 'Cari bantuan (mis. barcode, printer, hutang)...',
+      help_empty: 'Topik belum ditemukan. Coba kata kunci: barcode, wa, open bill, hutang, booking, printer, backup, atau tema.'
+    },
+    en: {
+      menu_store: 'STORE MENU', nav_pos: 'Cashier', nav_dashboard: 'Dashboard', nav_products: 'Products & services',
+      nav_inventory: 'Inventory', nav_customers: 'Customers & pets', nav_bookings: 'Bookings',
+      nav_transactions: 'Transactions', nav_finance: 'Finance', nav_reports: 'Profit reports',
+      nav_users: 'Users', nav_settings: 'Settings', nav_credits: 'Credits',
+      nav_home: 'Home', nav_prod_short: 'Products', nav_rep_short: 'Reports', nav_more: 'More',
+      nav_more_title: 'More menu', nav_inv_short: 'Stock', nav_cust_short: 'Customers',
+      nav_book_short: 'Booking', nav_txn_short: 'History', nav_users_short: 'Team & Access',
+      logout: 'Log out', lang_switch_title: 'Switch Language',
+      greeting_hello: 'Hello, {name}! Good to see you again ✨', role_admin: 'Store Admin', role_cashier: 'Cashier',
+      store_open: 'Store open · ', store_closed: 'Store closed · ',
+      pos_sub_m: 'Select a product to start a transaction', pos_sub_d: 'Select products, manage the order, then proceed to payment.',
+      pos_today: "Today's sales: ", pos_pick: 'Select products',
+      pos_pick_sub: 'Click an item or scan a barcode to add', pos_search_ph: 'Search name or scan barcode...',
+      pos_weight: '⚖ By weight', pos_cart_title: 'Current order', pos_cust_general: 'Walk-in customer',
+      pos_discount: '🏷️ Add discount', pos_discount_set: '+ Set', pos_subtotal: 'Subtotal',
+      pos_tax: 'Tax / service fee', pos_total: 'Total payment',
+      pos_checkout: 'Proceed to payment →', pos_openbill: 'Save Open Bill',
+      pos_autosave: 'Transaction data is saved automatically on this device', pos_fab_view: 'View cart',
+      pos_tip: '💡 Tip: scan a barcode to add products faster or click a product card to add it to the order.',
+      pos_openbill_btn: 'Open bills →',
+      dash_title: 'Store overview', dash_sub: 'Monitor store performance with an easy-to-read summary',
+      period_today: 'Today', period_week: 'Last 7 days', period_month: 'This month', period_range: 'Date range', period_all: 'All time',
+      lbl_from: 'From', lbl_to: 'To',
+      dash_best_title: 'Top products', dash_best_sub: 'Based on quantity sold',
+      dash_recent_title: 'Recent transactions', dash_recent_sub: 'Latest cashier activity',
+      dash_low_title: 'Low stock', dash_low_sub: 'Needs restocking soon',
+      th_time: 'TIME', th_customer: 'CUSTOMER', th_total: 'TOTAL', th_status: 'STATUS',
+      th_product: 'PRODUCT', th_left: 'LEFT', th_category: 'CATEGORY', th_sku: 'SKU',
+      th_cost: 'COGS', th_price: 'SELL PRICE', th_stock: 'STOCK', th_action: 'ACTION',
+      th_type: 'TYPE', th_change: 'CHANGE', th_final_stock: 'FINAL STOCK', th_note: 'NOTE', th_staff: 'STAFF',
+      th_contact: 'CONTACT', th_pet: 'PET', th_visits: 'VISITS', th_spend: 'SPENT',
+      th_hour: 'TIME', th_service: 'SERVICE', th_txn_no: 'TXN NO.', th_cashier: 'CASHIER', th_payment: 'PAYMENT',
+      th_created: 'CREATED', th_item: 'ITEMS', th_txn: 'TRANSACTION', th_bill: 'BILL',
+      th_date: 'DATE', th_desc: 'DESCRIPTION', th_amount: 'AMOUNT',
+      th_sold: 'SOLD', th_sales: 'SALES', th_gross: 'GROSS PROFIT', th_contrib: 'SHARE',
+      th_name: 'NAME', th_role: 'ROLE',
+      prod_sub: 'Manage catalog, pricing, COGS, and product availability. Import multiple products from Excel CSV template.',
+      btn_export_csv: 'Export CSV', btn_tpl_csv: 'CSV Template', btn_import_prod: 'Import products', btn_add_prod: '+ Add product',
+      prod_csv_tip: 'Required columns: Product Name, Category, SKU, and Sell Price. Duplicate SKUs will be skipped on import.',
+      prod_search_ph: 'Search name, SKU, or category...', opt_all_cat: 'All categories',
+      opt_all_status: 'All statuses', opt_active: 'Active', opt_inactive: 'Inactive',
+      prod_cost_tip: 'Wholesale price & COGS: Updating COGS automatically updates gross profit calculations in reports.',
+      inv_sub: 'Monitor item quantities and record every stock movement',
+      btn_opname: '📋 Stock opname', btn_stock_move: '+ Record stock', btn_start_opname: 'Start opname',
+      inv_log_title: 'Recent stock movements', inv_log_sub: 'History of stock in, sales, and adjustments',
+      inv_tip: 'Stock opname: Periodically match physical shelf counts with system records.',
+      cust_sub: 'Know your customers and their furry friends for personalized service',
+      btn_export_data: 'Export data', btn_add_cust: '+ Add customer', cust_search_ph: 'Search name, phone number, or pet name...',
+      book_sub: 'Schedule grooming, boarding, and consultations without conflicts',
+      btn_all_bookings: 'All schedules', btn_add_booking: '+ New booking', book_week_title: 'This week schedule',
+      st_scheduled: 'Scheduled', st_in_progress: 'In progress', st_completed: 'Completed', st_cancelled: 'Cancelled', st_unpaid: 'Unpaid',
+      txn_sub: 'Search transactions, check details, or reprint receipts quickly', txn_search_ph: 'Search ID or customer...',
+      opt_all_pay: 'All payments', pay_cash: 'Cash', pay_debt: 'Debt',
+      fin_title: 'Store finance', fin_sub: 'Open bills, customer receivables, and operational expenses',
+      btn_add_exp: '+ Record expense', opt_all: 'All', fin_tab_ob: 'Open bills', fin_tab_debt: 'Debt list', fin_tab_exp: 'Expenses',
+      fin_ob_sub: 'Temporarily saved orders', fin_ob_tip: 'Click Resume to reload the order into the Cashier screen.',
+      fin_debt_title: 'Customer debts', fin_debt_sub: 'Record installments or full bill payments',
+      fin_exp_title: 'This month expenses', fin_exp_sub: 'Electricity, salaries, supplies, and other operational costs',
+      rep_title: 'Profit & sales report', rep_sub: 'Understand revenue, COGS, expenses, and store profit',
+      rep_flow_title: 'Revenue & profit flow', rep_flow_sub: 'Comparison of sales, COGS, expenses, and net profit',
+      rep_pay_title: 'Payment methods', rep_pay_sub: 'Breakdown of incoming transactions',
+      rep_prod_title: 'Top product contribution', rep_prod_sub: 'Sales and estimated gross profit per product',
+      usr_sub: 'Manage cashier accounts and restrict access by responsibility', btn_add_user: '+ Add user',
+      usr_team_title: 'Team members', usr_team_sub: 'List of active and inactive accounts',
+      usr_tip: '🔒 Each account logs in using its own username & password.',
+      usr_perm_title: 'Cashier permissions', usr_perm_sub: 'Select features accessible by Cashier accounts', btn_save_perms: 'Save permissions',
+      set_title: 'Store settings', set_sub: 'Customize store identity, receipts, payments, and data backups',
+      set_tab_profile: 'Store profile', set_tab_receipt: 'Receipt & printer', set_tab_payments: 'Payment methods',
+      set_tab_categories: 'Categories & units', set_tab_backup: 'Data backup', set_tab_appearance: 'App appearance',
+      cred_sub: 'Developer info, official links, and app specifications',
+      cred_desc: 'A lightweight PWA-based Pet Shop & Grooming POS app for fast checkout, stock management, customers, and thermal receipt printing.',
+      cred_sw_lbl: 'SW Status:', cred_links: 'Official Links', btn_open: 'Open ↗', btn_copy_link: 'Copy Link',
+      cred_storage: 'Data Storage', cred_printer: 'Printer Support',
+      btn_save: 'Save', btn_cancel: 'Cancel', btn_delete: 'Delete', btn_edit: 'Edit',
+      btn_add: 'Add', btn_search: 'Search', btn_export: 'Export', btn_import: 'Import', btn_close: 'Close',
+      setup_title: 'Set up your POS app', setup_desc: 'Set your app name and create an Admin account to get started.',
+      setup_brand_label: 'POS app name', setup_brand_ph: 'Example: My Store POS',
+      setup_theme_label: 'App theme color', setup_lang_label: 'App language',
+      setup_hint: 'No account yet. Enter a username and password (min. 6 chars) to create the first <b>Admin</b> account.',
+      login_title: 'Welcome back!', login_desc: 'Sign in to manage cashier & store operations.',
+      login_user: 'Username', login_user_ph: 'Enter username',
+      login_pass: 'Password', login_pass_ph: 'Enter password',
+      login_submit: 'Sign in to app →', login_hint: 'Sign in using your registered username and password.',
+      help_title: 'Quick Help', help_search_ph: 'Search help (e.g. barcode, printer, debt)...',
+      help_empty: 'No matching topics. Try keywords: barcode, wa, open bill, debt, booking, printer, backup, or theme.'
+    }
+  };
+  const tr = (key, fallback) => {
+    const dict = I18N[getLang()];
+    if (dict && Object.prototype.hasOwnProperty.call(dict, key)) return dict[key];
+    if (getLang() === 'id' && I18N.id && Object.prototype.hasOwnProperty.call(I18N.id, key)) return I18N.id[key];
+    if (getLang() === 'en' && fallback !== undefined) return fallback;
+    return I18N.id?.[key] ?? (getLang() === 'id' ? key : (fallback ?? key));
+  };
+  const STATUS_EN = {
+    'Selesai': 'Completed', 'Belum lunas': 'Unpaid', 'Dibatalkan': 'Cancelled',
+    'Terjadwal': 'Scheduled', 'Sedang jalan': 'In progress',
+    'Aktif': 'Active', 'Nonaktif': 'Inactive', 'Stok rendah': 'Low stock',
+    'Habis': 'Out of stock', 'Rendah': 'Low',
+    'Jasa': 'Service', 'Gramasi': 'By weight', 'Produk fisik': 'Physical product',
+    'Tunai': 'Cash', 'Hutang': 'Debt', 'Kasir': 'Cashier',
+    'Masuk': 'In', 'Penjualan': 'Sale', 'Batal': 'Void'
+  };
+  const trStatus = v => (getLang() === 'en' ? (STATUS_EN[v] ?? v) : v);
 
   function toast(msg, isError = false) {
     const t = $('#toast');
@@ -184,6 +384,7 @@
         isOpen: true,
         theme: 'forest',
         darkMode: false,
+        lang: 'id',
         receiptFooter: 'Terima kasih sudah berbelanja bersama kami 🐾\nSampai jumpa lagi!',
         paperSize: '58mm',
         printer: {
@@ -337,7 +538,7 @@
     });
     const dot = $('#storeDot');
     dot.classList.toggle('closed', !db.store.isOpen);
-    $('#storeStatusText').textContent = (db.store.isOpen ? 'Toko buka · ' : 'Toko tutup · ') + (db.store.openHours || '09.00–21.00');
+    $('#storeStatusText').textContent = (db.store.isOpen ? tr('store_open') : tr('store_closed')) + (db.store.openHours || '09.00–21.00');
 
     if (cachedLogo === null) {
       try { cachedLogo = (await getProductImage('app_logo')) || ''; }
@@ -346,15 +547,58 @@
     $$('.brand-icon, .mobile-brand-icon').forEach(el => {
       el.innerHTML = cachedLogo
         ? `<img src="${cachedLogo}" alt="${esc(b)}">`
-        : '<img src="pet-shop-logo-192.png?v=3" alt="Pet Shop">';
+        : '<img src="pet-shop-logo-192.png?v=5" alt="Pet Shop">';
     });
     const fav = document.querySelector('link[rel="icon"]');
-    if (fav) fav.setAttribute('href', cachedLogo || 'pet-shop-logo-192.png?v=3');
+    if (fav) fav.setAttribute('href', cachedLogo || 'pet-shop-logo-192.png?v=5');
   }
   applyBrand();
 
+  function applyLanguage() {
+    const lang = getLang();
+    document.documentElement.lang = lang;
+    $$('[data-i18n]').forEach(el => { el.textContent = tr(el.dataset.i18n, el.textContent); });
+    $$('[data-i18n-placeholder]').forEach(el => { el.placeholder = tr(el.dataset.i18nPlaceholder, el.placeholder); });
+    $$('[data-i18n-title]').forEach(el => {
+      const val = tr(el.dataset.i18nTitle, el.title);
+      el.title = val;
+      el.setAttribute('aria-label', val);
+    });
+    const badgeHtml = `${FLAG_SVG[lang]}<span>${lang.toUpperCase()}</span>`;
+    ['#langToggleBtn', '#mLangToggleBtn'].forEach(sel => { if ($(sel)) $(sel).innerHTML = badgeHtml; });
+    $$('[data-lang-pick]').forEach(btn => {
+      const active = btn.dataset.langPick === lang;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    if ($('#storeStatusText')) $('#storeStatusText').textContent = (db.store.isOpen ? tr('store_open') : tr('store_closed')) + (db.store.openHours || '09.00–21.00');
+    if (document.body.classList.contains('logged-out')) {
+      const isSetup = !db.users.length;
+      if ($('#loginTitle')) $('#loginTitle').textContent = tr(isSetup ? 'setup_title' : 'login_title');
+      if ($('#loginDescription')) $('#loginDescription').textContent = tr(isSetup ? 'setup_desc' : 'login_desc');
+      if ($('#loginHint')) $('#loginHint').innerHTML = tr(isSetup ? 'setup_hint' : 'login_hint');
+    } else if (currentUser) {
+      if (typeof greet === 'function') greet();
+      if (typeof renderAll === 'function') renderAll();
+    }
+    if (typeof window._refreshHelpLang === 'function') window._refreshHelpLang();
+  }
+  ['#langToggleBtn', '#mLangToggleBtn'].forEach(sel => {
+    if ($(sel)) $(sel).onclick = () => {
+      db.store.lang = getLang() === 'id' ? 'en' : 'id';
+      save();
+      applyLanguage();
+    };
+  });
+  $$('[data-lang-pick]').forEach(btn => btn.onclick = () => {
+    db.store.lang = btn.dataset.langPick === 'en' ? 'en' : 'id';
+    save();
+    applyLanguage();
+  });
+
   // Auth & Session
   let currentUser = null;
+  applyLanguage();
   try {
     const s = JSON.parse(sessionStorage.getItem(SESSION_KEY));
     currentUser = db.users.find(u => u.id === s?.id && u.active) || null;
@@ -370,10 +614,10 @@
     const name = currentUser?.name || 'Admin';
     const first = name.split(' ')[0];
     const initial = first.charAt(0).toUpperCase();
-    $('#dateChip').textContent = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
-    $('#greetingTitle').textContent = `Halo, ${first}! Senang bertemu lagi ✨`;
+    $('#dateChip').textContent = new Intl.DateTimeFormat(getLocale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
+    $('#greetingTitle').textContent = tr('greeting_hello').replace('{name}', first);
     $('#sideName').textContent = name;
-    $('#sideRole').textContent = currentUser?.role === 'Admin' ? 'Admin toko' : 'Kasir';
+    $('#sideRole').textContent = currentUser?.role === 'Admin' ? tr('role_admin') : tr('role_cashier');
     $('#sideAvatar').textContent = initial;
     $('#profileBtn').textContent = initial;
     $('#mAvatarBtn').textContent = initial;
@@ -400,6 +644,7 @@
     if (!db.users.length) {
       $('#setupBrandField').hidden = false;
       $('#setupThemeField').hidden = false;
+      $('#setupLangField').hidden = false;
       $('#setupBrand').value = db.store.brand || '';
       $('#setupBrand').required = true;
       $('#setupThemeSwatches').innerHTML = Object.entries(THEMES).map(([key, theme]) => {
@@ -416,17 +661,19 @@
           swatch.setAttribute('aria-pressed', String(selected));
         });
       });
-      $('#loginTitle').textContent = 'Siapkan aplikasi kasir';
-      $('#loginDescription').textContent = 'Tentukan nama aplikasi dan buat akun Admin untuk memulai.';
-      $('#loginHint').innerHTML = 'Belum ada akun. Masukkan username dan password (min. 6 karakter) untuk membuat akun <b>Admin</b> pertama.';
+      $('#loginTitle').textContent = tr('setup_title');
+      $('#loginDescription').textContent = tr('setup_desc');
+      $('#loginHint').innerHTML = tr('setup_hint');
     } else {
       $('#setupBrandField').hidden = true;
       $('#setupThemeField').hidden = true;
+      $('#setupLangField').hidden = true;
       $('#setupBrand').required = false;
-      $('#loginTitle').textContent = 'Selamat datang!';
-      $('#loginDescription').textContent = 'Masuk untuk mengelola kasir & operasional toko.';
-      $('#loginHint').innerHTML = 'Masuk menggunakan username dan password yang terdaftar.';
+      $('#loginTitle').textContent = tr('login_title');
+      $('#loginDescription').textContent = tr('login_desc');
+      $('#loginHint').innerHTML = tr('login_hint');
     }
+    applyLanguage();
     $(!db.users.length ? '#setupBrand' : '#loginUsername').focus();
   }
 
@@ -540,6 +787,48 @@
   }
   function closeModal() {
     $('#modalBackdrop').classList.remove('show');
+  }
+
+  // Reusable Table Pagination
+  const pagerState = {};
+  function paginate(key, items, pagerSel, onChange, filterKey = '') {
+    const st = pagerState[key] || (pagerState[key] = { page: 1, size: 10, filterKey });
+    if (st.filterKey !== filterKey) { st.page = 1; st.filterKey = filterKey; }
+    const total = items.length;
+    const pages = Math.max(1, Math.ceil(total / st.size));
+    if (st.page > pages) st.page = pages;
+    if (st.page < 1) st.page = 1;
+    const start = total ? (st.page - 1) * st.size : 0;
+    const end = Math.min(total, start + st.size);
+    const host = $(pagerSel);
+    if (host) {
+      const nums = [];
+      for (let i = 1; i <= pages; i++) {
+        if (i === 1 || i === pages || Math.abs(i - st.page) <= 1) nums.push(i);
+        else if (nums[nums.length - 1] !== '…') nums.push('…');
+      }
+      host.innerHTML = `
+        <span class="pager-info">${total ? tr(`Menampilkan ${start + 1}–${end} dari ${total}`, `Showing ${start + 1}–${end} of ${total}`) : tr('Menampilkan 0 dari 0', 'Showing 0 of 0')}</span>
+        <div class="pager-controls">
+          <select class="pager-size" aria-label="Baris per halaman">
+            ${[10, 25, 50, 100].map(n => `<option value="${n}" ${st.size === n ? 'selected' : ''}>${n}</option>`).join('')}
+          </select>
+          <div class="pager-btns">
+            <button class="pager-btn" data-pg="${st.page - 1}" ${st.page <= 1 ? 'disabled' : ''} type="button" aria-label="Sebelumnya">‹</button>
+            ${nums.map(n => n === '…'
+              ? '<span class="pager-dots">…</span>'
+              : `<button class="pager-btn${n === st.page ? ' active' : ''}" data-pg="${n}" type="button">${n}</button>`
+            ).join('')}
+            <button class="pager-btn" data-pg="${st.page + 1}" ${st.page >= pages ? 'disabled' : ''} type="button" aria-label="Berikutnya">›</button>
+          </div>
+        </div>`;
+      host.querySelector('.pager-size').onchange = e => { st.size = Number(e.target.value); st.page = 1; onChange(); };
+      host.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => {
+        const p = Number(b.dataset.pg);
+        if (p >= 1 && p <= pages && p !== st.page) { st.page = p; onChange(); }
+      });
+    }
+    return items.slice(start, end);
   }
   function openStackedDialog(html, onReady) {
     const wrap = document.createElement('div');
@@ -673,13 +962,13 @@
           <span class="art-pill">${esc(p.badge || p.category.slice(0, 4).toUpperCase())}</span>
         </div>
         <div class="product-name">${esc(p.name)}</div>
-        <div class="product-meta">${esc(p.sku || p.category)} · ${p.service ? 'Jasa' : `Stok ${p.stock}${p.weighted ? ' kg' : ''}`}</div>
+        <div class="product-meta">${esc(p.sku || p.category)} · ${p.service ? tr('Jasa', 'Service') : `${tr('Stok', 'Stock')} ${p.stock}${p.weighted ? ' kg' : ''}`}</div>
         <div class="product-foot">
           <span class="price">${fmt(p.price)}${p.weighted ? '/kg' : ''}</span>
           <span class="plus">＋</span>
         </div>
       </button>
-    `).join('') : '<div class="muted" style="grid-column:1/-1;text-align:center;padding:34px">Produk tidak ditemukan</div>';
+    `).join('') : `<div class="muted" style="grid-column:1/-1;text-align:center;padding:34px">${tr('Produk tidak ditemukan', 'No products found')}</div>`;
 
     $$('[data-add]').forEach(b => b.onclick = () => addToCart(b.dataset.add));
     $$('[data-img-prod]').forEach(async box => {
@@ -696,29 +985,29 @@
   function addToCart(id, weight) {
     const p = db.products.find(x => x.id === id);
     if (!p) return false;
-    if (!p.service && !p.weighted && p.stock <= 0) { toast('Stok produk habis'); return false; }
+    if (!p.service && !p.weighted && p.stock <= 0) { toast(tr('Stok produk habis', 'Product is out of stock')); return false; }
     const inCart = db.cart.filter(x => x.id === id).reduce((s, x) => s + x.qty, 0);
-    if (!p.service && !p.weighted && inCart >= p.stock) { toast('Jumlah melebihi stok'); return false; }
+    if (!p.service && !p.weighted && inCart >= p.stock) { toast(tr('Jumlah melebihi stok', 'Quantity exceeds stock')); return false; }
     if (p.weighted && weight == null) { openWeight(p); return false; }
     if (p.weighted) {
       const requestedWeight = Number(weight);
       const availableStock = Number(p.stock);
       const currentWeight = db.cart.filter(x => x.id === id && x.weight).reduce((s, x) => s + x.qty, 0);
       if (!Number.isFinite(requestedWeight) || requestedWeight <= 0) {
-        toast('Masukkan berat valid');
+        toast(tr('Masukkan berat valid', 'Enter a valid weight'));
         return false;
       }
       if (!Number.isFinite(availableStock)) {
-        toast('Stok produk tidak valid');
+        toast(tr('Stok produk tidak valid', 'Invalid product stock'));
         return false;
       }
       if (availableStock <= 0) {
-        toast('Stok produk habis');
+        toast(tr('Stok produk habis', 'Product is out of stock'));
         return false;
       }
       if (currentWeight + requestedWeight > availableStock + 1e-9) {
         const remainingGrams = Math.floor(Math.max(0, availableStock - currentWeight) * 1000 + 1e-9);
-        toast(`Stok tersisa ${remainingGrams} gram`);
+        toast(tr(`Stok tersisa ${remainingGrams} gram`, `Remaining stock: ${remainingGrams} grams`));
         return false;
       }
     }
@@ -728,26 +1017,26 @@
     else db.cart.push({ id, qty: 1, note: '' });
     save();
     drawCart();
-    if (innerWidth <= 768) toast(p.name + ' ditambahkan');
+    if (innerWidth <= 768) toast(`${p.name} ${tr('ditambahkan', 'added')}`);
     return true;
   }
 
   function openWeight(p) {
-    if (!p.weighted) return toast('Pilih produk dengan satuan kg untuk dijual berdasarkan gramasi');
-    if (!Number.isFinite(Number(p.stock))) return toast('Stok produk tidak valid');
-    if (Number(p.stock) <= 0) return toast('Stok produk habis');
+    if (!p.weighted) return toast(tr('Pilih produk dengan satuan kg untuk dijual berdasarkan gramasi', 'Select a kg-unit product to sell by weight'));
+    if (!Number.isFinite(Number(p.stock))) return toast(tr('Stok produk tidak valid', 'Invalid product stock'));
+    if (Number(p.stock) <= 0) return toast(tr('Stok produk habis', 'Product is out of stock'));
     modal(`
-      <h2>⚖ Jual berdasarkan gramasi</h2>
+      <h2>${tr('⚖ Jual berdasarkan gramasi', '⚖ Sell by weight')}</h2>
       <p class="muted" style="font-size:12px">${esc(p.name)} · ${fmt(p.price)}/kg</p>
-      <label class="field"><span>Berat (gram)</span><input id="wGram" type="number" min="1" step="1" placeholder="Contoh: 250"></label>
-      <div class="modal-actions"><button class="outline-btn" data-close>Batal</button><button class="primary-btn" id="wAdd">Tambahkan</button></div>
+      <label class="field"><span>${tr('Berat (gram)', 'Weight (grams)')}</span><input id="wGram" type="number" min="1" step="1" placeholder="${tr('Contoh: 250', 'Example: 250')}"></label>
+      <div class="modal-actions"><button class="outline-btn" data-close>${tr('btn_cancel')}</button><button class="primary-btn" id="wAdd">${tr('Tambahkan', 'Add')}</button></div>
     `);
     $('#wAdd').onclick = () => {
       const g = Number($('#wGram').value);
       if (Number.isInteger(g) && g > 0) {
         if (addToCart(p.id, g / 1000)) closeModal();
       }
-      else toast('Masukkan berat valid');
+      else toast(tr('Masukkan berat valid', 'Enter a valid weight'));
     };
   }
 
@@ -775,10 +1064,10 @@
     $('#subtotalText').textContent = fmt(t.sub);
     $('#taxText').textContent = fmt(t.tax);
     $('#totalText').textContent = fmt(t.total);
-    $('#discountLabel').textContent = t.discount ? `- ${fmt(t.discount)}` : '+ Atur';
+    $('#discountLabel').textContent = t.discount ? `- ${fmt(t.discount)}` : tr('pos_discount_set');
 
     const curCust = $('#saleCustomer').value;
-    $('#saleCustomer').innerHTML = '<option value="">Pelanggan umum</option>' +
+    $('#saleCustomer').innerHTML = `<option value="">${tr('pos_cust_general')}</option>` +
       db.customers.map(c => `<option value="${c.id}" ${c.id === curCust ? 'selected' : ''}>${esc(c.name)} · ${esc(c.phone)}</option>`).join('');
 
     $('#cartItems').innerHTML = db.cart.length ? db.cart.map((i, idx) => {
@@ -802,7 +1091,7 @@
             <button class="cart-del" data-del="${idx}" type="button" title="Hapus">✕</button>
           </div>
         </div>`;
-    }).join('') : '<div class="muted" style="text-align:center;padding:28px 10px">Keranjang masih kosong</div>';
+    }).join('') : `<div class="muted" style="text-align:center;padding:28px 10px">${tr('Keranjang masih kosong', 'Cart is empty')}</div>`;
 
     $$('[data-qty]').forEach(b => b.onclick = () => {
       const i = db.cart[+b.dataset.qty], d = Number(b.dataset.d);
@@ -832,12 +1121,12 @@
     });
 
     const isPos = $('.page.active')?.id === 'page-pos';
-    $('#cartFab').classList.toggle('hidden', !db.cart.length || !isPos);
+    $('#cartFab').classList.toggle('hidden', !db.cart.length || !isPos || $('#cartPanel').classList.contains('mobile-open'));
 
     // Update top today badge (local date)
     const todayStr = toDateInputValue(new Date());
     const todaySum = db.transactions.filter(x => x.status !== 'Dibatalkan' && toDateInputValue(new Date(x.date)) === todayStr).reduce((s, x) => s + x.total, 0);
-    $('#posTodayBadge').textContent = 'Penjualan hari ini: ' + fmt(todaySum);
+    $('#posTodayBadge').textContent = tr('pos_today') + fmt(todaySum);
   }
 
   function processBarcodeScan(rawCode) {
@@ -933,6 +1222,7 @@
     db.cart = [];
     db.discount = 0;
     db.tax = 0;
+    $('#cartPanel').classList.remove('mobile-open');
     save();
     renderAll();
     toast('Disimpan ke Open Bill');
@@ -952,27 +1242,27 @@
     if (!enabled.includes(payMethod)) payMethod = enabled[0] || 'Tunai';
 
     modal(`
-      <h2>Pembayaran</h2>
+      <h2>${tr('Pembayaran', 'Payment')}</h2>
       <div style="background:var(--green2);border-radius:12px;padding:13px 15px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-        <span style="font-weight:600;color:var(--green)">Total tagihan</span>
+        <span style="font-weight:600;color:var(--green)">${tr('Total tagihan', 'Total due')}</span>
         <b style="font:800 20px Manrope;color:var(--green)">${fmt(t.total)}</b>
       </div>
       <div class="pay-methods">
-        ${enabled.map(m => `<button class="method ${payMethod === m ? 'active' : ''}" data-pm="${m}" type="button">${m}</button>`).join('')}
+        ${enabled.map(m => `<button class="method ${payMethod === m ? 'active' : ''}" data-pm="${m}" type="button">${trStatus(m)}</button>`).join('')}
       </div>
       <div id="cashBox" style="${payMethod === 'Tunai' ? '' : 'display:none'}">
-        <label class="field"><span>Uang diterima</span><input id="cashIn" type="number" min="0" value="${cashPaid}"></label>
+        <label class="field"><span>${tr('Uang diterima', 'Cash received')}</span><input id="cashIn" type="number" min="0" value="${cashPaid}"></label>
         <div class="quick-cash">
           ${[t.total, Math.ceil(t.total / 10000) * 10000, 50000, 100000].filter((v, i, a) => v >= t.total && a.indexOf(v) === i).map(v =>
-            `<button type="button" data-qc="${v}">${v === t.total ? 'Uang pas' : fmt(v)}</button>`
+            `<button type="button" data-qc="${v}">${v === t.total ? tr('Uang pas', 'Exact amount') : fmt(v)}</button>`
           ).join('')}
         </div>
-        <div class="total-line"><span>Kembalian</span><b id="changeOut">${fmt(Math.max(0, cashPaid - t.total))}</b></div>
+        <div class="total-line"><span>${tr('Kembalian', 'Change')}</span><b id="changeOut">${fmt(Math.max(0, cashPaid - t.total))}</b></div>
       </div>
-      ${payMethod === 'Hutang' ? `<p class="muted" style="font-size:12px;background:var(--peach);color:var(--peach-ink);padding:10px;border-radius:10px">Transaksi ini akan dicatat sebagai <b>Belum lunas</b> di menu Keuangan &gt; Daftar Hutang.</p>` : ''}
+      ${payMethod === 'Hutang' ? `<p class="muted" style="font-size:12px;background:var(--peach);color:var(--peach-ink);padding:10px;border-radius:10px">${tr('Transaksi ini akan dicatat sebagai <b>Belum lunas</b> di menu Keuangan &gt; Daftar Hutang.', 'This transaction will be recorded as <b>Unpaid</b> under Finance &gt; Debt List.')}</p>` : ''}
       <div class="modal-actions">
-        <button class="outline-btn" data-close>Batal</button>
-        <button class="primary-btn" id="finishSaleBtn">Selesaikan transaksi</button>
+        <button class="outline-btn" data-close>${tr('btn_cancel')}</button>
+        <button class="primary-btn" id="finishSaleBtn">${tr('Selesaikan transaksi', 'Complete sale')}</button>
       </div>
     `);
 
@@ -1071,6 +1361,7 @@
     db.cart = [];
     db.discount = 0;
     db.tax = 0;
+    $('#cartPanel').classList.remove('mobile-open');
     save();
     closeModal();
     renderAll();
@@ -1512,8 +1803,8 @@
         <hr>
         <div>No: ${esc(s.id)}</div>
         <div>${fmtDateTime(s.date)}</div>
-        <div>Kasir: ${esc(s.cashier)}</div>
-        <div>Pelanggan: ${esc(s.customerName)}</div>
+        <div>${tr('Kasir', 'Cashier')}: ${esc(s.cashier)}</div>
+        <div>${tr('Pelanggan', 'Customer')}: ${esc(s.customerName)}</div>
         <hr>
         ${s.items.map(i => `
           <div style="margin:6px 0">
@@ -1523,19 +1814,19 @@
         `).join('')}
         <hr>
         <div class="receipt-row"><span>Subtotal</span><span>${fmt(s.subtotal)}</span></div>
-        ${s.discount ? `<div class="receipt-row"><span>Diskon</span><span>-${fmt(s.discount)}</span></div>` : ''}
-        ${s.tax ? `<div class="receipt-row"><span>Biaya layanan</span><span>${fmt(s.tax)}</span></div>` : ''}
+        ${s.discount ? `<div class="receipt-row"><span>${tr('Diskon', 'Discount')}</span><span>-${fmt(s.discount)}</span></div>` : ''}
+        ${s.tax ? `<div class="receipt-row"><span>${tr('Biaya layanan', 'Service fee')}</span><span>${fmt(s.tax)}</span></div>` : ''}
         <div class="receipt-row" style="font-weight:bold;font-size:14px"><span>TOTAL</span><span>${fmt(s.total)}</span></div>
-        <div class="receipt-row"><span>${esc(s.payment)}</span><span>${s.payment === 'Tunai' ? fmt(s.cash) : esc(s.status)}</span></div>
-        ${s.payment === 'Tunai' ? `<div class="receipt-row"><span>Kembalian</span><span>${fmt(Math.max(0, s.cash - s.total))}</span></div>` : ''}
+        <div class="receipt-row"><span>${esc(trStatus(s.payment))}</span><span>${s.payment === 'Tunai' ? fmt(s.cash) : esc(trStatus(s.status))}</span></div>
+        ${s.payment === 'Tunai' ? `<div class="receipt-row"><span>${tr('Kembalian', 'Change')}</span><span>${fmt(Math.max(0, s.cash - s.total))}</span></div>` : ''}
         <hr>
         <div class="center" style="font-size:11px;white-space:pre-line">${esc(db.store.receiptFooter || '')}</div>
       </div>
       <div class="modal-actions" style="justify-content:center;flex-wrap:wrap">
-        <button class="outline-btn" id="printBtn" type="button">Cetak Struk</button>
-        <button class="outline-btn" id="waReceiptBtn" type="button">Kirim WA</button>
-        <button class="outline-btn" id="printPdfBtn" type="button">Cetak / PDF</button>
-        <button class="primary-btn" data-close type="button">Selesai</button>
+        <button class="outline-btn" id="printBtn" type="button">${tr('Cetak Struk', 'Print Receipt')}</button>
+        <button class="outline-btn" id="waReceiptBtn" type="button">${tr('Kirim WA', 'Send WA')}</button>
+        <button class="outline-btn" id="printPdfBtn" type="button">${tr('Cetak / PDF', 'Print / PDF')}</button>
+        <button class="primary-btn" data-close type="button">${tr('Selesai', 'Done')}</button>
       </div>
     `);
     $('#waReceiptBtn').onclick = async () => {
@@ -1668,20 +1959,20 @@
     const netProfit = revenue - cogs - expenses;
     const lowProducts = db.products.filter(p => p.active && !p.service && p.stock <= p.min);
     const rangeLabel = period === 'range'
-      ? `${start.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })} – ${end.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}`
-      : period === 'week' ? '7 hari terakhir' : period === 'month' ? 'Bulan ini' : 'Hari ini';
+      ? `${start.toLocaleDateString(getLocale(), { day: 'numeric', month: 'short', year: 'numeric' })} – ${end.toLocaleDateString(getLocale(), { day: 'numeric', month: 'short', year: 'numeric' })}`
+      : period === 'week' ? tr('period_week') : period === 'month' ? tr('period_month') : tr('period_today');
     $('#dashboardSub').textContent = period === 'range'
-      ? `Menampilkan data ${rangeLabel}`
-      : 'Pantau kondisi toko dengan ringkasan yang mudah dibaca';
-    $('#dashboardChartTitle').textContent = `Penjualan · ${rangeLabel}`;
-    $('#dashboardChartSub').textContent = 'Tren omzet dalam periode terpilih';
+      ? `${tr('Menampilkan data', 'Showing data')} ${rangeLabel}`
+      : tr('dash_sub');
+    $('#dashboardChartTitle').textContent = `${tr('Penjualan', 'Sales')} · ${rangeLabel}`;
+    $('#dashboardChartSub').textContent = tr('Tren omzet dalam periode terpilih', 'Revenue trend in selected period');
     $('#dashboardChartBadge').textContent = rangeLabel;
 
     const cards = [
-      ['Penjualan', fmt(revenue), `${txns.length} transaksi`, ''],
-      ['Transaksi selesai', txns.length, 'Periode terpilih', 'muted'],
-      ['Laba bersih', fmt(netProfit), 'Setelah HPP & biaya', ''],
-      ['Stok menipis', `${lowProducts.length} produk`, 'Perlu dicek', 'warn']
+      [tr('Penjualan', 'Sales'), fmt(revenue), `${txns.length} ${tr('transaksi', 'transactions')}`, ''],
+      [tr('Transaksi selesai', 'Completed sales'), txns.length, tr('Periode terpilih', 'Selected period'), 'muted'],
+      [tr('Laba bersih', 'Net profit'), fmt(netProfit), tr('Setelah HPP & biaya', 'After COGS & expenses'), ''],
+      [tr('Stok menipis', 'Low stock'), `${lowProducts.length} ${tr('produk', 'products')}`, tr('Perlu dicek', 'Needs attention'), 'warn']
     ];
     $('#metrics').innerHTML = cards.map(c => `
       <div class="metric">
@@ -1706,11 +1997,11 @@
         const time = new Date(t.date).getTime();
         return time >= bucketStart.getTime() && time <= bucketEnd.getTime();
       }).reduce((sum, t) => sum + t.total, 0);
-      const startLabel = bucketStart.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
-      const endLabel = bucketEnd.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+      const startLabel = bucketStart.toLocaleDateString(getLocale(), { day: 'numeric', month: 'short' });
+      const endLabel = bucketEnd.toLocaleDateString(getLocale(), { day: 'numeric', month: 'short' });
       buckets.push({
         label: daysPerBucket === 1 ? startLabel : `${startLabel}–${endLabel}`,
-        title: `${bucketStart.toLocaleDateString('id-ID')} – ${bucketEnd.toLocaleDateString('id-ID')}: ${fmt(total)}`,
+        title: `${bucketStart.toLocaleDateString(getLocale())} – ${bucketEnd.toLocaleDateString(getLocale())}: ${fmt(total)}`,
         total
       });
     }
@@ -1733,39 +2024,42 @@
     $('#bestProducts').innerHTML = top.length ? top.map(([name, d], idx) => `
       <div class="best-row">
         <span class="rank-num ${idx === 0 ? 'top' : ''}">${idx + 1}</span>
-        <div style="flex:1;min-width:0"><b style="font-size:12px">${esc(name)}</b><small style="display:block;color:var(--muted);font-size:11px">${d.qty} terjual</small></div>
+        <div style="flex:1;min-width:0"><b style="font-size:12px">${esc(name)}</b><small style="display:block;color:var(--muted);font-size:11px">${d.qty} ${tr('terjual', 'sold')}</small></div>
         <b style="font-size:12px">${fmtShort(d.rev)}</b>
       </div>
-    `).join('') : '<div class="muted">Belum ada penjualan</div>';
+    `).join('') : `<div class="muted">${tr('Belum ada penjualan', 'No sales yet')}</div>`;
 
     // Recent transactions
-    const rec = [...txns].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 4);
+    const recAll = [...txns].sort((a, b) => new Date(b.date) - new Date(a.date));
+    const dashFilterKey = `${period}|${startInput.value}|${endInput.value}`;
+    const rec = paginate('recentTxn', recAll, '#recentTxnPager', renderDashboard, dashFilterKey);
     $('#recentTxnRows').innerHTML = rec.map(t => `
       <tr>
         <td>${fmtTime(t.date)}</td>
         <td><b>${esc(t.customerName)}</b></td>
         <td>${fmt(t.total)}</td>
-        <td><span class="badge ${t.status === 'Selesai' ? '' : t.status === 'Belum lunas' ? 'peach' : 'red'}">${esc(t.status)}</span></td>
+        <td><span class="badge ${t.status === 'Selesai' ? '' : t.status === 'Belum lunas' ? 'peach' : 'red'}">${esc(trStatus(t.status))}</span></td>
       </tr>
-    `).join('') || '<tr><td colspan="4" class="muted">Belum ada transaksi</td></tr>';
+    `).join('') || `<tr><td colspan="4" class="muted">${tr('Belum ada transaksi', 'No transactions yet')}</td></tr>`;
 
     $('#recentTxnMobile').innerHTML = rec.map(t => `
       <div class="m-card">
         <div class="m-card-left">
           <div class="avatar-circle green">${esc(t.customerName.charAt(0))}</div>
-          <div><b>${esc(t.customerName)}</b><small style="display:block;color:var(--muted);font-size:11px">${fmtTime(t.date)} · ${esc(t.payment)}</small></div>
+          <div><b>${esc(t.customerName)}</b><small style="display:block;color:var(--muted);font-size:11px">${fmtTime(t.date)} · ${esc(trStatus(t.payment))}</small></div>
         </div>
         <div class="m-card-right"><b>${fmt(t.total)}</b></div>
       </div>
-    `).join('') || '<div class="muted">Belum ada transaksi</div>';
+    `).join('') || `<div class="muted">${tr('Belum ada transaksi', 'No transactions yet')}</div>`;
 
-    $('#lowStockRows').innerHTML = lowProducts.slice(0, 5).map(p => `
+    const lowSlice = paginate('lowStock', lowProducts, '#lowStockPager', renderDashboard, dashFilterKey);
+    $('#lowStockRows').innerHTML = lowSlice.map(p => `
       <tr>
         <td><b>${esc(p.name)}</b></td>
         <td>${p.stock} ${esc(p.unit)}</td>
-        <td><span class="badge peach">${p.stock === 0 ? 'Habis' : 'Rendah'}</span></td>
+        <td><span class="badge peach">${p.stock === 0 ? trStatus('Habis') : trStatus('Rendah')}</span></td>
       </tr>
-    `).join('') || '<tr><td colspan="3" class="muted">Semua stok aman</td></tr>';
+    `).join('') || `<tr><td colspan="3" class="muted">${tr('Semua stok aman', 'All stock levels OK')}</td></tr>`;
   }
   $('#periodSelect').onchange = renderDashboard;
   $('#dashboardStartDate').onchange = () => updateDashboardDateLimits($('#dashboardStartDate'));
@@ -1777,16 +2071,17 @@
     const cat = $('#productCategory').value || 'all';
     const stat = $('#productStatus').value || 'all';
     const cats = getCategories().slice(1);
-    $('#productCategory').innerHTML = '<option value="all">Semua kategori</option>' + cats.map(c => `<option ${cat === c ? 'selected' : ''}>${esc(c)}</option>`).join('');
+    $('#productCategory').innerHTML = `<option value="all">${tr('opt_all_cat')}</option>` + cats.map(c => `<option ${cat === c ? 'selected' : ''}>${esc(c)}</option>`).join('');
 
     const rows = db.products.filter(p =>
       (!q || [p.name, p.sku, p.category, p.variant].join(' ').toLowerCase().includes(q)) &&
       (cat === 'all' || p.category === cat) &&
       (stat === 'all' || (stat === 'active') === p.active)
     );
-    $('#productCountBadge').textContent = `${rows.length} produk`;
+    $('#productCountBadge').textContent = `${rows.length} ${tr('produk', 'products')}`;
+    const pagedRows = paginate('products', rows, '#productPager', renderProductsPage, `${q}|${cat}|${stat}`);
 
-    $('#productRows').innerHTML = rows.map(p => `
+    $('#productRows').innerHTML = pagedRows.map(p => `
       <tr>
         <td>
           <div class="prod-cell">
@@ -1799,20 +2094,20 @@
         <td>${fmt(p.cost || 0)}</td>
         <td><b>${fmt(p.price)}</b></td>
         <td>${p.service ? '—' : `${p.stock} ${esc(p.unit)}`}</td>
-        <td><span class="badge ${!p.active ? 'gray' : (!p.service && p.stock <= p.min ? 'peach' : '')}">${!p.active ? 'Nonaktif' : (!p.service && p.stock <= p.min ? 'Stok rendah' : 'Aktif')}</span></td>
+        <td><span class="badge ${!p.active ? 'gray' : (!p.service && p.stock <= p.min ? 'peach' : '')}">${!p.active ? trStatus('Nonaktif') : (!p.service && p.stock <= p.min ? trStatus('Stok rendah') : trStatus('Aktif'))}</span></td>
         <td>
           <div class="action-btns">
-            <button class="mini-btn" data-edit-prod="${p.id}" type="button">Edit</button>
-            <button class="mini-btn" data-tog-prod="${p.id}" type="button">${p.active ? 'Nonaktif' : 'Aktifkan'}</button>
-            <button class="mini-btn danger" data-del-prod="${p.id}" type="button">Hapus</button>
+            <button class="mini-btn" data-edit-prod="${p.id}" type="button">${tr('btn_edit')}</button>
+            <button class="mini-btn" data-tog-prod="${p.id}" type="button">${p.active ? tr('Nonaktif', 'Deactivate') : tr('Aktifkan', 'Activate')}</button>
+            <button class="mini-btn danger" data-del-prod="${p.id}" type="button">${tr('btn_delete')}</button>
           </div>
         </td>
       </tr>
-    `).join('') || '<tr><td colspan="8" class="muted">Tidak ada produk</td></tr>';
+    `).join('') || `<tr><td colspan="8" class="muted">${tr('Tidak ada produk', 'No products')}</td></tr>`;
 
-    $('#productMobileList').innerHTML = rows.map(p => `
-      <div class="m-card">
-        <div class="m-card-left">
+    $('#productMobileList').innerHTML = pagedRows.map(p => `
+      <div class="m-card${!p.active ? ' is-inactive' : ''}">
+        <div class="m-card-left" data-view-prod="${p.id}" style="cursor:pointer">
           <div class="prod-icon" data-prod-thumb="${p.id}" style="width:42px;height:42px;background:${p.color || '#eef3ee'}">${p.emoji || '🐾'}</div>
           <div>
             <b>${esc(p.name)}</b>
@@ -1821,30 +2116,31 @@
           </div>
         </div>
         <div class="m-card-right">
-          <span class="badge ${p.service ? '' : (p.stock <= p.min ? 'peach' : '')}">${p.service ? 'Jasa' : `Stok ${p.stock}`}</span>
+          <span class="badge ${!p.active ? 'gray' : (p.service ? '' : (p.stock <= p.min ? 'peach' : ''))}">${!p.active ? trStatus('Nonaktif') : (p.service ? trStatus('Jasa') : `${tr('Stok', 'Stock')} ${p.stock}`)}</span>
           <div class="m-action-wrap">
             <button class="mini-btn m-action-btn" data-m-menu="${p.id}" type="button" aria-label="Aksi">⋮</button>
             <div class="m-action-menu" hidden>
-              <button type="button" data-edit-prod="${p.id}">Edit</button>
-              <button type="button" data-tog-prod="${p.id}">${p.active ? 'Nonaktif' : 'Aktifkan'}</button>
-              <button type="button" class="danger" data-del-prod="${p.id}">Hapus</button>
+              <button type="button" data-edit-prod="${p.id}">${tr('btn_edit')}</button>
+              <button type="button" data-tog-prod="${p.id}">${p.active ? tr('Nonaktif', 'Deactivate') : tr('Aktifkan', 'Activate')}</button>
+              <button type="button" class="danger" data-del-prod="${p.id}">${tr('btn_delete')}</button>
             </div>
           </div>
         </div>
       </div>
-    `).join('') || '<div class="muted">Tidak ada produk</div>';
+    `).join('') || `<div class="muted">${tr('Tidak ada produk', 'No products')}</div>`;
 
+    $$('[data-view-prod]').forEach(el => el.onclick = () => showProductDetail(el.dataset.viewProd));
     $$('[data-edit-prod]').forEach(b => b.onclick = () => editProduct(b.dataset.editProd));
     $$('[data-tog-prod]').forEach(b => b.onclick = () => {
       const p = db.products.find(x => x.id === b.dataset.togProd);
-      p.active = !p.active; save(); renderAll(); toast(p.active ? 'Produk diaktifkan' : 'Produk dinonaktifkan');
+      p.active = !p.active; save(); renderAll(); toast(p.active ? tr('Produk diaktifkan', 'Product activated') : tr('Produk dinonaktifkan', 'Product deactivated'));
     });
     $$('[data-del-prod]').forEach(b => b.onclick = async () => {
       const p = db.products.find(x => x.id === b.dataset.delProd);
-      if (p && await uiConfirm({ title: 'Hapus Produk', message: `Hapus produk "${p.name}"?`, confirmText: 'Hapus', danger: true })) {
+      if (p && await uiConfirm({ title: tr('Hapus Produk', 'Delete Product'), message: tr(`Hapus produk "${p.name}"?`, `Delete product "${p.name}"?`), confirmText: tr('btn_delete'), danger: true })) {
         db.products = db.products.filter(x => x.id !== p.id);
         db.cart = db.cart.filter(x => x.id !== p.id);
-        save(); renderAll(); toast('Produk dihapus');
+        save(); renderAll(); toast(tr('Produk dihapus', 'Product deleted'));
       }
     });
     $$('[data-prod-thumb]').forEach(async box => {
@@ -1874,6 +2170,41 @@
       img.src = reader.result;
     };
     reader.readAsDataURL(file);
+  }
+
+  async function showProductDetail(id) {
+    const p = db.products.find(x => x.id === id);
+    if (!p) return;
+    const img = await resolveProductImage(p);
+    const statusCls = !p.active ? 'gray' : (!p.service && p.stock <= p.min ? 'peach' : '');
+    const statusTxt = !p.active ? trStatus('Nonaktif') : (!p.service && p.stock <= p.min ? trStatus('Stok rendah') : trStatus('Aktif'));
+    const tipeTxt = p.service ? trStatus('Jasa') : (p.weighted ? trStatus('Gramasi') : trStatus('Produk fisik'));
+    const stokTxt = p.service ? '—' : `${p.stock} ${esc(p.unit)} (min ${p.min ?? 0})`;
+    modal(`
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+        <div class="prod-icon" style="width:52px;height:52px;font-size:24px;flex-shrink:0;background:${p.color || '#eef3ee'}">${img ? `<img src="${img}" alt="${esc(p.name)}">` : (p.emoji || '🐾')}</div>
+        <div style="min-width:0;flex:1">
+          <h2 style="margin:0 0 2px">${esc(p.name)}</h2>
+          ${p.variant ? `<div style="font-size:12px;color:var(--muted);margin-bottom:4px">${esc(p.variant)}</div>` : ''}
+          <span class="badge ${statusCls}">${statusTxt}</span>
+        </div>
+      </div>
+      <div style="border-top:1px solid var(--line);font-size:13px">
+        ${[
+          [tr('Kategori', 'Category'), esc(p.category)],
+          ['SKU', `<span style="font-family:monospace">${esc(p.sku)}</span>`],
+          [tr('HPP', 'COGS'), fmt(p.cost || 0)],
+          [tr('Harga jual', 'Sell price'), `<b>${fmt(p.price)}</b>${p.weighted ? '/kg' : ''}`],
+          [tr('Stok', 'Stock'), stokTxt],
+          [tr('Tipe', 'Type'), tipeTxt]
+        ].map(([k, v]) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)"><span style="color:var(--muted)">${k}</span><span>${v}</span></div>`).join('')}
+      </div>
+      <div class="modal-actions">
+        <button class="outline-btn" data-close type="button">${tr('btn_close')}</button>
+        <button class="primary-btn" id="detailEditProd" type="button">${tr('Edit produk', 'Edit product')}</button>
+      </div>
+    `);
+    $('#detailEditProd').onclick = () => editProduct(p.id);
   }
 
   async function editProduct(id) {
@@ -2223,9 +2554,9 @@
     const low = goods.filter(p => p.stock <= p.min).length;
     const stockVal = goods.reduce((s, p) => s + (p.cost || p.price) * p.stock, 0);
     $('#stockMetrics').innerHTML = [
-      ['Produk dikelola', goods.length, 'Termasuk semua varian'],
-      ['Nilai persediaan', fmtShort(stockVal), 'Berdasarkan HPP'],
-      ['Stok menipis', low, 'Segera restock']
+      [tr('Produk dikelola', 'Managed products'), goods.length, tr('Termasuk semua varian', 'Including all variants')],
+      [tr('Nilai persediaan', 'Inventory value'), fmtShort(stockVal), tr('Berdasarkan HPP', 'Based on COGS')],
+      [tr('Stok menipis', 'Low stock'), low, tr('Segera restock', 'Restock soon')]
     ].map((m, i) => `
       <div class="metric">
         <div class="metric-label">${m[0]}</div>
@@ -2234,30 +2565,31 @@
       </div>
     `).join('');
 
-    $('#stockRows').innerHTML = db.stockMoves.slice(0, 30).map(m => `
+    const moves = paginate('stock', db.stockMoves, '#stockPager', renderInventory);
+    $('#stockRows').innerHTML = moves.map(m => `
       <tr>
         <td>${fmtDateTime(m.date)}</td>
         <td><b>${esc(m.name)}</b></td>
-        <td>${esc(m.type)}</td>
+        <td>${esc(trStatus(m.type))}</td>
         <td style="font-weight:700;color:${m.qty >= 0 ? 'var(--green)' : 'var(--red)'}">${m.qty > 0 ? '+' : ''}${m.qty}</td>
         <td>${m.after}</td>
         <td>${esc(m.note || '—')}</td>
         <td>${esc(m.user || '—')}</td>
       </tr>
-    `).join('') || '<tr><td colspan="7" class="muted">Belum ada pergerakan stok</td></tr>';
+    `).join('') || `<tr><td colspan="7" class="muted">${tr('Belum ada pergerakan stok', 'No stock movements yet')}</td></tr>`;
 
-    $('#stockMobileList').innerHTML = db.stockMoves.slice(0, 15).map(m => `
+    $('#stockMobileList').innerHTML = moves.map(m => `
       <div class="m-card">
         <div class="m-card-left">
           <div class="avatar-circle ${m.qty >= 0 ? 'green' : ''}">↕</div>
-          <div><b>${esc(m.name)}</b><small style="display:block;color:var(--muted);font-size:11px">${esc(m.type)} · ${fmtTime(m.date)}</small></div>
+          <div><b>${esc(m.name)}</b><small style="display:block;color:var(--muted);font-size:11px">${esc(trStatus(m.type))} · ${fmtTime(m.date)}</small></div>
         </div>
         <div class="m-card-right">
           <b style="color:${m.qty >= 0 ? 'var(--green)' : 'var(--red)'}">${m.qty > 0 ? '+' : ''}${m.qty}</b>
-          <small style="display:block;color:var(--muted);font-size:10px">${m.after} sisa</small>
+          <small style="display:block;color:var(--muted);font-size:10px">${m.after} ${tr('sisa', 'left')}</small>
         </div>
       </div>
-    `).join('') || '<div class="muted">Belum ada pergerakan stok</div>';
+    `).join('') || `<div class="muted">${tr('Belum ada pergerakan stok', 'No stock movements yet')}</div>`;
   }
 
   function openStockMove() {
@@ -2330,37 +2662,38 @@
     const rows = db.customers.filter(c => !q || [c.name, c.phone, ...c.pets.map(p => p.name)].join(' ').toLowerCase().includes(q));
     const totalPets = db.customers.reduce((s, c) => s + (c.pets?.length || 0), 0);
     $('#customerMetrics').innerHTML = [
-      ['Pelanggan aktif', db.customers.length, 'Terdaftar di sistem'],
-      ['Hewan terdaftar', totalPets, 'Kucing, anjing, kelinci, dll'],
-      ['Transaksi member', db.transactions.filter(t => t.customerId).length, 'Total kunjungan tercatat']
+      [tr('Pelanggan aktif', 'Active customers'), db.customers.length, tr('Terdaftar di sistem', 'Registered in system')],
+      [tr('Hewan terdaftar', 'Registered pets'), totalPets, tr('Kucing, anjing, kelinci, dll', 'Cats, dogs, rabbits, etc.')],
+      [tr('Transaksi member', 'Member transactions'), db.transactions.filter(t => t.customerId).length, tr('Total kunjungan tercatat', 'Total recorded visits')]
     ].map(m => `<div class="metric"><div class="metric-label">${m[0]}</div><div class="metric-val">${m[1]}</div><div class="metric-foot muted">${m[2]}</div></div>`).join('');
-    $('#customerCountBadge').textContent = `${rows.length} pelanggan`;
+    $('#customerCountBadge').textContent = `${rows.length} ${tr('pelanggan', 'customers')}`;
 
     const custStats = cid => {
       const ts = db.transactions.filter(t => t.customerId === cid && t.status !== 'Dibatalkan');
       return { count: ts.length, sum: ts.reduce((s, t) => s + t.total, 0) };
     };
 
-    $('#customerRows').innerHTML = rows.map(c => {
+    const pagedRows = paginate('customers', rows, '#customerPager', renderCustomers, q);
+    $('#customerRows').innerHTML = pagedRows.map(c => {
       const st = custStats(c.id);
       return `
         <tr>
           <td><b>${esc(c.name)}</b></td>
           <td>${esc(c.phone || '—')}</td>
           <td>${c.pets.map(p => `${esc(p.name)} · <span class="muted">${esc(p.breed || p.type)}</span>`).join('<br>') || '—'}</td>
-          <td>${st.count} kali</td>
+          <td>${st.count} ${tr('kali', 'visits')}</td>
           <td><b>${fmt(st.sum)}</b></td>
           <td>${esc(c.notes || '—')}</td>
           <td>
             <div class="action-btns">
-              <button class="mini-btn" data-edit-cust="${c.id}" type="button">Edit</button>
-              <button class="mini-btn danger" data-del-cust="${c.id}" type="button">Hapus</button>
+              <button class="mini-btn" data-edit-cust="${c.id}" type="button">${tr('btn_edit')}</button>
+              <button class="mini-btn danger" data-del-cust="${c.id}" type="button">${tr('btn_delete')}</button>
             </div>
           </td>
         </tr>`;
-    }).join('') || '<tr><td colspan="7" class="muted">Belum ada pelanggan</td></tr>';
+    }).join('') || `<tr><td colspan="7" class="muted">${tr('Belum ada pelanggan', 'No customers yet')}</td></tr>`;
 
-    $('#customerMobileList').innerHTML = rows.map(c => {
+    $('#customerMobileList').innerHTML = pagedRows.map(c => {
       const st = custStats(c.id);
       const pet = c.pets[0];
       return `
@@ -2370,15 +2703,15 @@
             <div>
               <b>${esc(c.name)}</b>
               <small style="display:block;color:var(--muted);font-size:11px">${pet ? `${esc(pet.name)} · ${esc(pet.breed || pet.type)}` : esc(c.phone)}</small>
-              <small style="display:block;color:var(--green);font-size:11px;font-weight:600">${st.count} kunjungan · ${fmtShort(st.sum)}</small>
+              <small style="display:block;color:var(--green);font-size:11px;font-weight:600">${st.count} ${tr('kunjungan', 'visits')} · ${fmtShort(st.sum)}</small>
             </div>
           </div>
           <div class="m-card-right">
             <div class="m-action-wrap">
               <button class="mini-btn m-action-btn" data-m-menu="cust-${c.id}" type="button" aria-label="Aksi">⋮</button>
               <div class="m-action-menu" hidden>
-                <button type="button" data-edit-cust="${c.id}">Edit</button>
-                <button type="button" class="danger" data-del-cust="${c.id}">Hapus</button>
+                <button type="button" data-edit-cust="${c.id}">${tr('btn_edit')}</button>
+                <button type="button" class="danger" data-del-cust="${c.id}">${tr('btn_delete')}</button>
               </div>
             </div>
           </div>
@@ -2445,7 +2778,7 @@
       d.setDate(today.getDate() + i);
       weekDays.push(d);
     }
-    const dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+    const dayNames = getLang() === 'en' ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
     $('#bookingWeekRange').textContent = `${fmtDate(weekDays[0])} – ${fmtDate(weekDays[6])}`;
     $('#bookingWeekStrip').innerHTML = weekDays.map(d => {
       const key = d.toISOString().slice(0, 10);
@@ -2465,50 +2798,51 @@
     const stat = $('#bookingStatus').value || 'all';
     const rows = db.bookings.filter(b => (!selectedBookingDay || b.date.slice(0, 10) === selectedBookingDay) && (stat === 'all' || b.status === stat))
       .sort((a, b) => a.date.localeCompare(b.date));
-    $('#bookingListTitle').textContent = selectedBookingDay ? `Booking ${fmtDate(selectedBookingDay)}` : 'Semua jadwal layanan';
+    $('#bookingListTitle').textContent = selectedBookingDay ? `Booking ${fmtDate(selectedBookingDay)}` : tr('Semua jadwal layanan', 'All service schedules');
 
     const statusBadge = st => st === 'Selesai' ? '' : st === 'Sedang jalan' ? 'peach' : st === 'Terjadwal' ? 'blue' : 'red';
 
-    $('#bookingRows').innerHTML = rows.map(b => `
+    const pagedRows = paginate('bookings', rows, '#bookingPager', renderBookings, `${selectedBookingDay}|${stat}`);
+    $('#bookingRows').innerHTML = pagedRows.map(b => `
       <tr>
         <td><b>${fmtTime(b.date)}</b><small style="display:block;color:var(--muted);font-size:10px">${fmtDate(b.date)}</small></td>
         <td><b>${esc(b.customerName)}</b></td>
         <td>${esc(b.pet || '—')}</td>
         <td>${esc(b.service)}</td>
         <td>${esc(b.note || '—')}</td>
-        <td><span class="badge ${statusBadge(b.status)}">${esc(b.status)}</span></td>
+        <td><span class="badge ${statusBadge(b.status)}">${esc(trStatus(b.status))}</span></td>
         <td>
           <div class="action-btns">
-            ${b.status !== 'Dibatalkan' ? `<button class="soft-btn" data-book-pos="${b.id}" type="button">Kasir</button>` : ''}
-            ${b.status === 'Terjadwal' ? `<button class="mini-btn" data-bst="${b.id}" data-val="Sedang jalan" type="button">Mulai</button>` : ''}
-            ${b.status === 'Sedang jalan' || b.status === 'Terjadwal' ? `<button class="mini-btn" data-bst="${b.id}" data-val="Selesai" type="button">Selesai</button>` : ''}
-            ${b.status !== 'Dibatalkan' && b.status !== 'Selesai' ? `<button class="mini-btn danger" data-bst="${b.id}" data-val="Dibatalkan" type="button">Batal</button>` : ''}
+            ${b.status !== 'Dibatalkan' ? `<button class="soft-btn" data-book-pos="${b.id}" type="button">${tr('nav_pos')}</button>` : ''}
+            ${b.status === 'Terjadwal' ? `<button class="mini-btn" data-bst="${b.id}" data-val="Sedang jalan" type="button">${tr('Mulai', 'Start')}</button>` : ''}
+            ${b.status === 'Sedang jalan' || b.status === 'Terjadwal' ? `<button class="mini-btn" data-bst="${b.id}" data-val="Selesai" type="button">${tr('Selesai', 'Done')}</button>` : ''}
+            ${b.status !== 'Dibatalkan' && b.status !== 'Selesai' ? `<button class="mini-btn danger" data-bst="${b.id}" data-val="Dibatalkan" type="button">${tr('btn_cancel')}</button>` : ''}
           </div>
         </td>
       </tr>
-    `).join('') || '<tr><td colspan="7" class="muted">Belum ada jadwal booking</td></tr>';
+    `).join('') || `<tr><td colspan="7" class="muted">${tr('Belum ada jadwal booking', 'No bookings scheduled')}</td></tr>`;
 
-    $('#bookingMobileList').innerHTML = rows.map(b => `
+    $('#bookingMobileList').innerHTML = pagedRows.map(b => `
       <div class="m-card">
         <div class="m-card-left">
           <div style="background:var(--line-soft);border-radius:10px;padding:8px 10px;font-weight:800;font-size:12px">${fmtTime(b.date)}</div>
           <div><b>${esc(b.customerName)} · ${esc(b.pet || '-')}</b><small style="display:block;color:var(--muted);font-size:11px">${esc(b.service)}</small></div>
         </div>
         <div class="m-card-right">
-          <span class="badge ${statusBadge(b.status)}">${esc(b.status)}</span>
+          <span class="badge ${statusBadge(b.status)}">${esc(trStatus(b.status))}</span>
           ${b.status !== 'Dibatalkan' || b.status === 'Terjadwal' || b.status === 'Sedang jalan' ? `
             <div class="m-action-wrap">
               <button class="mini-btn m-action-btn" data-m-menu="book-${b.id}" type="button" aria-label="Aksi">⋮</button>
               <div class="m-action-menu" hidden>
-                ${b.status !== 'Dibatalkan' ? `<button type="button" data-book-pos="${b.id}">Kasir</button>` : ''}
-                ${b.status === 'Terjadwal' ? `<button type="button" data-bst="${b.id}" data-val="Sedang jalan">Mulai</button>` : ''}
-                ${b.status === 'Sedang jalan' || b.status === 'Terjadwal' ? `<button type="button" data-bst="${b.id}" data-val="Selesai">Selesai</button>` : ''}
-                ${b.status !== 'Dibatalkan' && b.status !== 'Selesai' ? `<button type="button" class="danger" data-bst="${b.id}" data-val="Dibatalkan">Batal</button>` : ''}
+                ${b.status !== 'Dibatalkan' ? `<button type="button" data-book-pos="${b.id}">${tr('nav_pos')}</button>` : ''}
+                ${b.status === 'Terjadwal' ? `<button type="button" data-bst="${b.id}" data-val="Sedang jalan">${tr('Mulai', 'Start')}</button>` : ''}
+                ${b.status === 'Sedang jalan' || b.status === 'Terjadwal' ? `<button type="button" data-bst="${b.id}" data-val="Selesai">${tr('Selesai', 'Done')}</button>` : ''}
+                ${b.status !== 'Dibatalkan' && b.status !== 'Selesai' ? `<button type="button" class="danger" data-bst="${b.id}" data-val="Dibatalkan">${tr('btn_cancel')}</button>` : ''}
               </div>
             </div>` : ''}
         </div>
       </div>
-    `).join('') || '<div class="muted">Belum ada booking</div>';
+    `).join('') || `<div class="muted">${tr('Belum ada booking', 'No bookings yet')}</div>`;
 
     $$('[data-book-pos]').forEach(btn => btn.onclick = () => {
       const b = db.bookings.find(x => x.id === btn.dataset.bookPos);
@@ -2580,49 +2914,50 @@
     const avg = valid.length ? sum / valid.length : 0;
 
     $('#txnMetrics').innerHTML = [
-      ['Total penjualan', fmt(sum), 'Filter aktif'],
-      ['Transaksi', rows.length, `${valid.length} valid`],
-      ['Rata-rata belanja', fmt(avg), 'Per transaksi']
+      [tr('Total penjualan', 'Total sales'), fmt(sum), tr('Filter aktif', 'Active filter')],
+      [tr('Transaksi', 'Transactions'), rows.length, `${valid.length} ${tr('valid', 'valid')}`],
+      [tr('Rata-rata belanja', 'Avg. basket'), fmt(avg), tr('Per transaksi', 'Per transaction')]
     ].map(m => `<div class="metric"><div class="metric-label">${m[0]}</div><div class="metric-val">${m[1]}</div><div class="metric-foot muted">${m[2]}</div></div>`).join('');
 
     const badgeCls = s => s === 'Selesai' ? '' : s === 'Belum lunas' ? 'peach' : 'red';
-    $('#transactionRows').innerHTML = rows.map(t => `
+    const pagedRows = paginate('transactions', rows, '#transactionPager', renderTransactions, `${q}|${day}|${pay}|${stat}`);
+    $('#transactionRows').innerHTML = pagedRows.map(t => `
       <tr>
         <td><b>${esc(t.id)}</b></td>
         <td>${fmtDateTime(t.date)}</td>
         <td>${esc(t.customerName)}</td>
         <td>${esc(t.cashier)}</td>
-        <td>${esc(t.payment)}</td>
+        <td>${esc(trStatus(t.payment))}</td>
         <td><b>${fmt(t.total)}</b></td>
-        <td><span class="badge ${badgeCls(t.status)}">${esc(t.status)}</span></td>
+        <td><span class="badge ${badgeCls(t.status)}">${esc(trStatus(t.status))}</span></td>
         <td>
           <div class="action-btns">
-            <button class="mini-btn" data-rec="${t.id}" type="button">Struk</button>
-            ${t.status !== 'Dibatalkan' && can('voidSale') ? `<button class="mini-btn danger" data-void="${t.id}" type="button">Batal</button>` : ''}
+            <button class="mini-btn" data-rec="${t.id}" type="button">${tr('Struk', 'Receipt')}</button>
+            ${t.status !== 'Dibatalkan' && can('voidSale') ? `<button class="mini-btn danger" data-void="${t.id}" type="button">${tr('btn_cancel')}</button>` : ''}
           </div>
         </td>
       </tr>
-    `).join('') || '<tr><td colspan="8" class="muted">Tidak ada transaksi</td></tr>';
+    `).join('') || `<tr><td colspan="8" class="muted">${tr('Tidak ada transaksi', 'No transactions found')}</td></tr>`;
 
-    $('#transactionMobileList').innerHTML = rows.map(t => `
+    $('#transactionMobileList').innerHTML = pagedRows.map(t => `
       <div class="m-card">
         <div class="m-card-left">
           <div>
             <b>${esc(t.id)}</b>
             <small style="display:block;color:var(--muted);font-size:11px">${fmtTime(t.date)} · ${esc(t.customerName)}</small>
-            <small style="display:block;color:var(--muted);font-size:11px">${esc(t.payment)}</small>
+            <small style="display:block;color:var(--muted);font-size:11px">${esc(trStatus(t.payment))}</small>
           </div>
         </div>
         <div class="m-card-right">
           <div>
             <b>${fmt(t.total)}</b>
-            <div style="margin-top:4px"><span class="badge ${badgeCls(t.status)}">${esc(t.status)}</span></div>
+            <div style="margin-top:4px"><span class="badge ${badgeCls(t.status)}">${esc(trStatus(t.status))}</span></div>
           </div>
           <div class="m-action-wrap">
             <button class="mini-btn m-action-btn" data-m-menu="txn-${t.id}" type="button" aria-label="Aksi">⋮</button>
             <div class="m-action-menu" hidden>
-              <button type="button" data-rec="${t.id}">Struk</button>
-              ${t.status !== 'Dibatalkan' && can('voidSale') ? `<button type="button" class="danger" data-void="${t.id}">Batal</button>` : ''}
+              <button type="button" data-rec="${t.id}">${tr('Struk', 'Receipt')}</button>
+              ${t.status !== 'Dibatalkan' && can('voidSale') ? `<button type="button" class="danger" data-void="${t.id}">${tr('btn_cancel')}</button>` : ''}
             </div>
           </div>
         </div>
@@ -2673,20 +3008,21 @@
     $('#finExpensePanel').style.display = (activeFinanceTab === 'all' || activeFinanceTab === 'expense') ? '' : 'none';
 
     $('#openBillCountBadge').textContent = `${db.openBills.length} bill`;
-    $('#openBillRows').innerHTML = db.openBills.map(ob => `
+    const pagedObs = paginate('openBills', db.openBills, '#openBillPager', renderFinance);
+    $('#openBillRows').innerHTML = pagedObs.map(ob => `
       <tr>
         <td>${fmtTime(ob.createdAt)}</td>
         <td><b>${esc(ob.customerName)}</b></td>
         <td>${ob.items.length} item</td>
         <td><b>${fmt(ob.total)}</b></td>
         <td>
-          <button class="soft-btn" data-resume-ob="${ob.id}" type="button">Lanjut</button>
+          <button class="soft-btn" data-resume-ob="${ob.id}" type="button">${tr('Lanjut', 'Resume')}</button>
           <button class="mini-btn danger" data-del-ob="${ob.id}" type="button">×</button>
         </td>
       </tr>
-    `).join('') || '<tr><td colspan="5" class="muted">Tidak ada open bill</td></tr>';
+    `).join('') || `<tr><td colspan="5" class="muted">${tr('Tidak ada open bill', 'No open bills')}</td></tr>`;
 
-    $('#openBillMobile').innerHTML = db.openBills.map(ob => `
+    $('#openBillMobile').innerHTML = pagedObs.map(ob => `
       <div class="m-card">
         <div class="m-card-left">
           <div class="avatar-circle green">🧾</div>
@@ -2697,13 +3033,13 @@
           <div class="m-action-wrap">
             <button class="mini-btn m-action-btn" data-m-menu="ob-${ob.id}" type="button" aria-label="Aksi">⋮</button>
             <div class="m-action-menu" hidden>
-              <button type="button" data-resume-ob="${ob.id}">Lanjut</button>
-              <button type="button" class="danger" data-del-ob="${ob.id}">Hapus</button>
+              <button type="button" data-resume-ob="${ob.id}">${tr('Lanjut', 'Resume')}</button>
+              <button type="button" class="danger" data-del-ob="${ob.id}">${tr('btn_delete')}</button>
             </div>
           </div>
         </div>
       </div>
-    `).join('') || '<div class="muted">Tidak ada open bill</div>';
+    `).join('') || `<div class="muted">${tr('Tidak ada open bill', 'No open bills')}</div>`;
 
     $$('[data-resume-ob]').forEach(b => b.onclick = () => {
       const idx = db.openBills.findIndex(x => x.id === b.dataset.resumeOb);
@@ -2716,52 +3052,53 @@
       save();
       navTo('pos');
       $('#saleCustomer').value = ob.customerId || '';
-      toast('Open bill dimuat ke kasir');
+      toast(tr('Open bill dimuat ke kasir', 'Open bill loaded to cashier'));
     });
     $$('[data-del-ob]').forEach(b => b.onclick = () => {
       db.openBills = db.openBills.filter(x => x.id !== b.dataset.delOb);
-      save(); renderFinance(); toast('Open bill dihapus');
+      save(); renderFinance(); toast(tr('Open bill dihapus', 'Open bill deleted'));
     });
 
     const activeDebts = db.debts.filter(d => d.remaining > 0);
     const totalDebt = activeDebts.reduce((s, d) => s + d.remaining, 0);
-    $('#totalDebtBadge').textContent = 'Total piutang ' + fmt(totalDebt);
+    $('#totalDebtBadge').textContent = tr('Total piutang ', 'Total receivables ') + fmt(totalDebt);
 
-    $('#debtRows').innerHTML = activeDebts.map(d => `
+    const pagedDebts = paginate('debts', activeDebts, '#debtPager', renderFinance);
+    $('#debtRows').innerHTML = pagedDebts.map(d => `
       <tr>
         <td><b>${esc(d.customerName)}</b></td>
         <td>${esc(d.txnId)}</td>
         <td>${fmt(d.totalBill)}</td>
         <td><b style="color:var(--peach-ink)">${fmt(d.remaining)}</b></td>
-        <td><button class="soft-btn" data-pay-debt="${d.id}" type="button">Bayar</button></td>
+        <td><button class="soft-btn" data-pay-debt="${d.id}" type="button">${tr('Bayar', 'Pay')}</button></td>
       </tr>
-    `).join('') || '<tr><td colspan="5" class="muted">Tidak ada piutang aktif</td></tr>';
+    `).join('') || `<tr><td colspan="5" class="muted">${tr('Tidak ada piutang aktif', 'No active receivables')}</td></tr>`;
 
-    $('#debtMobile').innerHTML = activeDebts.map(d => `
+    $('#debtMobile').innerHTML = pagedDebts.map(d => `
       <div class="m-card">
         <div class="m-card-left">
           <div class="avatar-circle">${esc(d.customerName.charAt(0))}</div>
-          <div><b>${esc(d.customerName)}</b><small style="display:block;color:var(--muted);font-size:11px">${esc(d.txnId)} · Tagihan ${fmtShort(d.totalBill)}</small></div>
+          <div><b>${esc(d.customerName)}</b><small style="display:block;color:var(--muted);font-size:11px">${esc(d.txnId)} · ${tr('Tagihan', 'Bill')} ${fmtShort(d.totalBill)}</small></div>
         </div>
         <div class="m-card-right">
           <b>${fmtShort(d.remaining)}</b>
-          <div><button class="mini-btn" data-pay-debt="${d.id}" type="button" style="margin-top:4px">Bayar ›</button></div>
+          <div><button class="mini-btn" data-pay-debt="${d.id}" type="button" style="margin-top:4px">${tr('Bayar ›', 'Pay ›')}</button></div>
         </div>
       </div>
-    `).join('') || '<div class="muted">Tidak ada piutang aktif</div>';
+    `).join('') || `<div class="muted">${tr('Tidak ada piutang aktif', 'No active receivables')}</div>`;
 
     $$('[data-pay-debt]').forEach(b => b.onclick = () => {
       const d = db.debts.find(x => x.id === b.dataset.payDebt);
       if (!d) return;
       modal(`
-        <h2>Catat pembayaran hutang</h2>
-        <p class="muted" style="font-size:12px">${esc(d.customerName)} · Sisa tagihan <b>${fmt(d.remaining)}</b></p>
-        <label class="field"><span>Nominal bayar (Rp)</span><input id="debtPayIn" type="number" min="1" max="${d.remaining}" value="${d.remaining}"></label>
-        <div class="modal-actions"><button class="outline-btn" data-close>Batal</button><button class="primary-btn" id="saveDebtPay">Simpan pembayaran</button></div>
+        <h2>${tr('Catat pembayaran hutang', 'Record debt payment')}</h2>
+        <p class="muted" style="font-size:12px">${esc(d.customerName)} · ${tr('Sisa tagihan', 'Remaining balance')} <b>${fmt(d.remaining)}</b></p>
+        <label class="field"><span>${tr('Nominal bayar (Rp)', 'Payment amount (Rp)')}</span><input id="debtPayIn" type="number" min="1" max="${d.remaining}" value="${d.remaining}"></label>
+        <div class="modal-actions"><button class="outline-btn" data-close>${tr('btn_cancel')}</button><button class="primary-btn" id="saveDebtPay">${tr('Simpan pembayaran', 'Save payment')}</button></div>
       `);
       $('#saveDebtPay').onclick = () => {
         const amt = Number($('#debtPayIn').value);
-        if (amt <= 0 || amt > d.remaining) return toast('Nominal tidak valid');
+        if (amt <= 0 || amt > d.remaining) return toast(tr('Nominal tidak valid', 'Invalid amount'));
         d.paid += amt;
         d.remaining -= amt;
         d.payments.push({ date: new Date().toISOString(), amount: amt });
@@ -2769,24 +3106,25 @@
           const txn = db.transactions.find(t => t.id === d.txnId);
           if (txn) txn.status = 'Selesai';
         }
-        save(); closeModal(); renderAll(); toast('Pembayaran hutang dicatat');
+        save(); closeModal(); renderAll(); toast(tr('Pembayaran hutang dicatat', 'Debt payment recorded'));
       };
     });
 
     const totalExp = db.expenses.reduce((s, e) => s + e.amount, 0);
     $('#totalExpenseText').textContent = fmt(totalExp);
-    $('#expenseRows').innerHTML = db.expenses.map(e => `
+    const pagedExps = paginate('expenses', db.expenses, '#expensePager', renderFinance);
+    $('#expenseRows').innerHTML = pagedExps.map(e => `
       <tr>
         <td>${fmtDate(e.date)}</td>
         <td><b>${esc(e.title)}</b><small style="display:block;color:var(--muted);font-size:10px">${esc(e.note || '')}</small></td>
         <td><span class="badge peach">${esc(e.category)}</span></td>
         <td><b>${fmt(e.amount)}</b></td>
         <td>${esc(e.user || '—')}</td>
-        <td><button class="mini-btn danger" data-del-exp="${e.id}" type="button">Hapus</button></td>
+        <td><button class="mini-btn danger" data-del-exp="${e.id}" type="button">${tr('btn_delete')}</button></td>
       </tr>
-    `).join('') || '<tr><td colspan="6" class="muted">Belum ada pengeluaran</td></tr>';
+    `).join('') || `<tr><td colspan="6" class="muted">${tr('Belum ada pengeluaran', 'No expenses yet')}</td></tr>`;
 
-    $('#expenseMobile').innerHTML = db.expenses.map(e => `
+    $('#expenseMobile').innerHTML = pagedExps.map(e => `
       <div class="m-card">
         <div class="m-card-left">
           <div><b>${esc(e.title)}</b><small style="display:block;color:var(--muted);font-size:11px">${fmtDate(e.date)} · ${esc(e.category)}</small></div>
@@ -2796,16 +3134,16 @@
           <div class="m-action-wrap">
             <button class="mini-btn m-action-btn" data-m-menu="exp-${e.id}" type="button" aria-label="Aksi">⋮</button>
             <div class="m-action-menu" hidden>
-              <button type="button" class="danger" data-del-exp="${e.id}">Hapus</button>
+              <button type="button" class="danger" data-del-exp="${e.id}">${tr('btn_delete')}</button>
             </div>
           </div>
         </div>
       </div>
-    `).join('') || '<div class="muted">Belum ada pengeluaran</div>';
+    `).join('') || `<div class="muted">${tr('Belum ada pengeluaran', 'No expenses yet')}</div>`;
 
     $$('[data-del-exp]').forEach(b => b.onclick = () => {
       db.expenses = db.expenses.filter(x => x.id !== b.dataset.delExp);
-      save(); renderAll(); toast('Pengeluaran dihapus');
+      save(); renderAll(); toast(tr('Pengeluaran dihapus', 'Expense deleted'));
     });
   }
 
@@ -2855,18 +3193,18 @@
     const margin = rev ? Math.round(gross / rev * 100) : 0;
 
     $('#reportMetrics').innerHTML = [
-      ['Penjualan bersih', fmt(rev), `${txns.length} transaksi`, ''],
-      ['HPP / modal', fmt(hpp), `${rev ? Math.round(hpp / rev * 100) : 0}% dari omzet`, 'muted'],
-      ['Laba kotor', fmt(gross), `Margin ${margin}%`, ''],
-      ['Pengeluaran', fmt(exp), 'Biaya operasional', 'warn']
+      [tr('Penjualan bersih', 'Net sales'), fmt(rev), `${txns.length} ${tr('transaksi', 'transactions')}`, ''],
+      [tr('HPP / modal', 'COGS / cost'), fmt(hpp), `${rev ? Math.round(hpp / rev * 100) : 0}% ${tr('dari omzet', 'of revenue')}`, 'muted'],
+      [tr('Laba kotor', 'Gross profit'), fmt(gross), `Margin ${margin}%`, ''],
+      [tr('Pengeluaran', 'Expenses'), fmt(exp), tr('Biaya operasional', 'Operational costs'), 'warn']
     ].map(m => `<div class="metric"><div class="metric-label">${m[0]}</div><div class="metric-val">${m[1]}</div><div class="metric-foot ${m[3]}">${m[2]}</div></div>`).join('');
 
     const maxFlow = Math.max(rev, hpp, exp, Math.abs(net), 1);
     const flows = [
-      ['Penjualan', rev, ''],
-      ['HPP', hpp, 'sage'],
-      ['Pengeluaran', exp, 'peach'],
-      ['Laba bersih', Math.max(0, net), 'mid']
+      [tr('Penjualan', 'Sales'), rev, ''],
+      [tr('HPP', 'COGS'), hpp, 'sage'],
+      [tr('Pengeluaran', 'Expenses'), exp, 'peach'],
+      [tr('Laba bersih', 'Net profit'), Math.max(0, net), 'mid']
     ];
     $('#profitFlowBars').innerHTML = flows.map(([lbl, val, cls]) => `
       <div class="hbar-row">
@@ -2884,7 +3222,7 @@
       const cls = idx === 0 ? '' : idx === 1 ? 'mid' : idx === 2 ? 'sage' : 'peach';
       return `
         <div class="hbar-row">
-          <span>${esc(m)}</span>
+          <span>${esc(trStatus(m))}</span>
           <div class="hbar-track"><div class="hbar-fill ${cls}" style="width:${pct}%"></div></div>
           <b>${fmtShort(val)} (${pct}%)</b>
         </div>`;
@@ -2897,7 +3235,8 @@
       prodMap[i.name].rev += i.total;
       prodMap[i.name].gross += i.total - (i.cost || 0) * i.qty;
     }));
-    $('#reportProductRows').innerHTML = Object.entries(prodMap).sort((a, b) => b[1].rev - a[1].rev).slice(0, 8).map(([name, d]) => `
+    const pagedReportProds = paginate('reportProducts', Object.entries(prodMap).sort((a, b) => b[1].rev - a[1].rev), '#reportProductPager', renderReports, $('#reportPeriod')?.value || '');
+    $('#reportProductRows').innerHTML = pagedReportProds.map(([name, d]) => `
       <tr>
         <td><b>${esc(name)}</b></td>
         <td>${Number.isInteger(d.qty) ? d.qty : +d.qty.toFixed(3)}</td>
@@ -2905,16 +3244,17 @@
         <td><b>${fmt(d.gross)}</b></td>
         <td>${rev ? Math.round(d.rev / rev * 100) : 0}%</td>
       </tr>
-    `).join('') || '<tr><td colspan="5" class="muted">Belum ada data penjualan</td></tr>';
+    `).join('') || `<tr><td colspan="5" class="muted">${tr('Belum ada data penjualan', 'No sales data yet')}</td></tr>`;
   }
   $('#reportPeriod').onchange = renderReports;
 
   // 10. TIM & HAK AKSES
   function renderUsers() {
     const activeCount = db.users.filter(u => u.active).length;
-    $('#activeUsersBadge').textContent = `${activeCount} aktif`;
+    $('#activeUsersBadge').textContent = `${activeCount} ${tr('aktif', 'active')}`;
 
-    $('#userRows').innerHTML = db.users.map(u => `
+    const pagedUsers = paginate('users', db.users, '#userPager', renderUsers);
+    $('#userRows').innerHTML = pagedUsers.map(u => `
       <tr>
         <td>
           <div style="display:flex;align-items:center;gap:9px">
@@ -2922,32 +3262,32 @@
             <div><b>${esc(u.name)}</b><small style="display:block;color:var(--muted);font-size:10px">@${esc(u.username)}</small></div>
           </div>
         </td>
-        <td>${esc(u.role)}</td>
-        <td><span class="badge ${u.active ? '' : 'gray'}">${u.active ? 'Aktif' : 'Nonaktif'}</span></td>
+        <td>${esc(trStatus(u.role))}</td>
+        <td><span class="badge ${u.active ? '' : 'gray'}">${u.active ? trStatus('Aktif') : trStatus('Nonaktif')}</span></td>
         <td>
           <div class="action-btns">
-            <button class="mini-btn" data-edit-u="${u.id}" type="button">Edit</button>
-            <button class="mini-btn" data-tog-u="${u.id}" ${u.id === currentUser?.id ? 'disabled' : ''} type="button">${u.active ? 'Nonaktif' : 'Aktifkan'}</button>
-            ${u.id !== currentUser?.id ? `<button class="mini-btn danger" data-del-u="${u.id}" type="button">Hapus</button>` : ''}
+            <button class="mini-btn" data-edit-u="${u.id}" type="button">${tr('btn_edit')}</button>
+            <button class="mini-btn" data-tog-u="${u.id}" ${u.id === currentUser?.id ? 'disabled' : ''} type="button">${u.active ? tr('Nonaktif', 'Deactivate') : tr('Aktifkan', 'Activate')}</button>
+            ${u.id !== currentUser?.id ? `<button class="mini-btn danger" data-del-u="${u.id}" type="button">${tr('btn_delete')}</button>` : ''}
           </div>
         </td>
       </tr>
     `).join('');
 
-    $('#userMobileList').innerHTML = db.users.map(u => `
+    $('#userMobileList').innerHTML = pagedUsers.map(u => `
       <div class="m-card">
         <div class="m-card-left">
           <div class="avatar-circle ${u.role === 'Admin' ? '' : 'green'}">${esc(u.name.charAt(0).toUpperCase())}</div>
-          <div><b>${esc(u.name)}</b><small style="display:block;color:var(--muted);font-size:11px">${esc(u.role)}</small></div>
+          <div><b>${esc(u.name)}</b><small style="display:block;color:var(--muted);font-size:11px">${esc(trStatus(u.role))}</small></div>
         </div>
         <div class="m-card-right">
-          <span class="badge ${u.active ? '' : 'gray'}">${u.active ? 'Aktif' : 'Nonaktif'}</span>
+          <span class="badge ${u.active ? '' : 'gray'}">${u.active ? trStatus('Aktif') : trStatus('Nonaktif')}</span>
           <div class="m-action-wrap">
             <button class="mini-btn m-action-btn" data-m-menu="usr-${u.id}" type="button" aria-label="Aksi">⋮</button>
             <div class="m-action-menu" hidden>
-              <button type="button" data-edit-u="${u.id}">Edit</button>
-              <button type="button" data-tog-u="${u.id}" ${u.id === currentUser?.id ? 'disabled' : ''}>${u.active ? 'Nonaktif' : 'Aktifkan'}</button>
-              ${u.id !== currentUser?.id ? `<button type="button" class="danger" data-del-u="${u.id}">Hapus</button>` : ''}
+              <button type="button" data-edit-u="${u.id}">${tr('btn_edit')}</button>
+              <button type="button" data-tog-u="${u.id}" ${u.id === currentUser?.id ? 'disabled' : ''}>${u.active ? tr('Nonaktif', 'Deactivate') : tr('Aktifkan', 'Activate')}</button>
+              ${u.id !== currentUser?.id ? `<button type="button" class="danger" data-del-u="${u.id}">${tr('btn_delete')}</button>` : ''}
             </div>
           </div>
         </div>
@@ -3021,25 +3361,25 @@
 
     if (activeSettingsTab === 'profile') {
       body.innerHTML = `
-        <h3>Profil toko</h3>
-        <p class="panel-sub">Informasi ini akan tampil pada struk pelanggan dan header aplikasi</p>
+        <h3>${tr('Profil toko', 'Store profile')}</h3>
+        <p class="panel-sub">${tr('Informasi ini akan tampil pada struk pelanggan dan header aplikasi', 'This info appears on customer receipts and the app header')}</p>
         <div class="form-grid">
-          <label class="field"><span>Nama toko</span><input id="setStoreName" value="${esc(s.name)}"></label>
-          <label class="field"><span>Nomor telepon</span><input id="setStorePhone" value="${esc(s.phone)}"></label>
+          <label class="field"><span>${tr('Nama toko', 'Store name')}</span><input id="setStoreName" value="${esc(s.name)}"></label>
+          <label class="field"><span>${tr('Nomor telepon', 'Phone number')}</span><input id="setStorePhone" value="${esc(s.phone)}"></label>
         </div>
-        <label class="field"><span>Alamat toko</span><input id="setStoreAddr" value="${esc(s.address)}"></label>
+        <label class="field"><span>${tr('Alamat toko', 'Store address')}</span><input id="setStoreAddr" value="${esc(s.address)}"></label>
         <div style="margin-top:14px">
-          <span style="font-size:11px;font-weight:600;color:var(--muted)">Warna aksen</span>
+          <span style="font-size:11px;font-weight:600;color:var(--muted)">${tr('Warna aksen', 'Accent color')}</span>
           <div class="swatch-row">
             ${Object.entries(THEMES).map(([k, t]) => `<button class="swatch ${s.theme === k ? 'active' : ''}" data-swatch="${k}" style="background:${t.primary}" title="${t.name}" type="button"></button>`).join('')}
           </div>
         </div>
         <div class="receipt-preview">
-          <b>Pratinjau struk</b><br>
+          <b>${tr('Pratinjau struk', 'Receipt preview')}</b><br>
           <div style="margin-top:6px;font-weight:700">${esc((s.name || 'PET SHOP').toUpperCase())}</div>
           <div class="muted" style="white-space:pre-line">${esc(s.receiptFooter)}</div>
         </div>
-        <div style="display:flex;justify-content:flex-end"><button class="primary-btn" id="saveSetProfile" type="button">Simpan perubahan</button></div>
+        <div style="display:flex;justify-content:flex-end"><button class="primary-btn" id="saveSetProfile" type="button">${tr('Simpan perubahan', 'Save changes')}</button></div>
       `;
       $$('[data-swatch]').forEach(b => b.onclick = () => {
         s.theme = b.dataset.swatch;
@@ -3051,47 +3391,47 @@
         s.name = $('#setStoreName').value.trim() || 'Pet Shop';
         s.phone = $('#setStorePhone').value.trim();
         s.address = $('#setStoreAddr').value.trim();
-        save(); applyBrand(); renderSettings(); toast('Profil toko disimpan');
+        save(); applyBrand(); renderSettings(); toast(tr('Profil toko disimpan', 'Store profile saved'));
       };
     } else if (activeSettingsTab === 'receipt') {
       const pCfg = s.printer || (s.printer = { mode: 'browser', baudRate: 9600, autoPrint: false, autoCut: true, openDrawerAuto: false, drawerPin: 2, deviceName: '' });
       const st = thermalPrinter.getStatus();
-      const typeLabel = st.type === 'bluetooth' ? 'Bluetooth' : st.type === 'serial' ? 'Kabel Serial/COM' : st.type === 'usb' ? 'Kabel USB' : '';
+      const typeLabel = st.type === 'bluetooth' ? 'Bluetooth' : st.type === 'serial' ? tr('Kabel Serial/COM', 'Serial/COM Cable') : st.type === 'usb' ? tr('Kabel USB', 'USB Cable') : '';
       const is80 = s.paperSize === '80mm';
       const drawerPin = Number(pCfg.drawerPin) === 5 ? 5 : 2;
       body.innerHTML = `
-        <h3>Printer &amp; Struk</h3>
-        <p class="panel-sub">Hubungkan printer thermal via Bluetooth atau Kabel, atur lebar kertas, dan laci kasir</p>
+        <h3>${tr('Printer & Struk', 'Printer & Receipt')}</h3>
+        <p class="panel-sub">${tr('Hubungkan printer thermal via Bluetooth atau Kabel, atur lebar kertas, dan laci kasir', 'Connect thermal printer via Bluetooth or Cable, set paper width, and cash drawer')}</p>
         <div class="printer-stack">
           <div class="printer-section">
             <div class="printer-summary-box">
               <div>
-                <div style="font-size:12px;color:var(--muted)">Printer struk</div>
+                <div style="font-size:12px;color:var(--muted)">${tr('Printer struk', 'Receipt printer')}</div>
                 <div style="font-size:14px;font-weight:600;margin-top:2px">
                   ${st.connected
                     ? `${esc(st.name)} <span class="badge" style="margin-left:6px">${esc(typeLabel)}</span>`
-                    : `<span class="muted">Belum dipilih</span>${pCfg.deviceName ? ` <small class="muted" style="font-weight:400">(Terakhir: ${esc(pCfg.deviceName)})</small>` : ''}`}
+                    : `<span class="muted">${tr('Belum dipilih', 'Not selected')}</span>${pCfg.deviceName ? ` <small class="muted" style="font-weight:400">(${tr('Terakhir', 'Last')}: ${esc(pCfg.deviceName)})</small>` : ''}`}
                 </div>
               </div>
-              ${st.connected ? `<button class="outline-btn" id="btnDisconnectPrinter" type="button" style="height:34px;font-size:12px">Putuskan</button>` : ''}
+              ${st.connected ? `<button class="outline-btn" id="btnDisconnectPrinter" type="button" style="height:34px;font-size:12px">${tr('Putuskan', 'Disconnect')}</button>` : ''}
             </div>
             <div class="printer-btn-row">
-              <button class="outline-btn" id="btnFindPrinter" type="button">🖨️ Cari printer</button>
-              <button class="outline-btn" id="btnTestPrint" type="button" ${st.connected ? '' : 'disabled'}>✓ Tes cetak</button>
+              <button class="outline-btn" id="btnFindPrinter" type="button">${tr('🖨️ Cari printer', '🖨️ Find printer')}</button>
+              <button class="outline-btn" id="btnTestPrint" type="button" ${st.connected ? '' : 'disabled'}>${tr('✓ Tes cetak', '✓ Test print')}</button>
             </div>
             <p class="printer-section-sub" style="margin:10px 0 0">
-              Printer USB: pasang driver di Windows terlebih dahulu atau pilih USB/Serial. Printer Bluetooth: hubungkan via Bluetooth atau pilih port COM-nya di sini.
+              ${tr('Printer USB: pasang driver di Windows terlebih dahulu atau pilih USB/Serial. Printer Bluetooth: hubungkan via Bluetooth atau pilih port COM-nya di sini.', 'USB Printer: install the Windows driver first or select USB/Serial. Bluetooth Printer: connect via Bluetooth or select its COM port here.')}
             </p>
           </div>
 
           <div class="printer-section">
-            <div class="printer-section-title">Ukuran kertas</div>
-            <p class="printer-section-sub">Sesuaikan dengan kertas yang digunakan printer Anda. Pilihan yang salah dapat memotong struk atau menyisakan ruang kosong.</p>
+            <div class="printer-section-title">${tr('Ukuran kertas', 'Paper size')}</div>
+            <p class="printer-section-sub">${tr('Sesuaikan dengan kertas yang digunakan printer Anda. Pilihan yang salah dapat memotong struk atau menyisakan ruang kosong.', 'Match your printer paper width. A wrong choice may crop receipts or leave blank space.')}</p>
             <div class="printer-choice-grid">
               <button type="button" class="printer-choice-card ${!is80 ? 'active' : ''}" data-paper-pick="58mm">
                 <div>
                   <b>58 mm</b>
-                  <small>32 karakter per baris</small>
+                  <small>${tr('32 karakter per baris', '32 chars per line')}</small>
                 </div>
                 ${!is80 ? '<span class="printer-check">✓</span>' : ''}
               </button>
@@ -3266,27 +3606,27 @@
       };
     } else if (activeSettingsTab === 'payments') {
       body.innerHTML = `
-        <h3>Metode pembayaran</h3>
-        <p class="panel-sub">Aktifkan metode pembayaran yang tersedia di Kasir</p>
+        <h3>${tr('set_tab_payments')}</h3>
+        <p class="panel-sub">${tr('Aktifkan metode pembayaran yang tersedia di Kasir', 'Enable payment methods available in Cashier')}</p>
         ${['Tunai', 'QRIS', 'Transfer', 'Hutang'].map(m => `
           <label class="toggle-row">
-            <span>${m}</span>
+            <span>${trStatus(m)}</span>
             <label class="switch"><input type="checkbox" data-pm-set="${m}" ${s.paymentMethods?.[m] !== false ? 'checked' : ''}><span class="slider"></span></label>
           </label>
         `).join('')}
       `;
       $$('[data-pm-set]').forEach(cb => cb.onchange = () => {
         s.paymentMethods[cb.dataset.pmSet] = cb.checked;
-        save(); toast('Metode pembayaran diperbarui');
+        save(); toast(tr('Metode pembayaran diperbarui', 'Payment methods updated'));
       });
     } else if (activeSettingsTab === 'categories') {
       const cats = getCategories().slice(1);
       body.innerHTML = `
-        <h3>Kategori produk &amp; layanan</h3>
-        <p class="panel-sub">Tambah atau kelola kategori yang muncul di Kasir dan Katalog Produk</p>
+        <h3>${tr('Kategori produk & layanan', 'Product & service categories')}</h3>
+        <p class="panel-sub">${tr('Tambah atau kelola kategori yang muncul di Kasir dan Katalog Produk', 'Add or manage categories shown in Cashier and Product Catalog')}</p>
         <div style="display:flex;gap:8px;margin-bottom:16px">
-          <input id="newCatInput" placeholder="Nama kategori baru (mis. Mainan, Snack)..." style="flex:1;height:38px;border:1px solid var(--line);border-radius:10px;padding:0 12px">
-          <button class="primary-btn" id="addCatSettingBtn" type="button">+ Tambah</button>
+          <input id="newCatInput" placeholder="${tr('Nama kategori baru (mis. Mainan, Snack)...', 'New category name (e.g. Toys, Snacks)...')}" style="flex:1;height:38px;border:1px solid var(--line);border-radius:10px;padding:0 12px">
+          <button class="primary-btn" id="addCatSettingBtn" type="button">${tr('+ Tambah', '+ Add')}</button>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
           ${cats.map(c => {
@@ -3295,80 +3635,80 @@
               <div style="display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:12px">
                 <b>${esc(c)}</b>
                 <small class="muted">(${used})</small>
-                ${used === 0 ? `<button type="button" data-del-cat="${esc(c)}" style="border:0;background:none;color:var(--red);font-weight:700;padding:0 2px" title="Hapus kategori">×</button>` : ''}
+                ${used === 0 ? `<button type="button" data-del-cat="${esc(c)}" style="border:0;background:none;color:var(--red);font-weight:700;padding:0 2px" title="${tr('Hapus kategori', 'Delete category')}">×</button>` : ''}
               </div>`;
           }).join('')}
         </div>
       `;
       const addCat = () => {
         const val = $('#newCatInput').value.trim();
-        if (!val) return toast('Masukkan nama kategori');
-        if (db.categories.some(c => c.toLowerCase() === val.toLowerCase())) return toast('Kategori sudah ada');
+        if (!val) return toast(tr('Masukkan nama kategori', 'Enter category name'));
+        if (db.categories.some(c => c.toLowerCase() === val.toLowerCase())) return toast(tr('Kategori sudah ada', 'Category already exists'));
         db.categories.push(val);
-        save(); renderAll(); toast(`Kategori "${val}" ditambahkan`);
+        save(); renderAll(); toast(tr(`Kategori "${val}" ditambahkan`, `Category "${val}" added`));
       };
       $('#addCatSettingBtn').onclick = addCat;
       $('#newCatInput').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addCat(); } };
       $$('[data-del-cat]').forEach(b => b.onclick = () => {
         const target = b.dataset.delCat;
         db.categories = db.categories.filter(c => c !== target);
-        save(); renderAll(); toast(`Kategori "${target}" dihapus`);
+        save(); renderAll(); toast(tr(`Kategori "${target}" dihapus`, `Category "${target}" deleted`));
       });
     } else if (activeSettingsTab === 'backup') {
       const freq = s.autoBackupFreq || 'weekly';
       const freqDays = { daily: 1, weekly: 7, monthly: 30 }[freq] || 7;
       const lastIso = s.lastAutoBackup || '';
       const nextText = !s.autoBackup
-        ? 'Nonaktif'
+        ? trStatus('Nonaktif')
         : lastIso
           ? fmtDateTime(new Date(new Date(lastIso).getTime() + freqDays * 86400000))
-          : 'Saat login Admin berikutnya';
+          : tr('Saat login Admin berikutnya', 'On next Admin login');
       body.innerHTML = `
-        <h3>Backup &amp; pemulihan data</h3>
-        <p class="panel-sub">Unduh cadangan JSON untuk menjaga keamanan data transaksi dan produk</p>
+        <h3>${tr('Backup & pemulihan data', 'Data backup & restore')}</h3>
+        <p class="panel-sub">${tr('Unduh cadangan JSON untuk menjaga keamanan data transaksi dan produk', 'Download a JSON backup to keep transaction and product data safe')}</p>
         <div style="border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px;background:var(--bg)">
           <label class="toggle-row" style="border:0;padding:0;margin:0">
             <div>
-              <div style="font-weight:700;font-size:13px">Backup otomatis</div>
-              <div class="muted" style="font-size:11.5px;margin-top:2px">Unduh file JSON otomatis saat Admin login sesuai jadwal</div>
+              <div style="font-weight:700;font-size:13px">${tr('Backup otomatis', 'Auto backup')}</div>
+              <div class="muted" style="font-size:11.5px;margin-top:2px">${tr('Unduh file JSON otomatis saat Admin login sesuai jadwal', 'Automatically download JSON file on Admin login per schedule')}</div>
             </div>
             <label class="switch"><input type="checkbox" id="setAutoBackup" ${s.autoBackup ? 'checked' : ''}><span class="slider"></span></label>
           </label>
           <div id="autoBackupFreqWrap" style="margin-top:10px;${s.autoBackup ? '' : 'display:none'}">
             <label class="field" style="margin:0">
-              <span>Frekuensi backup</span>
+              <span>${tr('Frekuensi backup', 'Backup frequency')}</span>
               <select id="setAutoBackupFreq">
-                <option value="daily" ${freq === 'daily' ? 'selected' : ''}>Setiap hari</option>
-                <option value="weekly" ${freq === 'weekly' ? 'selected' : ''}>Setiap minggu</option>
-                <option value="monthly" ${freq === 'monthly' ? 'selected' : ''}>Setiap bulan</option>
+                <option value="daily" ${freq === 'daily' ? 'selected' : ''}>${tr('Setiap hari', 'Daily')}</option>
+                <option value="weekly" ${freq === 'weekly' ? 'selected' : ''}>${tr('Setiap minggu', 'Weekly')}</option>
+                <option value="monthly" ${freq === 'monthly' ? 'selected' : ''}>${tr('Setiap bulan', 'Monthly')}</option>
               </select>
             </label>
           </div>
           <div class="muted" style="font-size:11.5px;margin-top:10px;line-height:1.5">
-            Backup terakhir: <b style="color:var(--ink)">${lastIso ? fmtDateTime(lastIso) : 'Belum pernah'}</b> · Jadwal berikutnya: <b style="color:var(--ink)">${nextText}</b><br>
-            <small>Catatan: Jika browser memblokir unduhan otomatis, izinkan <i>automatic downloads</i> di pengaturan situs browser.</small>
+            ${tr('Backup terakhir', 'Last backup')}: <b style="color:var(--ink)">${lastIso ? fmtDateTime(lastIso) : tr('Belum pernah', 'Never')}</b> · ${tr('Jadwal berikutnya', 'Next schedule')}: <b style="color:var(--ink)">${nextText}</b><br>
+            <small>${tr('Catatan: Jika browser memblokir unduhan otomatis, izinkan automatic downloads di pengaturan situs browser.', 'Note: If your browser blocks automatic downloads, allow automatic downloads in site settings.')}</small>
           </div>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
-          <button class="primary-btn" id="dlBackupBtn" type="button">⇩ Unduh cadangan JSON</button>
-          <button class="outline-btn" id="upRestoreBtn" type="button">⇧ Pulihkan dari JSON</button>
+          <button class="primary-btn" id="dlBackupBtn" type="button">${tr('⇩ Unduh cadangan JSON', '⇩ Download JSON backup')}</button>
+          <button class="outline-btn" id="upRestoreBtn" type="button">${tr('⇧ Pulihkan dari JSON', '⇧ Restore from JSON')}</button>
           <input id="upRestoreFile" type="file" accept=".json" hidden>
         </div>
         <div class="reset-zone">
-          <h4>Reset aplikasi</h4>
-          <p class="panel-sub">Reset menghapus akun dan data yang tersimpan di perangkat ini. Unduh backup terlebih dahulu jika masih diperlukan.</p>
-          <button class="outline-btn" id="openResetAppBtn" type="button" style="border-color:var(--red);color:var(--red)">Reset aplikasi</button>
+          <h4>${tr('Reset aplikasi', 'Reset app')}</h4>
+          <p class="panel-sub">${tr('Reset menghapus akun dan data yang tersimpan di perangkat ini. Unduh backup terlebih dahulu jika masih diperlukan.', 'Resetting removes accounts and data stored on this device. Download a backup first if needed.')}</p>
+          <button class="outline-btn" id="openResetAppBtn" type="button" style="border-color:var(--red);color:var(--red)">${tr('Reset aplikasi', 'Reset app')}</button>
         </div>
       `;
       $('#setAutoBackup').onchange = () => {
         s.autoBackup = $('#setAutoBackup').checked;
         save(); renderSettings();
-        toast(s.autoBackup ? 'Backup otomatis diaktifkan' : 'Backup otomatis dimatikan');
+        toast(s.autoBackup ? tr('Backup otomatis diaktifkan', 'Auto backup enabled') : tr('Backup otomatis dimatikan', 'Auto backup disabled'));
       };
       $('#setAutoBackupFreq').onchange = () => {
         s.autoBackupFreq = $('#setAutoBackupFreq').value;
         save(); renderSettings();
-        toast('Frekuensi backup diperbarui');
+        toast(tr('Frekuensi backup diperbarui', 'Backup frequency updated'));
       };
       $('#dlBackupBtn').onclick = () => {
         downloadFile(JSON.stringify(db, null, 2), 'pos-backup.json', 'application/json');
@@ -3451,38 +3791,38 @@
       };
     } else {
       body.innerHTML = `
-        <h3>Tampilan &amp; logo aplikasi</h3>
-        <p class="panel-sub">Sesuaikan logo, nama brand pada sidebar, dan tema warna</p>
+        <h3>${tr('Tampilan & logo aplikasi', 'App appearance & logo')}</h3>
+        <p class="panel-sub">${tr('Sesuaikan logo, nama brand pada sidebar, dan tema warna', 'Customize logo, sidebar brand name, and color theme')}</p>
         <div class="field">
-          <span>Logo aplikasi</span>
+          <span>${tr('Logo aplikasi', 'App logo')}</span>
           <div style="display:flex;align-items:center;gap:14px;margin-top:4px">
             <div id="logoPreviewBox" style="width:56px;height:56px;border-radius:14px;background:var(--green);color:#fff;display:grid;place-items:center;font-size:24px;overflow:hidden;flex-shrink:0">
-              ${cachedLogo ? `<img src="${cachedLogo}" alt="Logo" style="width:100%;height:100%;object-fit:cover">` : '<img src="pet-shop-logo-192.png?v=3" alt="Pet Shop" style="width:100%;height:100%;object-fit:contain">'}
+              ${cachedLogo ? `<img src="${cachedLogo}" alt="Logo" style="width:100%;height:100%;object-fit:cover">` : '<img src="pet-shop-logo-192.png?v=5" alt="Pet Shop" style="width:100%;height:100%;object-fit:contain">'}
             </div>
             <div style="flex:1;min-width:0">
               <input id="logoFileInput" type="file" accept="image/*" style="padding:6px;font-size:12px">
               <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
-                <button type="button" class="outline-btn" id="resetLogoBtn" style="padding:5px 10px;font-size:11px">Reset ke default</button>
-                <small class="muted" style="font-size:10px">PNG/JPG/WebP/SVG, disarankan rasio 1:1</small>
+                <button type="button" class="outline-btn" id="resetLogoBtn" style="padding:5px 10px;font-size:11px">${tr('Reset ke default', 'Reset to default')}</button>
+                <small class="muted" style="font-size:10px">${tr('PNG/JPG/WebP/SVG, disarankan rasio 1:1', 'PNG/JPG/WebP/SVG, 1:1 ratio recommended')}</small>
               </div>
             </div>
           </div>
         </div>
         <div class="form-grid">
-          <label class="field"><span>Nama singkat brand</span><input id="setBrand" value="${esc(s.brand)}"></label>
-          <label class="field"><span>Subjudul brand</span><input id="setBrandSub" value="${esc(s.subtitle)}"></label>
+          <label class="field"><span>${tr('Nama singkat brand', 'Short brand name')}</span><input id="setBrand" value="${esc(s.brand)}"></label>
+          <label class="field"><span>${tr('Subjudul brand', 'Brand subtitle')}</span><input id="setBrandSub" value="${esc(s.subtitle)}"></label>
         </div>
         <div class="swatch-row">
           ${Object.entries(THEMES).map(([k, t]) => `<button class="swatch ${s.theme === k ? 'active' : ''}" data-swatch="${k}" style="background:${t.primary}" title="${t.name}" type="button"></button>`).join('')}
         </div>
         <div class="toggle-row" style="border-top:1px solid var(--line-soft);border-bottom:0">
-          <div><b>Mode gelap</b><small class="muted" style="display:block">Aktifkan tampilan gelap untuk aplikasi</small></div>
-          <label class="switch" aria-label="Mode gelap">
+          <div><b>${tr('Mode gelap', 'Dark mode')}</b><small class="muted" style="display:block">${tr('Aktifkan tampilan gelap untuk aplikasi', 'Enable dark appearance for the app')}</small></div>
+          <label class="switch" aria-label="${tr('Mode gelap', 'Dark mode')}">
             <input id="darkModeToggle" type="checkbox" ${s.darkMode === true ? 'checked' : ''}>
             <span class="slider"></span>
           </label>
         </div>
-        <div style="display:flex;justify-content:flex-end"><button class="primary-btn" id="saveAppAppear" type="button">Simpan tampilan</button></div>
+        <div style="display:flex;justify-content:flex-end"><button class="primary-btn" id="saveAppAppear" type="button">${tr('Simpan tampilan', 'Save appearance')}</button></div>
       `;
       $('#logoFileInput').onchange = e => {
         const file = e.target.files?.[0];
@@ -3595,15 +3935,15 @@
       serviceWorker.register('./sw.js', { updateViaCache: 'none' })
         .then(registration => {
           registration.update();
-          if ($('#creditsSwStatus')) $('#creditsSwStatus').textContent = serviceWorker.controller ? 'Aktif (Offline Ready)' : 'Terdaftar';
+          if ($('#creditsSwStatus')) $('#creditsSwStatus').textContent = serviceWorker.controller ? tr('Aktif (Offline Ready)', 'Active (Offline Ready)') : tr('Terdaftar', 'Registered');
         })
         .catch(error => {
           console.error('Pembaruan aplikasi gagal:', error);
-          if ($('#creditsSwStatus')) $('#creditsSwStatus').textContent = 'Tidak aktif';
+          if ($('#creditsSwStatus')) $('#creditsSwStatus').textContent = trStatus('Tidak aktif') || tr('Tidak aktif', 'Inactive');
         });
     });
   } else if ($('#creditsSwStatus')) {
-    $('#creditsSwStatus').textContent = !location.protocol.startsWith('http') ? 'Nonaktif (non-HTTP)' : 'Tidak didukung';
+    $('#creditsSwStatus').textContent = !location.protocol.startsWith('http') ? tr('Nonaktif (non-HTTP)', 'Inactive (non-HTTP)') : tr('Tidak didukung', 'Not supported');
   }
 
   if ($('#creditsYear')) $('#creditsYear').textContent = new Date().getFullYear();
@@ -3619,9 +3959,9 @@
         document.execCommand('copy');
         ta.remove();
       }
-      toast('Tautan disalin ke clipboard');
+      toast(tr('Tautan disalin ke clipboard', 'Link copied to clipboard'));
     } catch {
-      toast('Gagal menyalin tautan');
+      toast(tr('Gagal menyalin tautan', 'Failed to copy link'));
     }
   });
 
@@ -3629,37 +3969,39 @@
     const fab = $('#helpFab'), panel = $('#helpPanel'), closeBtn = $('#helpClose'), searchIn = $('#helpSearch'), chipsEl = $('#helpChips'), listEl = $('#helpList');
     if (!fab || !panel) return;
     const HELP_TOPICS = [
-      { id: 'barcode', label: 'Scan barcode', title: 'Scan Barcode & SKU', keywords: ['sku', 'barcode', 'scan', 'scanner'], answer: 'Arahkan scanner USB/BT langsung di halaman Kasir (atau ketik SKU di kolom pencarian lalu tekan Enter) untuk memasukkan produk ke keranjang.' },
-      { id: 'gramasi', label: 'Gramasi', title: 'Produk Gramasi (kg/gram)', keywords: ['gram', 'kg', 'timbang', 'berat'], answer: 'Klik tombol ⚖ Gramasi atau klik produk bersatuan kg, lalu masukkan berat dalam satuan gram. Harga dihitung otomatis.' },
-      { id: 'openbill', label: 'Open bill', title: 'Simpan & Lanjut Open Bill', keywords: ['open bill', 'tahan', 'simpan pesanan'], answer: 'Klik Simpan Open Bill di keranjang Kasir untuk menahan pesanan. Untuk melanjutkan bayar, buka Keuangan → Open bill → klik Lanjut.' },
-      { id: 'hutang', label: 'Hutang', title: 'Hutang & Pembayaran Cicilan', keywords: ['hutang', 'piutang', 'cicil', 'belum lunas'], answer: 'Pilih pelanggan terlebih dahulu lalu pilih metode bayar Hutang. Catat cicilan atau pelunasan di menu Keuangan → Daftar hutang.' },
-      { id: 'batal', label: 'Batal transaksi', title: 'Pembatalan Transaksi (Void)', keywords: ['batal', 'void', 'refund', 'hapus transaksi'], answer: 'Buka Riwayat transaksi → klik Batal pada transaksi terkait. Stok otomatis kembali dan tagihan hutang dibersihkan (butuh izin voidSale).' },
-      { id: 'booking', label: 'Booking', title: 'Booking Layanan & Kasir', keywords: ['booking', 'grooming', 'jadwal', 'kasir'], answer: 'Buat jadwal di Booking layanan dan ubah statusnya (Terjadwal / Sedang jalan / Selesai). Klik tombol Kasir pada jadwal (status selain Dibatalkan) untuk otomatis memasukkan layanan & pelanggan ke keranjang Kasir.' },
-      { id: 'wa', label: 'Kirim WA', title: 'Kirim Struk WhatsApp', keywords: ['wa', 'whatsapp', 'kirim struk', 'struk wa', 'pesan'], answer: 'Setelah transaksi selesai (atau buka ulang dari Riwayat → Struk), klik Kirim WA. Jika pelanggan belum punya nomor HP, isi lewat dialog aplikasi (format 08xx otomatis diubah ke 62xx) lalu tekan Kirim di WhatsApp.' },
-      { id: 'printer', label: 'Printer & laci', title: 'Printer Thermal & Laci Kasir', keywords: ['printer', 'bluetooth', 'usb', 'serial', 'com', 'struk', 'laci', 'drawer', 'kertas'], answer: 'Wajib buka aplikasi lewat http://localhost atau https:// di Chrome/Edge → Pengaturan → Struk & printer → Cari printer. Pilih kertas 58mm/80mm dan Pin 2/5 untuk laci RJ11.' },
-      { id: 'backup', label: 'Backup & CSV', title: 'Backup Data, Impor CSV & Reset', keywords: ['backup', 'otomatis', 'harian', 'mingguan', 'bulanan', 'restore', 'json', 'csv', 'excel', 'reset'], answer: 'Aktifkan Backup otomatis (Harian / Mingguan / Bulanan) untuk akun Admin di Pengaturan → Backup data (izinkan automatic downloads di browser jika terblokir). Impor produk massal pakai Template CSV di menu Produk & jasa.' },
-      { id: 'tema', label: 'Tema & gelap', title: 'Tema & Mode Gelap', keywords: ['tema', 'warna', 'dark mode', 'gelap', 'terang', 'tampilan', 'logo'], answer: 'Ubah warna aksen tema, logo toko, dan Mode gelap di Pengaturan → Tampilan aplikasi. Semua elemen termasuk grafik laporan otomatis mengikuti warna tema yang dipilih.' }
+      { id: 'barcode', label: 'Scan barcode', enLabel: 'Barcode scan', title: 'Scan Barcode & SKU', enTitle: 'Barcode & SKU Scan', keywords: ['sku', 'barcode', 'scan', 'scanner'], answer: 'Arahkan scanner USB/BT langsung di halaman Kasir (atau ketik SKU di kolom pencarian lalu tekan Enter) untuk memasukkan produk ke keranjang.', enAnswer: 'Point your USB/BT scanner directly on the Cashier page (or type the SKU in the search box and press Enter) to add items to the cart.' },
+      { id: 'gramasi', label: 'Gramasi', enLabel: 'By weight', title: 'Produk Gramasi (kg/gram)', enTitle: 'Weight-based Products (kg/gram)', keywords: ['gram', 'kg', 'timbang', 'berat', 'weight'], answer: 'Klik tombol ⚖ Gramasi atau klik produk bersatuan kg, lalu masukkan berat dalam satuan gram. Harga dihitung otomatis.', enAnswer: 'Click the ⚖ By weight button or click a kg-unit product, then enter the weight in grams. Price is calculated automatically.' },
+      { id: 'openbill', label: 'Open bill', enLabel: 'Open bill', title: 'Simpan & Lanjut Open Bill', enTitle: 'Save & Resume Open Bill', keywords: ['open bill', 'tahan', 'simpan pesanan', 'hold'], answer: 'Klik Simpan Open Bill di keranjang Kasir untuk menahan pesanan. Untuk melanjutkan bayar, buka Keuangan → Open bill → klik Lanjut.', enAnswer: 'Click Save Open Bill in the Cashier cart to hold an order. To resume payment, go to Finance → Open bills → click Resume.' },
+      { id: 'hutang', label: 'Hutang', enLabel: 'Debt', title: 'Hutang & Pembayaran Cicilan', enTitle: 'Debts & Installment Payments', keywords: ['hutang', 'piutang', 'cicil', 'belum lunas', 'debt', 'unpaid'], answer: 'Pilih pelanggan terlebih dahulu lalu pilih metode bayar Hutang. Catat cicilan atau pelunasan di menu Keuangan → Daftar hutang.', enAnswer: 'Select a customer first, then choose Debt as the payment method. Record installments or full payments under Finance → Debt list.' },
+      { id: 'batal', label: 'Batal transaksi', enLabel: 'Void sale', title: 'Pembatalan Transaksi (Void)', enTitle: 'Void Transaction', keywords: ['batal', 'void', 'refund', 'hapus transaksi', 'cancel'], answer: 'Buka Riwayat transaksi → klik Batal pada transaksi terkait. Stok otomatis kembali dan tagihan hutang dibersihkan (butuh izin voidSale).', enAnswer: 'Open Transactions → click Cancel on the target transaction. Stock is automatically restored and debt records are cleared (requires voidSale permission).' },
+      { id: 'booking', label: 'Booking', enLabel: 'Booking', title: 'Booking Layanan & Kasir', enTitle: 'Service Booking & Cashier', keywords: ['booking', 'grooming', 'jadwal', 'kasir', 'schedule'], answer: 'Buat jadwal di Booking layanan dan ubah statusnya (Terjadwal / Sedang jalan / Selesai). Klik tombol Kasir pada jadwal (status selain Dibatalkan) untuk otomatis memasukkan layanan & pelanggan ke keranjang Kasir.', enAnswer: 'Create a schedule in Bookings and update its status (Scheduled / In progress / Completed). Click Cashier on a non-cancelled booking to load the service & customer into the Cashier cart.' },
+      { id: 'wa', label: 'Kirim WA', enLabel: 'Send WA', title: 'Kirim Struk WhatsApp', enTitle: 'Send WhatsApp Receipt', keywords: ['wa', 'whatsapp', 'kirim struk', 'struk wa', 'pesan', 'receipt'], answer: 'Setelah transaksi selesai (atau buka ulang dari Riwayat → Struk), klik Kirim WA. Jika pelanggan belum punya nomor HP, isi lewat dialog aplikasi (format 08xx otomatis diubah ke 62xx) lalu tekan Kirim di WhatsApp.', enAnswer: 'After completing a sale (or reopening from Transactions → Receipt), click Send WA. If the customer has no phone number, enter it in the dialog (08xx is auto-converted to 62xx) and send via WhatsApp.' },
+      { id: 'printer', label: 'Printer & laci', enLabel: 'Printer & drawer', title: 'Printer Thermal & Laci Kasir', enTitle: 'Thermal Printer & Cash Drawer', keywords: ['printer', 'bluetooth', 'usb', 'serial', 'com', 'struk', 'laci', 'drawer', 'kertas', 'paper'], answer: 'Wajib buka aplikasi lewat http://localhost atau https:// di Chrome/Edge → Pengaturan → Struk & printer → Cari printer. Pilih kertas 58mm/80mm dan Pin 2/5 untuk laci RJ11.', enAnswer: 'Open the app via http://localhost or https:// in Chrome/Edge → Settings → Receipt & printer → Find printer. Choose 58mm/80mm paper and Pin 2/5 for RJ11 cash drawer.' },
+      { id: 'backup', label: 'Backup & CSV', enLabel: 'Backup & CSV', title: 'Backup Data, Impor CSV & Reset', enTitle: 'Data Backup, CSV Import & Reset', keywords: ['backup', 'otomatis', 'harian', 'mingguan', 'bulanan', 'restore', 'json', 'csv', 'excel', 'reset'], answer: 'Aktifkan Backup otomatis (Harian / Mingguan / Bulanan) untuk akun Admin di Pengaturan → Backup data (izinkan automatic downloads di browser jika terblokir). Impor produk massal pakai Template CSV di menu Produk & jasa.', enAnswer: 'Enable Auto backup (Daily / Weekly / Monthly) for Admin accounts in Settings → Data backup (allow automatic downloads if blocked). Bulk import products using CSV Template in Products & services.' },
+      { id: 'tema', label: 'Tema & gelap', enLabel: 'Theme & dark', title: 'Tema & Mode Gelap', enTitle: 'Theme & Dark Mode', keywords: ['tema', 'warna', 'dark mode', 'gelap', 'terang', 'tampilan', 'logo', 'theme'], answer: 'Ubah warna aksen tema, logo toko, dan Mode gelap di Pengaturan → Tampilan aplikasi. Semua elemen termasuk grafik laporan otomatis mengikuti warna tema yang dipilih.', enAnswer: 'Change accent color, store logo, and Dark mode in Settings → App appearance. All elements including report charts automatically follow the selected theme.' }
     ];
     let activeTopic = '';
     const renderHelp = () => {
+      const isEn = getLang() === 'en';
       const raw = (searchIn.value || '').trim().toLowerCase();
       const terms = raw.split(/\s+/).filter(Boolean);
-      chipsEl.innerHTML = HELP_TOPICS.map(t => `<button type="button" class="help-chip ${activeTopic === t.id && !raw ? 'active' : ''}" data-ht="${t.id}">${t.label}</button>`).join('');
+      chipsEl.innerHTML = HELP_TOPICS.map(t => `<button type="button" class="help-chip ${activeTopic === t.id && !raw ? 'active' : ''}" data-ht="${t.id}">${isEn ? t.enLabel : t.label}</button>`).join('');
       const items = raw
         ? HELP_TOPICS.filter(t => {
-            const hay = [t.title, t.answer, ...t.keywords].join(' ').toLowerCase();
+            const hay = [t.title, t.enTitle, t.answer, t.enAnswer, ...t.keywords].join(' ').toLowerCase();
             return terms.every(w => hay.includes(w));
           })
         : (activeTopic ? HELP_TOPICS.filter(t => t.id === activeTopic) : HELP_TOPICS);
       listEl.innerHTML = items.length
-        ? items.map(t => `<div class="help-item"><b>${t.title}</b><p>${t.answer}</p></div>`).join('')
-        : '<div class="help-item"><p>Topik belum ditemukan. Coba kata kunci: barcode, wa, open bill, hutang, booking, printer, backup, atau tema.</p></div>';
+        ? items.map(t => `<div class="help-item"><b>${isEn ? t.enTitle : t.title}</b><p>${isEn ? t.enAnswer : t.answer}</p></div>`).join('')
+        : `<div class="help-item"><p>${tr('help_empty')}</p></div>`;
       $$('[data-ht]').forEach(c => c.onclick = () => {
         activeTopic = activeTopic === c.dataset.ht ? '' : c.dataset.ht;
         searchIn.value = '';
         renderHelp();
       });
     };
+    window._refreshHelpLang = () => { if (panel.classList.contains('show')) renderHelp(); };
     fab.onclick = () => {
       const open = panel.classList.toggle('show');
       if (open) { renderHelp(); setTimeout(() => searchIn.focus(), 60); }
