@@ -426,6 +426,8 @@
     .badge.blue { background: var(--blue); color: var(--blue-ink); }
     .badge.red { background: var(--red-soft); color: var(--red); }
     .badge.gray { background: #f0f3f0; color: var(--muted); }
+    .expiry-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 3px; }
+    .expiry-meta .badge { padding: 2px 7px; font-size: 10px; }
 
     /* Tabs */
     .pill-tabs {
@@ -800,6 +802,79 @@
       margin-top: 8px;
     }
     .cart-secondary-actions button { flex: 1; justify-content: center; }
+    .cart-secondary-actions button:disabled { opacity: .5; cursor: not-allowed; }
+    #heldBillsBtn { white-space: nowrap; }
+    #heldBillsBtn.has-items { border-color: var(--green); color: var(--green); font-weight: 700; }
+    .held-bills-list { display: flex; flex-direction: column; gap: 10px; max-height: 55vh; overflow-y: auto; }
+    .held-bill-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+    }
+    .held-bill-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .held-bill-meta b { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .held-bill-meta small { font-size: 11px; color: var(--muted); }
+    .held-bill-total { font-size: 13px; font-weight: 700; color: var(--green); }
+    .held-bill-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .held-bill-actions button { height: 34px; padding: 0 12px; font-size: 12px; }
+    .outline-btn.danger-text { color: var(--red); border-color: rgba(217, 74, 74, .35); }
+    .held-bill-empty { text-align: center; padding: 22px 10px; font-size: 13px; }
+    .bulk-unit-box {
+      margin: 12px 0;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--bg);
+    }
+    .bulk-unit-title { font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+    .bulk-unit-hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .unit-picker-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+    .unit-picker-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color .15s, background-color .15s;
+    }
+    .unit-picker-btn:hover:not(:disabled) { border-color: var(--green); background: var(--green2); }
+    .unit-picker-btn:disabled { opacity: .5; cursor: not-allowed; }
+    .unit-picker-btn b { display: block; font-size: 14px; }
+    .unit-picker-btn small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .unit-picker-price { font-size: 14px; font-weight: 800; color: var(--green); white-space: nowrap; }
+    .split-preview {
+      margin: 10px 0;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--bg);
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    html[data-color-mode="dark"] .bulk-unit-box,
+    html[data-color-mode="dark"] .split-preview { background: var(--line-soft); }
+    html[data-color-mode="dark"] .unit-picker-btn { background: var(--line-soft); }
+    html[data-color-mode="dark"] .unit-picker-btn:hover:not(:disabled) { background: rgba(var(--green-rgb), .16); }
+    html[data-color-mode="dark"] .held-bill-row { background: var(--line-soft); }
+    html[data-color-mode="dark"] #heldBillsBtn.has-items { border-color: var(--green-mid, var(--green)); }
+    @media (max-width: 640px) {
+      .held-bill-row { flex-direction: column; align-items: stretch; }
+      .held-bill-actions button { flex: 1; justify-content: center; }
+    }
 
     .tip-bar {
       margin-top: 14px;
@@ -2020,4 +2095,309 @@
       .receipt.paper-80 { width: 80mm !important; padding: 4mm !important; font-size: 12px !important; }
       .modal-actions { display: none !important; }
     }
+
+    /* Status Operasional & Shift */
+    .store-pill { cursor: pointer; }
+    .store-dot.warn { background: #e09f24; }
+    .m-status-btn { position: relative; }
+    .m-status-dot {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 8px;
+      height: 8px;
+      border: 1.5px solid var(--paper);
+    }
+    .store-seg {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+    }
+    .store-seg-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font: 700 13px Manrope, sans-serif;
+      cursor: pointer;
+      transition: background .15s, color .15s, border-color .15s;
+    }
+    .store-seg-btn.active.open {
+      background: var(--green2);
+      border-color: var(--green-mid);
+      color: var(--green);
+    }
+    .store-seg-btn.active.closed {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: var(--red);
+    }
+    .modal-shift-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal-shift-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .modal-shift-head b {
+      display: block;
+      font: 700 13px Manrope, sans-serif;
+      color: var(--ink);
+    }
+    .modal-shift-head small {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .shift-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 12px 0 14px;
+    }
+    .shift-stat {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+    }
+    .shift-stat small {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .shift-stat b {
+      font: 700 15px Manrope, sans-serif;
+      color: var(--ink);
+    }
+    .shift-diff-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      margin-top: 8px;
+      font-size: 13px;
+    }
+    .shift-diff-pos { color: var(--green); }
+    .shift-diff-neg { color: var(--red); }
+    html[data-color-mode="dark"] .store-seg-btn.active.open {
+      background-color: var(--green2);
+      border-color: var(--green-mid);
+      color: var(--accent-text);
+    }
+    html[data-color-mode="dark"] .store-seg-btn.active.closed {
+      background-color: var(--red-soft);
+      border-color: var(--red);
+      color: var(--red);
+    }
+    html[data-color-mode="dark"] .m-status-dot { border-color: var(--bg); }
+
+    /* Panduan / Guide Page */
+    .nav-divider {
+      height: 1px;
+      background: var(--line);
+      margin: 8px 10px;
+    }
+    .guide-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .guide-search { flex: 1; min-width: 240px; }
+    .guide-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .guide-pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color .15s, border-color .15s, color .15s;
+    }
+    .guide-pill:hover { border-color: var(--green); color: var(--ink); }
+    .guide-pill.active {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+    .guide-section { margin-bottom: 20px; }
+    .guide-sec-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin: 0 0 10px;
+      color: var(--ink);
+    }
+    .guide-steps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+    .guide-step-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .guide-step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--green);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .guide-feat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .guide-feat-card {
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .guide-feat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .guide-feat-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .guide-feat-ico {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--green2);
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .guide-feat-desc {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .guide-menu-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .guide-menu-item {
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .guide-menu-item b { font-size: 12.5px; color: var(--ink); }
+    .guide-menu-item small { font-size: 11px; color: var(--muted); line-height: 1.35; }
+    .guide-acc-list { display: flex; flex-direction: column; gap: 8px; }
+    .guide-acc {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+      padding: 10px 14px;
+    }
+    .guide-acc summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .guide-acc summary::-webkit-details-marker { display: none; }
+    .guide-acc summary::after { content: '▾'; color: var(--muted); font-size: 12px; transition: transform .15s; }
+    .guide-acc[open] summary::after { transform: rotate(180deg); }
+    .guide-acc p {
+      margin: 8px 0 2px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    html[data-color-mode="dark"] .guide-pill:not(.active),
+    html[data-color-mode="dark"] .guide-step-card,
+    html[data-color-mode="dark"] .guide-feat-card,
+    html[data-color-mode="dark"] .guide-menu-item,
+    html[data-color-mode="dark"] .guide-acc { background: var(--line-soft); }
+    html[data-color-mode="dark"] .guide-pill.active { color: var(--accent-text); }
+    @media (max-width: 1024px) {
+      .guide-steps { grid-template-columns: repeat(2, 1fr); }
+      .guide-feat-grid { grid-template-columns: repeat(2, 1fr); }
+      .guide-menu-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .guide-steps { grid-template-columns: 1fr; }
+      .guide-feat-grid { grid-template-columns: 1fr; }
+      .guide-menu-grid { grid-template-columns: 1fr 1fr; }
+      .guide-search { min-width: 100%; }
+    }
+  
+  
   

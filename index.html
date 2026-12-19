@@ -14,7 +14,7 @@
   <link rel="icon" href="pet-shop-logo-192.png?v=5" type="image/png">
   <link rel="apple-touch-icon" href="pet-shop-logo-192.png?v=5">
   <title>Aplikasi Kasir</title>
-  <link rel="stylesheet" href="style.css?v=36">
+  <link rel="stylesheet" href="style.css?v=44">
 </head>
 <body>
 <div class="app">
@@ -40,6 +40,8 @@
       <button data-page="reports" data-admin-only><span class="ico"><svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg></span><span data-i18n="nav_reports">Laporan laba</span></button>
       <button data-page="users" data-admin-only><span class="ico"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span data-i18n="nav_users">Pengguna</span></button>
       <button data-page="settings" data-admin-only><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span data-i18n="nav_settings">Pengaturan</span></button>
+      <div class="nav-divider" role="separator"></div>
+      <button data-page="guide"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><span data-i18n="nav_guide">Panduan</span></button>
       <button data-page="credits"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span><span data-i18n="nav_credits">Kredit</span></button>
     </nav>
     <div class="side-bottom">
@@ -65,7 +67,7 @@
       </div>
       <div class="mobile-top-right">
         <button class="icon-circle-btn lang-toggle-btn" id="mLangToggleBtn" type="button" title="Ganti Bahasa" aria-label="Ganti Bahasa" data-i18n-title="lang_switch_title"></button>
-        <button class="icon-circle-btn" id="mStoreStatusBtn" title="Status Toko">🏪</button>
+        <button class="icon-circle-btn m-status-btn" id="mStoreStatusBtn" type="button" title="Status Operasional &amp; Shift" aria-label="Status Operasional &amp; Shift"><span>🏪</span><span class="store-dot m-status-dot" id="mStoreDot"></span></button>
         <button class="icon-circle-btn" id="mAvatarBtn" style="background:var(--green2);color:var(--green)">N</button>
       </div>
     </div>
@@ -78,9 +80,9 @@
       </div>
       <div class="top-actions">
         <button class="icon-circle-btn lang-toggle-btn" id="langToggleBtn" type="button" title="Ganti Bahasa" aria-label="Ganti Bahasa" data-i18n-title="lang_switch_title"></button>
-        <button class="store-pill" id="storeStatusBtn" type="button">
+        <button class="store-pill" id="storeStatusBtn" type="button" title="Status Operasional &amp; Shift">
           <span class="store-dot" id="storeDot"></span>
-          <span id="storeStatusText">Toko buka · sampai 21.00</span>
+          <span id="storeStatusText">Buka</span>
         </button>
         <button class="icon-circle-btn" id="profileBtn" type="button" title="Profil Saya" style="background:var(--green2);color:var(--green)">N</button>
         <button class="logout-btn" id="logoutBtn" type="button" data-i18n="logout">Keluar</button>
@@ -113,6 +115,7 @@
               <input id="searchInput" placeholder="Cari nama atau scan barcode..." data-i18n-placeholder="pos_search_ph" autocomplete="off">
             </label>
             <button class="outline-btn desktop-only" id="weightBtn" type="button" data-i18n="pos_weight">⚖ Gramasi</button>
+            <button class="outline-btn" id="heldBillsBtn" type="button">Tertunda (0)</button>
           </div>
           <div class="filters" id="filters"></div>
           <div class="products" id="productsGrid"></div>
@@ -143,6 +146,7 @@
           </div>
           <button class="checkout" id="checkoutBtn" type="button" data-i18n="pos_checkout">Lanjut ke pembayaran →</button>
           <div class="cart-secondary-actions">
+            <button class="outline-btn" id="holdBillBtn" type="button" data-i18n="pos_hold" disabled>Tunda</button>
             <button class="outline-btn" id="saveOpenBillBtn" type="button" data-i18n="pos_openbill">Simpan Open Bill</button>
           </div>
           <p class="muted" style="text-align:center;font-size:10px;margin:10px 0 0" data-i18n="pos_autosave">Data transaksi tersimpan otomatis di perangkat ini</p>
@@ -210,6 +214,39 @@
           <div class="table-pager" id="lowStockPager"></div>
         </div>
       </div>
+      <div class="panel" style="margin-top:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <div>
+            <h3 data-i18n="dash_exp_title">Segera kedaluwarsa</h3>
+            <p class="panel-sub" data-i18n="dash_exp_sub">Produk kedaluwarsa atau tersisa ≤ 30 hari</p>
+          </div>
+          <span class="badge peach" id="dashExpiryBadge">0</span>
+        </div>
+        <div class="table-wrap desktop-table">
+          <table class="data-table" style="min-width:0">
+            <thead><tr><th data-i18n="th_product">PRODUK</th><th data-i18n="th_batch">BATCH</th><th data-i18n="th_expiry">KEDALUWARSA</th><th data-i18n="th_status">STATUS</th></tr></thead>
+            <tbody id="expiringSoonRows"></tbody>
+          </table>
+        </div>
+        <div class="mobile-card-list" id="expiringSoonMobile"></div>
+        <div class="table-pager" id="expiringSoonPager"></div>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <div>
+            <h3>Riwayat shift</h3>
+            <p class="panel-sub" style="margin-bottom:0">Ringkasan buka &amp; tutup kasir terbaru</p>
+          </div>
+          <span class="badge gray" id="shiftHistoryBadge">0 shift</span>
+        </div>
+        <div class="table-wrap desktop-table" style="margin-top:12px">
+          <table class="data-table" style="min-width:0">
+            <thead><tr><th>WAKTU</th><th>KASIR</th><th>TRANSAKSI</th><th>TUNAI / NON-TUNAI</th><th>SEHARUSNYA</th><th>FISIK</th><th>SELISIH</th><th>AKSI</th></tr></thead>
+            <tbody id="shiftHistoryRows"></tbody>
+          </table>
+        </div>
+        <div class="mobile-card-list" id="shiftHistoryMobile" style="margin-top:12px"></div>
+      </div>
     </section>
 
     <!-- 3. PRODUK & JASA -->
@@ -234,7 +271,7 @@
         <div class="toolbar">
           <label class="search-box"><span>⌕</span><input id="productSearch" placeholder="Cari nama, SKU, atau kategori..." data-i18n-placeholder="prod_search_ph"></label>
           <select id="productCategory"><option value="all" data-i18n="opt_all_cat">Semua kategori</option></select>
-          <select id="productStatus"><option value="all" data-i18n="opt_all_status">Semua status</option><option value="active" data-i18n="opt_active">Aktif</option><option value="inactive" data-i18n="opt_inactive">Nonaktif</option></select>
+          <select id="productStatus"><option value="all" data-i18n="opt_all_status">Semua status</option><option value="active" data-i18n="opt_active">Aktif</option><option value="inactive" data-i18n="opt_inactive">Nonaktif</option><option value="expiring" data-i18n="exp_filter_soon">Segera kedaluwarsa (≤30h)</option><option value="expired" data-i18n="exp_filter_expired">Kedaluwarsa</option></select>
         </div>
         <div class="table-wrap desktop-table">
           <table class="data-table">
@@ -259,6 +296,7 @@
           <p data-i18n="inv_sub">Pantau jumlah barang dan catat setiap pergerakan stok</p>
         </div>
         <div class="head-actions">
+          <button class="outline-btn" id="splitStockBtn" type="button" data-i18n="btn_split_stock">📦 Pecah stok</button>
           <button class="outline-btn" id="opnameBtn" type="button" data-i18n="btn_opname">📋 Stock opname</button>
           <button class="primary-btn" id="stockMoveBtn" type="button" data-i18n="btn_stock_move">+ Catat stok</button>
         </div>
@@ -275,6 +313,23 @@
         </div>
         <div class="mobile-card-list" id="stockMobileList"></div>
         <div class="table-pager" id="stockPager"></div>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <div>
+            <h3 data-i18n="inv_exp_title">Pemantauan kedaluwarsa</h3>
+            <p class="panel-sub" data-i18n="inv_exp_sub">Produk dengan tanggal kedaluwarsa ≤ 30 hari atau sudah kedaluwarsa</p>
+          </div>
+          <span class="badge peach" id="invExpiryBadge">0</span>
+        </div>
+        <div class="table-wrap desktop-table">
+          <table class="data-table" style="min-width:0">
+            <thead><tr><th data-i18n="th_product">PRODUK</th><th data-i18n="th_batch">BATCH</th><th data-i18n="th_stock">STOK</th><th data-i18n="th_expiry">KEDALUWARSA</th><th data-i18n="th_status">STATUS</th></tr></thead>
+            <tbody id="invExpiryRows"></tbody>
+          </table>
+        </div>
+        <div class="mobile-card-list" id="invExpiryMobile"></div>
+        <div class="table-pager" id="invExpiryPager"></div>
       </div>
       <div class="tip-bar peach desktop-only">
         <span data-i18n="inv_tip">Stock opname: Sesuaikan jumlah fisik di rak dengan catatan sistem secara berkala.</span>
@@ -566,6 +621,24 @@
       </div>
     </section>
 
+    <!-- 11b. PANDUAN PENGGUNAAN -->
+    <section class="page" id="page-guide">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="guide_title">Panduan Penggunaan Aplikasi</h2>
+          <p data-i18n="guide_sub">Panduan operasional harian, alur kerja, dan solusi cepat</p>
+        </div>
+      </div>
+      <div class="guide-toolbar">
+        <label class="search-box guide-search">
+          <span>⌕</span>
+          <input id="guideSearch" placeholder="Cari panduan atau fitur... (mis. shift, printer, expired)" data-i18n-placeholder="guide_search_ph" autocomplete="off">
+        </label>
+        <div class="guide-pills" id="guidePills"></div>
+      </div>
+      <div id="guideBody"></div>
+    </section>
+
     <!-- 12. KREDIT DEVELOPER -->
     <section class="page" id="page-credits">
       <div class="section-head">
@@ -648,7 +721,7 @@
         </div>
         <div class="credits-chip">
           <small>Service Worker</small>
-          <b>pos-petshop-pwa-v36</b>
+          <b>pos-petshop-pwa-v40</b>
         </div>
       </div>
     </section>
@@ -691,6 +764,7 @@
       <button data-more-page="transactions" type="button"><span>🧾</span><b data-i18n="nav_txn_short" style="font:inherit">Riwayat</b></button>
       <button data-more-page="users" data-admin-only type="button"><span>👥</span><b data-i18n="nav_users_short" style="font:inherit">Tim &amp; Akses</b></button>
       <button data-more-page="settings" data-admin-only type="button"><span>⚙️</span><b data-i18n="nav_settings" style="font:inherit">Pengaturan</b></button>
+      <button data-more-page="guide" type="button"><span>📖</span><b data-i18n="nav_guide" style="font:inherit">Panduan</b></button>
       <button data-more-page="credits" type="button"><span>ℹ️</span><b data-i18n="nav_credits" style="font:inherit">Kredit</b></button>
       <button id="mobileLogoutBtn" type="button"><span>🚪</span><b data-i18n="logout" style="font:inherit">Keluar</b></button>
     </div>
@@ -728,7 +802,7 @@
   </form>
 </section>
 
-<script src="app.js?v=36" defer></script>
+<script src="app.js?v=44" defer></script>
 <button class="help-fab" id="helpFab" type="button" title="Bantuan Cepat" aria-label="Bantuan Cepat" data-i18n-title="help_title">?</button>
 <div class="help-panel" id="helpPanel" role="dialog" aria-label="Bantuan Cepat">
   <div class="help-head">

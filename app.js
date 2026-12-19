@@ -32,7 +32,7 @@
       menu_store: 'MENU TOKO', nav_pos: 'Kasir', nav_dashboard: 'Ringkasan', nav_products: 'Produk & jasa',
       nav_inventory: 'Manajemen stok', nav_customers: 'Pelanggan & hewan', nav_bookings: 'Booking layanan',
       nav_transactions: 'Riwayat transaksi', nav_finance: 'Keuangan', nav_reports: 'Laporan laba',
-      nav_users: 'Pengguna', nav_settings: 'Pengaturan', nav_credits: 'Kredit',
+      nav_users: 'Pengguna', nav_settings: 'Pengaturan', nav_guide: 'Panduan', nav_credits: 'Kredit',
       nav_home: 'Utama', nav_prod_short: 'Produk', nav_rep_short: 'Laporan', nav_more: 'Lainnya',
       nav_more_title: 'Menu lainnya', nav_inv_short: 'Stok', nav_cust_short: 'Pelanggan',
       nav_book_short: 'Booking', nav_txn_short: 'Riwayat', nav_users_short: 'Tim & Akses',
@@ -46,6 +46,16 @@
       pos_discount: '🏷️ Tambahkan diskon', pos_discount_set: '+ Atur', pos_subtotal: 'Subtotal',
       pos_tax: 'Pajak / biaya layanan', pos_total: 'Total pembayaran',
       pos_checkout: 'Lanjut ke pembayaran →', pos_openbill: 'Simpan Open Bill',
+      pos_hold: 'Tunda', pos_held_btn: 'Tertunda ({n})',
+      hold_title: 'Tunda transaksi', hold_prompt_msg: 'Tambahkan label atau catatan opsional (misal nama pelanggan/meja).',
+      hold_label_ph: 'Contoh: Meja 2 / Budi', hold_saved_toast: 'Transaksi ditunda',
+      hold_list_title: 'Transaksi tertunda', hold_empty: 'Belum ada transaksi tertunda.',
+      hold_recall: 'Panggil', hold_delete: 'Hapus',
+      hold_recalled_toast: 'Transaksi tertunda dimuat ke keranjang',
+      hold_deleted_toast: 'Transaksi tertunda dihapus',
+      hold_replace_title: 'Ganti keranjang saat ini?',
+      hold_replace_msg: 'Keranjang saat ini berisi item. Panggil transaksi tertunda ini dan ganti isi keranjang?',
+      hold_no_label: 'Tanpa label', hold_items_lbl: '{n} item',
       pos_autosave: 'Data transaksi tersimpan otomatis di perangkat ini', pos_fab_view: 'Lihat keranjang',
       pos_tip: '💡 Tips: scan arah barcode untuk memasukkan produk lebih cepat atau klik kartu produk untuk menambahkan ke pesanan.',
       pos_openbill_btn: 'Open bill →',
@@ -72,7 +82,7 @@
       opt_all_status: 'Semua status', opt_active: 'Aktif', opt_inactive: 'Nonaktif',
       prod_cost_tip: 'Harga grosir & HPP: Perubahan HPP otomatis memperbarui perhitungan laba kotor di laporan.',
       inv_sub: 'Pantau jumlah barang dan catat setiap pergerakan stok',
-      btn_opname: '📋 Stock opname', btn_stock_move: '+ Catat stok', btn_start_opname: 'Mulai opname',
+      btn_opname: '📋 Stock opname', btn_split_stock: '📦 Pecah stok', btn_stock_move: '+ Catat stok', btn_start_opname: 'Mulai opname',
       inv_log_title: 'Pergerakan stok terakhir', inv_log_sub: 'Riwayat barang masuk, penjualan, dan penyesuaian',
       inv_tip: 'Stock opname: Sesuaikan jumlah fisik di rak dengan catatan sistem secara berkala.',
       cust_sub: 'Kenali pelanggan dan sahabat bulunya agar layanan terasa personal',
@@ -98,10 +108,17 @@
       set_title: 'Pengaturan toko', set_sub: 'Sesuaikan identitas toko, struk, pembayaran, dan cadangan data',
       set_tab_profile: 'Profil toko', set_tab_receipt: 'Struk & printer', set_tab_payments: 'Metode pembayaran',
       set_tab_categories: 'Kategori & satuan', set_tab_backup: 'Backup data', set_tab_appearance: 'Tampilan aplikasi',
+      guide_title: 'Panduan Penggunaan Aplikasi',
+      guide_sub: 'Panduan operasional harian, alur kerja, dan solusi cepat',
+      guide_search_ph: 'Cari panduan atau fitur... (mis. shift, printer, expired)',
       cred_sub: 'Informasi pengembang, tautan resmi, dan spesifikasi aplikasi',
       cred_desc: 'Aplikasi kasir Pet Shop & Grooming berbasis PWA yang ringan untuk transaksi cepat, manajemen stok, pelanggan, dan cetak struk thermal.',
       cred_sw_lbl: 'Status SW:', cred_links: 'Tautan Resmi', btn_open: 'Buka ↗', btn_copy_link: 'Salin Link',
       cred_storage: 'Penyimpanan Data', cred_printer: 'Dukungan Printer',
+      th_batch: 'BATCH', th_expiry: 'KEDALUWARSA',
+      dash_exp_title: 'Segera kedaluwarsa', dash_exp_sub: 'Produk kedaluwarsa atau tersisa ≤ 30 hari',
+      inv_exp_title: 'Pemantauan kedaluwarsa', inv_exp_sub: 'Produk dengan tanggal kedaluwarsa ≤ 30 hari atau sudah kedaluwarsa',
+      exp_filter_soon: 'Segera kedaluwarsa (≤30h)', exp_filter_expired: 'Kedaluwarsa',
       btn_save: 'Simpan', btn_cancel: 'Batal', btn_delete: 'Hapus', btn_edit: 'Edit',
       btn_add: 'Tambah', btn_search: 'Cari', btn_export: 'Ekspor', btn_import: 'Impor', btn_close: 'Tutup',
       setup_title: 'Siapkan aplikasi kasir', setup_desc: 'Tentukan nama aplikasi dan buat akun Admin untuk memulai.',
@@ -119,7 +136,7 @@
       menu_store: 'STORE MENU', nav_pos: 'Cashier', nav_dashboard: 'Dashboard', nav_products: 'Products & services',
       nav_inventory: 'Inventory', nav_customers: 'Customers & pets', nav_bookings: 'Bookings',
       nav_transactions: 'Transactions', nav_finance: 'Finance', nav_reports: 'Profit reports',
-      nav_users: 'Users', nav_settings: 'Settings', nav_credits: 'Credits',
+      nav_users: 'Users', nav_settings: 'Settings', nav_guide: 'Guide', nav_credits: 'Credits',
       nav_home: 'Home', nav_prod_short: 'Products', nav_rep_short: 'Reports', nav_more: 'More',
       nav_more_title: 'More menu', nav_inv_short: 'Stock', nav_cust_short: 'Customers',
       nav_book_short: 'Booking', nav_txn_short: 'History', nav_users_short: 'Team & Access',
@@ -133,6 +150,16 @@
       pos_discount: '🏷️ Add discount', pos_discount_set: '+ Set', pos_subtotal: 'Subtotal',
       pos_tax: 'Tax / service fee', pos_total: 'Total payment',
       pos_checkout: 'Proceed to payment →', pos_openbill: 'Save Open Bill',
+      pos_hold: 'Hold', pos_held_btn: 'Held ({n})',
+      hold_title: 'Hold transaction', hold_prompt_msg: 'Add an optional label or note (e.g. customer/table name).',
+      hold_label_ph: 'e.g. Table 2 / Alex', hold_saved_toast: 'Transaction held',
+      hold_list_title: 'Held transactions', hold_empty: 'No held transactions yet.',
+      hold_recall: 'Recall', hold_delete: 'Delete',
+      hold_recalled_toast: 'Held transaction loaded to cart',
+      hold_deleted_toast: 'Held transaction deleted',
+      hold_replace_title: 'Replace current cart?',
+      hold_replace_msg: 'The current cart has items. Recall this held transaction and replace the cart?',
+      hold_no_label: 'No label', hold_items_lbl: '{n} item',
       pos_autosave: 'Transaction data is saved automatically on this device', pos_fab_view: 'View cart',
       pos_tip: '💡 Tip: scan a barcode to add products faster or click a product card to add it to the order.',
       pos_openbill_btn: 'Open bills →',
@@ -159,7 +186,7 @@
       opt_all_status: 'All statuses', opt_active: 'Active', opt_inactive: 'Inactive',
       prod_cost_tip: 'Wholesale price & COGS: Updating COGS automatically updates gross profit calculations in reports.',
       inv_sub: 'Monitor item quantities and record every stock movement',
-      btn_opname: '📋 Stock opname', btn_stock_move: '+ Record stock', btn_start_opname: 'Start opname',
+      btn_opname: '📋 Stock opname', btn_split_stock: '📦 Split stock', btn_stock_move: '+ Record stock', btn_start_opname: 'Start opname',
       inv_log_title: 'Recent stock movements', inv_log_sub: 'History of stock in, sales, and adjustments',
       inv_tip: 'Stock opname: Periodically match physical shelf counts with system records.',
       cust_sub: 'Know your customers and their furry friends for personalized service',
@@ -185,10 +212,17 @@
       set_title: 'Store settings', set_sub: 'Customize store identity, receipts, payments, and data backups',
       set_tab_profile: 'Store profile', set_tab_receipt: 'Receipt & printer', set_tab_payments: 'Payment methods',
       set_tab_categories: 'Categories & units', set_tab_backup: 'Data backup', set_tab_appearance: 'App appearance',
+      guide_title: 'App User Guide',
+      guide_sub: 'Daily operations guide, workflows, and quick solutions',
+      guide_search_ph: 'Search guides or features... (e.g. shift, printer, expired)',
       cred_sub: 'Developer info, official links, and app specifications',
       cred_desc: 'A lightweight PWA-based Pet Shop & Grooming POS app for fast checkout, stock management, customers, and thermal receipt printing.',
       cred_sw_lbl: 'SW Status:', cred_links: 'Official Links', btn_open: 'Open ↗', btn_copy_link: 'Copy Link',
       cred_storage: 'Data Storage', cred_printer: 'Printer Support',
+      th_batch: 'BATCH', th_expiry: 'EXPIRY',
+      dash_exp_title: 'Expiring soon', dash_exp_sub: 'Expired products or ≤ 30 days remaining',
+      inv_exp_title: 'Expiry monitoring', inv_exp_sub: 'Products expiring within 30 days or already expired',
+      exp_filter_soon: 'Expiring soon (≤30d)', exp_filter_expired: 'Expired',
       btn_save: 'Save', btn_cancel: 'Cancel', btn_delete: 'Delete', btn_edit: 'Edit',
       btn_add: 'Add', btn_search: 'Search', btn_export: 'Export', btn_import: 'Import', btn_close: 'Close',
       setup_title: 'Set up your POS app', setup_desc: 'Set your app name and create an Admin account to get started.',
@@ -217,9 +251,39 @@
     'Habis': 'Out of stock', 'Rendah': 'Low',
     'Jasa': 'Service', 'Gramasi': 'By weight', 'Produk fisik': 'Physical product',
     'Tunai': 'Cash', 'Hutang': 'Debt', 'Kasir': 'Cashier',
-    'Masuk': 'In', 'Penjualan': 'Sale', 'Batal': 'Void'
+    'Masuk': 'In', 'Penjualan': 'Sale', 'Batal': 'Void',
+    'Pecah stok (+)': 'Split stock (+)', 'Pecah stok (-)': 'Split stock (-)'
   };
   const trStatus = v => (getLang() === 'en' ? (STATUS_EN[v] ?? v) : v);
+
+  function getExpiryInfo(p) {
+    if (!p || p.service || !p.expiryDate) return null;
+    const parts = String(p.expiryDate).slice(0, 10).split('-').map(Number);
+    if (parts.length !== 3 || parts.some(n => !Number.isFinite(n))) return null;
+    const exp = new Date(parts[0], parts[1] - 1, parts[2]);
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const days = Math.round((exp - today) / 86400000);
+    if (days < 0) return { status: 'expired', days, cls: 'red', dateText: fmtDate(exp), label: tr('Kedaluwarsa', 'Expired') };
+    if (days <= 30) {
+      const unit = getLang() === 'en' ? 'd' : 'h';
+      const label = days === 0 ? tr('Hari ini', 'Today') : `${tr('Exp', 'Exp')} ${days}${unit}`;
+      return { status: 'soon', days, cls: 'peach', dateText: fmtDate(exp), label };
+    }
+    return { status: 'ok', days, cls: '', dateText: fmtDate(exp), label: fmtDate(exp) };
+  }
+  function expiryBadge(p) {
+    const info = getExpiryInfo(p);
+    if (!info || info.status === 'ok') return '';
+    return `<span class="badge ${info.cls}" title="${esc(info.dateText)}">${esc(info.label)}</span>`;
+  }
+  function getExpiringProducts() {
+    return db.products
+      .filter(p => p.active && !p.service && p.expiryDate)
+      .map(p => ({ p, info: getExpiryInfo(p) }))
+      .filter(x => x.info && x.info.status !== 'ok')
+      .sort((a, b) => a.info.days - b.info.days);
+  }
 
   function toast(msg, isError = false) {
     const t = $('#toast');
@@ -366,6 +430,7 @@
       openBills: [
         { id: 'OB-101', createdAt: iso(-25), customerId: 'c1', customerName: 'Mochi · Nadia Putri', items: [{ id: 'p1', qty: 2 }, { id: 'p6', qty: 1 }], discount: 0, tax: 0, total: 175000 }
       ],
+      heldBills: [],
       debts: [
         { id: 'DB-101', txnId: 'TRX-031190', customerId: 'c1', customerName: 'Nadia Putri', totalBill: 420000, paid: 200000, remaining: 220000, createdAt: iso(-2880), payments: [] },
         { id: 'DB-102', txnId: 'TRX-031172', customerId: 'c2', customerName: 'Bima Santoso', totalBill: 680000, paid: 480000, remaining: 200000, createdAt: iso(-4320), payments: [] }
@@ -402,7 +467,9 @@
         lastAutoBackup: ''
       },
       cashierPermissions: { ...DEFAULT_PERMS },
-      categories: [...DEFAULT_CATEGORIES]
+      categories: [...DEFAULT_CATEGORIES],
+      currentShift: null,
+      shiftHistory: []
     };
   }
   function makeEmptySeed() {
@@ -419,6 +486,7 @@
       stockMoves: [],
       bookings: [],
       openBills: [],
+      heldBills: [],
       debts: [],
       expenses: [],
       store: { ...seed.store, name: '', brand: '', phone: '', address: '' },
@@ -444,12 +512,15 @@
     },
     cashierPermissions: { ...DEFAULT_PERMS, ...(db.cashierPermissions || {}) },
     openBills: Array.isArray(db.openBills) ? db.openBills : [],
+    heldBills: Array.isArray(db.heldBills) ? db.heldBills : [],
     debts: Array.isArray(db.debts) ? db.debts : [],
     expenses: Array.isArray(db.expenses) ? db.expenses : [],
     stockMoves: Array.isArray(db.stockMoves) ? db.stockMoves : [],
     bookings: Array.isArray(db.bookings) ? db.bookings : [],
     users: Array.isArray(db.users) ? db.users : [],
-    categories: Array.isArray(db.categories) && db.categories.length ? db.categories : [...DEFAULT_CATEGORIES]
+    categories: Array.isArray(db.categories) && db.categories.length ? db.categories : [...DEFAULT_CATEGORIES],
+    currentShift: db.currentShift && typeof db.currentShift === 'object' && db.currentShift.status === 'open' ? db.currentShift : null,
+    shiftHistory: Array.isArray(db.shiftHistory) ? db.shiftHistory : []
   };
   if (db.store.name === 'Ramah Petshop') db.store.name = 'Pet Shop';
   if (String(db.store.brand || '').trim().toLowerCase() === 'ramah') db.store.brand = '';
@@ -536,9 +607,7 @@
       const meta = document.querySelector(`meta[name="${name}"]`);
       if (meta) meta.setAttribute('content', b);
     });
-    const dot = $('#storeDot');
-    dot.classList.toggle('closed', !db.store.isOpen);
-    $('#storeStatusText').textContent = (db.store.isOpen ? tr('store_open') : tr('store_closed')) + (db.store.openHours || '09.00–21.00');
+    if (typeof updateShiftUI === 'function') updateShiftUI();
 
     if (cachedLogo === null) {
       try { cachedLogo = (await getProductImage('app_logo')) || ''; }
@@ -571,7 +640,7 @@
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-pressed', String(active));
     });
-    if ($('#storeStatusText')) $('#storeStatusText').textContent = (db.store.isOpen ? tr('store_open') : tr('store_closed')) + (db.store.openHours || '09.00–21.00');
+    if (typeof updateShiftUI === 'function') updateShiftUI();
     if (document.body.classList.contains('logged-out')) {
       const isSetup = !db.users.length;
       if ($('#loginTitle')) $('#loginTitle').textContent = tr(isSetup ? 'setup_title' : 'login_title');
@@ -748,7 +817,7 @@
   $('#mobileLogoutBtn').onclick = () => { $('#mobileMoreBackdrop').classList.remove('show'); doLogout(); };
 
   // Navigation
-  const VALID_PAGES = ['pos', 'dashboard', 'products', 'inventory', 'customers', 'bookings', 'transactions', 'finance', 'reports', 'users', 'settings', 'credits'];
+  const VALID_PAGES = ['pos', 'dashboard', 'products', 'inventory', 'customers', 'bookings', 'transactions', 'finance', 'reports', 'users', 'settings', 'guide', 'credits'];
   let activeFinanceTab = 'all';
   let activeSettingsTab = 'profile';
   let selectedBookingDay = '';
@@ -889,25 +958,275 @@
     });
   }
 
-  // Store status toggle
+  // Combined Store Status & Shift modal
   function toggleStoreStatus() {
+    let nextOpen = Boolean(db.store.isOpen);
+    const activeShift = db.currentShift?.status === 'open' ? db.currentShift : null;
     modal(`
-      <h2>Status operasional toko</h2>
-      <label class="field"><span>Jam buka / keterangan</span><input id="stHours" value="${esc(db.store.openHours)}"></label>
-      <label class="toggle-row"><span>Toko sedang buka</span><label class="switch"><input id="stOpen" type="checkbox" ${db.store.isOpen ? 'checked' : ''}><span class="slider"></span></label></label>
-      <div class="modal-actions"><button class="outline-btn" data-close>Batal</button><button class="primary-btn" id="saveStBtn">Simpan</button></div>
+      <h2>${tr('Status Operasional & Shift', 'Store & Shift Status')}</h2>
+      <div class="field" style="margin-bottom:12px">
+        <span>${tr('Status toko', 'Store status')}</span>
+        <div class="store-seg" role="group" aria-label="${tr('Status toko', 'Store status')}">
+          <button class="store-seg-btn ${nextOpen ? 'active open' : ''}" type="button" data-store-open="1" aria-pressed="${nextOpen}">
+            <span class="store-dot"></span><span>${tr('Buka', 'Open')}</span>
+          </button>
+          <button class="store-seg-btn ${!nextOpen ? 'active closed' : ''}" type="button" data-store-open="0" aria-pressed="${!nextOpen}">
+            <span class="store-dot closed"></span><span>${tr('Tutup', 'Closed')}</span>
+          </button>
+        </div>
+      </div>
+      <label class="field"><span>${tr('Jam buka / keterangan', 'Opening hours / note')}</span><input id="stHours" value="${esc(db.store.openHours)}"></label>
+      <div class="modal-shift-box">
+        <div class="modal-shift-head">
+          <div>
+            <b>${tr('Shift Kasir', 'Cashier Shift')}</b>
+            <small>${activeShift
+              ? `${tr('Dibuka', 'Opened')}: ${esc(fmtTime(activeShift.openedAt))} · ${esc(activeShift.openedBy || 'Admin')} · ${fmt(activeShift.openingCash)}`
+              : tr('Belum ada shift aktif', 'No active shift')}</small>
+          </div>
+          <span class="badge ${activeShift ? '' : 'peach'}">${activeShift ? tr('Aktif', 'Active') : tr('Tutup', 'Closed')}</span>
+        </div>
+        <button class="outline-btn" id="modalShiftActionBtn" type="button" style="width:100%;justify-content:center">
+          ${activeShift ? tr('Tutup Shift (Z-Report)', 'Close Shift (Z-Report)') : tr('Buka Shift', 'Open Shift')}
+        </button>
+      </div>
+      <div class="modal-actions">
+        <button class="outline-btn" type="button" data-close>${tr('Batal', 'Cancel')}</button>
+        <button class="primary-btn" type="button" id="saveStBtn">${tr('Simpan', 'Save')}</button>
+      </div>
     `);
+    $$('[data-store-open]').forEach(btn => {
+      btn.onclick = () => {
+        nextOpen = btn.dataset.storeOpen === '1';
+        $$('[data-store-open]').forEach(b => {
+          const isOpenBtn = b.dataset.storeOpen === '1';
+          const isActive = isOpenBtn === nextOpen;
+          b.classList.toggle('active', isActive);
+          b.classList.toggle('open', isActive && isOpenBtn);
+          b.classList.toggle('closed', isActive && !isOpenBtn);
+          b.setAttribute('aria-pressed', String(isActive));
+        });
+      };
+    });
+    $('#modalShiftActionBtn').onclick = openShiftModal;
     $('#saveStBtn').onclick = () => {
       db.store.openHours = $('#stHours').value.trim() || 'sampai 21.00';
-      db.store.isOpen = $('#stOpen').checked;
+      db.store.isOpen = nextOpen;
       save();
       applyBrand();
+      updateShiftUI();
       closeModal();
-      toast('Status toko diperbarui');
+      toast(tr('Status toko diperbarui', 'Store status updated'));
     };
   }
   $('#storeStatusBtn').onclick = toggleStoreStatus;
   $('#mStoreStatusBtn').onclick = toggleStoreStatus;
+
+  // Buka / Tutup Kasir (Shift)
+  function getShortOpenHours(raw) {
+    const s = String(raw || '').trim();
+    const matches = s.match(/\d{1,2}[.:]\d{2}/g);
+    if (matches && matches.length) return matches[matches.length - 1];
+    return s.length > 10 ? s.slice(0, 10) : s;
+  }
+  function updateShiftUI() {
+    const storeOpen = Boolean(db.store.isOpen);
+    const shiftOpen = db.currentShift?.status === 'open';
+    const rawHours = db.store.openHours || '09.00–21.00';
+    const shortHours = getShortOpenHours(rawHours);
+
+    let dotCls = 'store-dot';
+    let label = '';
+    let tooltip = '';
+    if (!storeOpen) {
+      dotCls = 'store-dot closed';
+      label = tr('Tutup', 'Closed');
+      tooltip = `${tr('Toko tutup', 'Store closed')} · ${rawHours}`;
+    } else if (shiftOpen) {
+      dotCls = 'store-dot';
+      label = shortHours ? `${tr('Buka', 'Open')} · ${shortHours}` : tr('Buka', 'Open');
+      tooltip = `${tr('Toko buka', 'Store open')} · ${rawHours} | ${tr('Shift aktif', 'Shift open')}: ${fmtDateTime(db.currentShift.openedAt)} (${db.currentShift.openedBy || 'Admin'})`;
+    } else {
+      dotCls = 'store-dot warn';
+      label = tr('Buka · Shift tutup', 'Open · Shift off');
+      tooltip = `${tr('Toko buka', 'Store open')} · ${rawHours} | ${tr('Shift belum aktif', 'Shift not active')}`;
+    }
+
+    const btn = $('#storeStatusBtn');
+    const dot = $('#storeDot');
+    const txt = $('#storeStatusText');
+    const mBtn = $('#mStoreStatusBtn');
+    const mDot = $('#mStoreDot');
+    if (dot) dot.className = dotCls;
+    if (txt) txt.textContent = label;
+    if (btn) btn.title = tooltip;
+    if (mDot) mDot.className = `${dotCls} m-status-dot`;
+    if (mBtn) mBtn.title = tooltip;
+  }
+  function getShiftSummary(shift) {
+    const startMs = new Date(shift.openedAt).getTime();
+    const txns = db.transactions.filter(t => t.status !== 'Dibatalkan' && new Date(t.date).getTime() >= startMs);
+    let cashTotal = 0, nonCashTotal = 0;
+    txns.forEach(t => {
+      const amt = Number(t.total) || 0;
+      if (t.payment === 'Tunai') cashTotal += amt;
+      else nonCashTotal += amt;
+    });
+    const openingCash = Number(shift.openingCash) || 0;
+    return {
+      txnCount: txns.length,
+      cashTotal,
+      nonCashTotal,
+      openingCash,
+      expectedCash: openingCash + cashTotal
+    };
+  }
+  function openShiftModal() {
+    const active = db.currentShift?.status === 'open' ? db.currentShift : null;
+    if (!active) {
+      modal(`
+        <h2>${tr('Buka Shift Kasir', 'Open Cashier Shift')}</h2>
+        <p class="muted" style="margin:-6px 0 14px;font-size:13px">${tr('Masukkan modal awal kas di laci sebelum mulai transaksi.', 'Enter the opening cash in the drawer before starting transactions.')}</p>
+        <label class="field"><span>${tr('Modal awal (Rp)', 'Opening cash (Rp)')}</span><input id="shiftOpeningCash" type="number" min="0" step="1000" value="0" inputmode="numeric"></label>
+        <div class="modal-actions">
+          <button class="outline-btn" type="button" data-close>${tr('Batal', 'Cancel')}</button>
+          <button class="primary-btn" type="button" id="confirmOpenShiftBtn">${tr('Buka Shift', 'Open Shift')}</button>
+        </div>
+      `);
+      setTimeout(() => { const el = $('#shiftOpeningCash'); if (el) { el.focus(); el.select(); } }, 30);
+      $('#confirmOpenShiftBtn').onclick = () => {
+        const openingCash = Math.max(0, Math.round(Number($('#shiftOpeningCash').value) || 0));
+        db.currentShift = {
+          status: 'open',
+          openedAt: new Date().toISOString(),
+          openedBy: currentUser?.name || 'Admin',
+          openingCash
+        };
+        save();
+        updateShiftUI();
+        renderDashboard();
+        closeModal();
+        toast(tr(`Shift dibuka · Modal ${fmt(openingCash)}`, `Shift opened · Float ${fmt(openingCash)}`));
+      };
+      return;
+    }
+
+    const sum = getShiftSummary(active);
+    modal(`
+      <h2>${tr('Tutup Shift Kasir', 'Close Cashier Shift')}</h2>
+      <p class="muted" style="margin:-6px 0 10px;font-size:12px">${tr('Dibuka', 'Opened')}: ${esc(fmtDateTime(active.openedAt))} · ${esc(active.openedBy || 'Admin')}</p>
+      <div class="shift-summary-grid">
+        <div class="shift-stat"><small>${tr('Modal awal', 'Opening cash')}</small><b>${fmt(sum.openingCash)}</b></div>
+        <div class="shift-stat"><small>${tr('Jumlah transaksi', 'Transactions')}</small><b>${sum.txnCount}</b></div>
+        <div class="shift-stat"><small>${tr('Total tunai', 'Total cash')}</small><b>${fmt(sum.cashTotal)}</b></div>
+        <div class="shift-stat"><small>${tr('Total non-tunai', 'Total non-cash')}</small><b>${fmt(sum.nonCashTotal)}</b></div>
+      </div>
+      <div class="shift-diff-box" style="margin-bottom:12px">
+        <span>${tr('Kas seharusnya', 'Expected cash')}</span>
+        <b>${fmt(sum.expectedCash)}</b>
+      </div>
+      <label class="field"><span>${tr('Kas fisik di laci (Rp)', 'Actual cash in drawer (Rp)')}</span><input id="shiftActualCash" type="number" min="0" step="1000" value="${sum.expectedCash}" inputmode="numeric"></label>
+      <div class="shift-diff-box">
+        <span>${tr('Selisih kas', 'Cash difference')}</span>
+        <b id="shiftDiffText">${fmt(0)} (${tr('Pas', 'Balanced')})</b>
+      </div>
+      <div class="modal-actions">
+        <button class="outline-btn" type="button" data-close>${tr('Batal', 'Cancel')}</button>
+        <button class="primary-btn" type="button" id="confirmCloseShiftBtn">${tr('Tutup Shift', 'Close Shift')}</button>
+      </div>
+    `);
+    const updateDiff = () => {
+      const actual = Math.max(0, Math.round(Number($('#shiftActualCash').value) || 0));
+      const diff = actual - sum.expectedCash;
+      const el = $('#shiftDiffText');
+      if (!el) return;
+      el.className = diff === 0 ? '' : (diff > 0 ? 'shift-diff-pos' : 'shift-diff-neg');
+      const label = diff === 0 ? tr('Pas', 'Balanced') : (diff > 0 ? tr('Lebih', 'Over') : tr('Kurang', 'Short'));
+      el.textContent = `${diff > 0 ? '+' : ''}${fmt(diff)} (${label})`;
+    };
+    $('#shiftActualCash').oninput = updateDiff;
+    setTimeout(() => { const el = $('#shiftActualCash'); if (el) { el.focus(); el.select(); } }, 30);
+    $('#confirmCloseShiftBtn').onclick = () => {
+      const actualCash = Math.max(0, Math.round(Number($('#shiftActualCash').value) || 0));
+      const diff = actualCash - sum.expectedCash;
+      if (!Array.isArray(db.shiftHistory)) db.shiftHistory = [];
+      const record = {
+        status: 'closed',
+        openedAt: active.openedAt,
+        openedBy: active.openedBy || 'Admin',
+        openingCash: sum.openingCash,
+        closedAt: new Date().toISOString(),
+        closedBy: currentUser?.name || 'Admin',
+        txnCount: sum.txnCount,
+        cashTotal: sum.cashTotal,
+        nonCashTotal: sum.nonCashTotal,
+        expectedCash: sum.expectedCash,
+        actualCash,
+        diff
+      };
+      db.shiftHistory.unshift(record);
+      db.currentShift = null;
+      save();
+      updateShiftUI();
+      renderDashboard();
+      toast(tr('Shift ditutup & disimpan', 'Shift closed & saved'));
+      showZReport(record);
+    };
+  }
+  function renderShiftHistory() {
+    const list = Array.isArray(db.shiftHistory) ? db.shiftHistory.slice(0, 10) : [];
+    const badge = $('#shiftHistoryBadge');
+    if (badge) badge.textContent = `${(db.shiftHistory || []).length} shift`;
+    const rowsEl = $('#shiftHistoryRows');
+    if (rowsEl) {
+      rowsEl.innerHTML = list.map((s, idx) => {
+        const diff = Number(s.diff) || 0;
+        const diffCls = diff === 0 ? 'gray' : (diff > 0 ? '' : 'red');
+        const diffLabel = diff === 0 ? fmt(0) : `${diff > 0 ? '+' : ''}${fmt(diff)}`;
+        return `
+          <tr>
+            <td><b>${esc(fmtDateTime(s.closedAt || s.openedAt))}</b><small style="display:block;color:var(--muted);font-size:11px">${tr('Buka', 'Open')}: ${esc(fmtTime(s.openedAt))}</small></td>
+            <td>${esc(s.closedBy || s.openedBy || 'Admin')}</td>
+            <td>${Number(s.txnCount) || 0}</td>
+            <td>${fmt(s.cashTotal)}<small style="display:block;color:var(--muted);font-size:11px">${tr('Non-tunai', 'Non-cash')}: ${fmt(s.nonCashTotal)}</small></td>
+            <td>${fmt(s.expectedCash)}</td>
+            <td>${fmt(s.actualCash)}</td>
+            <td><span class="badge ${diffCls}">${diffLabel}</span></td>
+            <td><button class="mini-btn" type="button" data-zreport-idx="${idx}">${tr('Cetak Z-Report', 'Print Z-Report')}</button></td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="8" class="muted">${tr('Belum ada riwayat shift', 'No shift history yet')}</td></tr>`;
+    }
+    const mobileEl = $('#shiftHistoryMobile');
+    if (mobileEl) {
+      mobileEl.innerHTML = list.map((s, idx) => {
+        const diff = Number(s.diff) || 0;
+        const diffCls = diff === 0 ? 'gray' : (diff > 0 ? '' : 'red');
+        const diffLabel = diff === 0 ? fmt(0) : `${diff > 0 ? '+' : ''}${fmt(diff)}`;
+        return `
+          <div class="m-card">
+            <div class="m-card-left">
+              <div>
+                <b>${esc(fmtDateTime(s.closedAt || s.openedAt))}</b>
+                <small style="display:block;color:var(--muted);font-size:11px">${esc(s.closedBy || s.openedBy || 'Admin')} · ${Number(s.txnCount) || 0} trx · ${tr('Fisik', 'Actual')} ${fmt(s.actualCash)}</small>
+              </div>
+            </div>
+            <div class="m-card-right" style="display:flex;align-items:center;gap:6px">
+              <span class="badge ${diffCls}">${diffLabel}</span>
+              <button class="mini-btn" type="button" data-zreport-idx="${idx}">Z-Report</button>
+            </div>
+          </div>
+        `;
+      }).join('') || `<div class="muted">${tr('Belum ada riwayat shift', 'No shift history yet')}</div>`;
+    }
+    $$('[data-zreport-idx]').forEach(btn => {
+      btn.onclick = () => {
+        const rec = db.shiftHistory?.[Number(btn.dataset.zreportIdx)];
+        if (rec) showZReport(rec);
+      };
+    });
+  }
+  updateShiftUI();
 
   // Profile modal
   function openProfile() {
@@ -962,7 +1281,7 @@
           <span class="art-pill">${esc(p.badge || p.category.slice(0, 4).toUpperCase())}</span>
         </div>
         <div class="product-name">${esc(p.name)}</div>
-        <div class="product-meta">${esc(p.sku || p.category)} · ${p.service ? tr('Jasa', 'Service') : `${tr('Stok', 'Stock')} ${p.stock}${p.weighted ? ' kg' : ''}`}</div>
+        <div class="product-meta">${esc(p.sku || p.category)} · ${p.service ? tr('Jasa', 'Service') : `${tr('Stok', 'Stock')} ${p.stock}${p.weighted ? ' kg' : ''}`}${!p.service && p.bulkUnit?.unitName ? ` · ${esc(p.bulkUnit.unitName)}` : ''}</div>
         <div class="product-foot">
           <span class="price">${fmt(p.price)}${p.weighted ? '/kg' : ''}</span>
           <span class="plus">＋</span>
@@ -982,17 +1301,32 @@
     });
   }
 
-  function addToCart(id, weight) {
+  function addToCart(id, weight, unitMode) {
     const p = db.products.find(x => x.id === id);
     if (!p) return false;
-    if (!p.service && !p.weighted && p.stock <= 0) { toast(tr('Stok produk habis', 'Product is out of stock')); return false; }
-    const inCart = db.cart.filter(x => x.id === id).reduce((s, x) => s + x.qty, 0);
-    if (!p.service && !p.weighted && inCart >= p.stock) { toast(tr('Jumlah melebihi stok', 'Quantity exceeds stock')); return false; }
+    const hasBulk = !p.service && p.bulkUnit && p.bulkUnit.unitName && Number(p.bulkUnit.qtyPerBulk) > 0 && Number(p.bulkUnit.bulkPrice) > 0;
+    if (!p.service && !p.weighted && Number(p.stock) <= 0) { toast(tr('Stok produk habis', 'Product is out of stock')); return false; }
+    if (hasBulk && weight == null && !unitMode) { openUnitPicker(p); return false; }
+    const inCartStock = db.cart.filter(x => x.id === id).reduce((s, x) => s + x.qty * (x.unitFactor || 1), 0);
+    if (unitMode === 'bulk' && hasBulk) {
+      const factor = Number(p.bulkUnit.qtyPerBulk);
+      if (inCartStock + factor > Number(p.stock) + 1e-9) {
+        toast(tr('Jumlah melebihi stok', 'Quantity exceeds stock'));
+        return false;
+      }
+      const existingBulk = db.cart.find(x => x.id === id && !x.weight && x.unitName === p.bulkUnit.unitName);
+      if (existingBulk) existingBulk.qty++;
+      else db.cart.push({ id, qty: 1, unitName: p.bulkUnit.unitName, unitFactor: factor, unitPrice: Number(p.bulkUnit.bulkPrice), note: '' });
+      save();
+      drawCart();
+      if (innerWidth <= 768) toast(`${p.name} (${p.bulkUnit.unitName}) ${tr('ditambahkan', 'added')}`);
+      return true;
+    }
+    if (!p.service && !p.weighted && inCartStock + 1 > Number(p.stock) + 1e-9) { toast(tr('Jumlah melebihi stok', 'Quantity exceeds stock')); return false; }
     if (p.weighted && weight == null) { openWeight(p); return false; }
     if (p.weighted) {
       const requestedWeight = Number(weight);
       const availableStock = Number(p.stock);
-      const currentWeight = db.cart.filter(x => x.id === id && x.weight).reduce((s, x) => s + x.qty, 0);
       if (!Number.isFinite(requestedWeight) || requestedWeight <= 0) {
         toast(tr('Masukkan berat valid', 'Enter a valid weight'));
         return false;
@@ -1005,13 +1339,13 @@
         toast(tr('Stok produk habis', 'Product is out of stock'));
         return false;
       }
-      if (currentWeight + requestedWeight > availableStock + 1e-9) {
-        const remainingGrams = Math.floor(Math.max(0, availableStock - currentWeight) * 1000 + 1e-9);
+      if (inCartStock + requestedWeight > availableStock + 1e-9) {
+        const remainingGrams = Math.floor(Math.max(0, availableStock - inCartStock) * 1000 + 1e-9);
         toast(tr(`Stok tersisa ${remainingGrams} gram`, `Remaining stock: ${remainingGrams} grams`));
         return false;
       }
     }
-    const existing = db.cart.find(x => x.id === id && !x.weight);
+    const existing = db.cart.find(x => x.id === id && !x.weight && !x.unitName);
     if (p.weighted) db.cart.push({ id, qty: Number(weight), weight: true, note: '' });
     else if (existing) existing.qty++;
     else db.cart.push({ id, qty: 1, note: '' });
@@ -1019,6 +1353,46 @@
     drawCart();
     if (innerWidth <= 768) toast(`${p.name} ${tr('ditambahkan', 'added')}`);
     return true;
+  }
+
+  function openUnitPicker(p) {
+    const bu = p.bulkUnit;
+    const inCartStock = db.cart.filter(x => x.id === p.id).reduce((s, x) => s + x.qty * (x.unitFactor || 1), 0);
+    const remaining = Math.max(0, +(Number(p.stock) - inCartStock).toFixed(3));
+    const canBase = remaining >= 1 - 1e-9 || p.weighted;
+    const canBulk = remaining + 1e-9 >= Number(bu.qtyPerBulk);
+    modal(`
+      <h2>${tr('Pilih satuan jual', 'Select sale unit')}</h2>
+      <p class="muted" style="font-size:12px">${esc(p.name)} · ${tr('Sisa stok', 'Remaining stock')}: <b>${remaining} ${esc(p.unit)}</b></p>
+      <div class="unit-picker-list">
+        <button class="unit-picker-btn" id="pickBaseUnit" type="button" ${canBase ? '' : 'disabled'}>
+          <div>
+            <b>${esc(p.unit)} (${tr('Satuan dasar', 'Base unit')})</b>
+            <small>${p.weighted ? tr('Jual berdasarkan gramasi / per kg', 'Sell by weight / per kg') : `1 ${esc(p.unit)}`}</small>
+          </div>
+          <span class="unit-picker-price">${fmt(p.price)}</span>
+        </button>
+        <button class="unit-picker-btn" id="pickBulkUnit" type="button" ${canBulk ? '' : 'disabled'}>
+          <div>
+            <b>${esc(bu.unitName)}</b>
+            <small>1 ${esc(bu.unitName)} = ${Number(bu.qtyPerBulk)} ${esc(p.unit)}${canBulk ? '' : ` · ${tr('Stok tidak cukup', 'Insufficient stock')}`}</small>
+          </div>
+          <span class="unit-picker-price">${fmt(bu.bulkPrice)}</span>
+        </button>
+      </div>
+      <div class="modal-actions"><button class="outline-btn" data-close type="button">${tr('btn_cancel')}</button></div>
+    `);
+    $('#pickBaseUnit').onclick = () => {
+      if (p.weighted) {
+        closeModal();
+        openWeight(p);
+      } else if (addToCart(p.id, null, 'base')) {
+        closeModal();
+      }
+    };
+    $('#pickBulkUnit').onclick = () => {
+      if (addToCart(p.id, null, 'bulk')) closeModal();
+    };
   }
 
   function openWeight(p) {
@@ -1043,8 +1417,8 @@
   const lineTotal = i => {
     const p = db.products.find(x => x.id === i.id);
     if (!p) return 0;
-    const price = i.customPrice ?? p.price;
-    return i.weight ? Math.round(price * i.qty) : price * i.qty;
+    const price = i.customPrice ?? i.unitPrice ?? p.price;
+    return Math.round(price * i.qty);
   };
   function totals() {
     const sub = db.cart.reduce((s, i) => s + lineTotal(i), 0);
@@ -1073,13 +1447,18 @@
     $('#cartItems').innerHTML = db.cart.length ? db.cart.map((i, idx) => {
       const p = db.products.find(x => x.id === i.id);
       if (!p) return '';
-      const unitPrice = i.customPrice ?? p.price;
+      const unitPrice = i.customPrice ?? i.unitPrice ?? p.price;
+      const itemSub = i.weight
+        ? `${Math.round(i.qty * 1000)}g · ${fmt(unitPrice)}/kg`
+        : (i.unitName
+          ? `${i.qty} ${esc(i.unitName)} × ${fmt(unitPrice)} (${+(i.qty * (i.unitFactor || 1)).toFixed(3)} ${esc(p.unit)})`
+          : `${i.qty} × ${fmt(unitPrice)}`);
       return `
         <div class="cart-item">
           <div class="cart-thumb" style="background:${p.color || '#eef3ee'}">${p.emoji || '🐾'}</div>
           <div class="cart-info">
-            <b>${esc(p.name)}</b>
-            <small>${i.weight ? `${Math.round(i.qty * 1000)}g · ${fmt(unitPrice)}/kg` : `${i.qty} × ${fmt(unitPrice)}`}</small>
+            <b>${esc(p.name)}${i.unitName ? ` <span class="badge" style="font-size:10px;padding:1px 6px">${esc(i.unitName)}</span>` : ''}</b>
+            <small>${itemSub}</small>
             <div class="qty-row">
               <button class="qty-btn" data-qty="${idx}" data-d="-1" type="button">−</button>
               <span class="qty-val">${i.weight ? Math.round(i.qty * 1000) + 'g' : i.qty}</span>
@@ -1109,7 +1488,17 @@
         }
         i.qty = nextWeight;
       }
-      else i.qty += d;
+      else {
+        const p = db.products.find(x => x.id === i.id);
+        if (d > 0 && p && !p.service) {
+          const factor = i.unitFactor || 1;
+          const inCartStock = db.cart.filter(x => x.id === i.id).reduce((s, x) => s + x.qty * (x.unitFactor || 1), 0);
+          if (inCartStock + d * factor > Number(p.stock) + 1e-9) {
+            return toast(tr('Jumlah melebihi stok', 'Quantity exceeds stock'));
+          }
+        }
+        i.qty += d;
+      }
       if (i.qty <= 0) db.cart.splice(+b.dataset.qty, 1);
       save();
       drawCart();
@@ -1122,6 +1511,15 @@
 
     const isPos = $('.page.active')?.id === 'page-pos';
     $('#cartFab').classList.toggle('hidden', !db.cart.length || !isPos || $('#cartPanel').classList.contains('mobile-open'));
+
+    const holdBtn = $('#holdBillBtn');
+    if (holdBtn) holdBtn.disabled = !db.cart.length;
+    const heldBtn = $('#heldBillsBtn');
+    if (heldBtn) {
+      const heldCount = Array.isArray(db.heldBills) ? db.heldBills.length : 0;
+      heldBtn.textContent = tr('pos_held_btn').replace('{n}', heldCount);
+      heldBtn.classList.toggle('has-items', heldCount > 0);
+    }
 
     // Update top today badge (local date)
     const todayStr = toDateInputValue(new Date());
@@ -1204,6 +1602,106 @@
   $('#cartFab').onclick = () => { $('#cartPanel').classList.add('mobile-open'); $('#cartFab').classList.add('hidden'); };
   $('#closeCart').onclick = () => { $('#cartPanel').classList.remove('mobile-open'); $('#cartFab').classList.toggle('hidden', !db.cart.length); };
   $('#openBillsQuickBtn').onclick = () => navTo('finance');
+
+  function calcHeldBillTotal(hb) {
+    const items = Array.isArray(hb.items) ? hb.items : [];
+    const sub = items.reduce((s, i) => s + lineTotal(i), 0);
+    const disc = Math.min(Math.max(0, Number(hb.discount || 0)), sub);
+    return { sub, disc, total: Math.max(0, sub - disc) };
+  }
+
+  function openHeldBillsModal() {
+    const list = Array.isArray(db.heldBills) ? db.heldBills : [];
+    const rowsHtml = list.length ? list.map(hb => {
+      const cust = hb.customerId ? db.customers.find(c => c.id === hb.customerId) : null;
+      const items = Array.isArray(hb.items) ? hb.items : [];
+      const itemCount = items.reduce((s, i) => s + (i.weight ? 1 : Number(i.qty || 0)), 0);
+      const { disc, total } = calcHeldBillTotal(hb);
+      const title = hb.label || cust?.name || tr('hold_no_label');
+      const subParts = [fmtTime(hb.createdAt), tr('hold_items_lbl').replace('{n}', itemCount)];
+      if (cust && hb.label) subParts.push(cust.name);
+      if (disc > 0) subParts.push(`-${fmt(disc)}`);
+      return `
+        <div class="held-bill-row">
+          <div class="held-bill-meta">
+            <b>${esc(title)}</b>
+            <small>${esc(subParts.join(' · '))}</small>
+            <span class="held-bill-total">${fmt(total)}</span>
+          </div>
+          <div class="held-bill-actions">
+            <button class="primary-btn" data-recall-hb="${esc(hb.id)}" type="button">${tr('hold_recall')}</button>
+            <button class="outline-btn danger-text" data-del-hb="${esc(hb.id)}" type="button">${tr('hold_delete')}</button>
+          </div>
+        </div>`;
+    }).join('') : `<div class="muted held-bill-empty">${tr('hold_empty')}</div>`;
+
+    modal(`
+      <h2>${tr('hold_list_title')} (${list.length})</h2>
+      <div class="held-bills-list">${rowsHtml}</div>
+      <div class="modal-actions"><button class="outline-btn" data-close type="button">${tr('btn_close')}</button></div>
+    `);
+
+    $$('[data-recall-hb]').forEach(btn => btn.onclick = async () => {
+      const idx = db.heldBills.findIndex(x => x.id === btn.dataset.recallHb);
+      if (idx < 0) return;
+      if (db.cart.length) {
+        const ok = await uiConfirm({
+          title: tr('hold_replace_title'),
+          message: tr('hold_replace_msg'),
+          confirmText: tr('hold_recall')
+        });
+        if (!ok) return;
+      }
+      const hb = db.heldBills[idx];
+      db.cart = (Array.isArray(hb.items) ? hb.items : []).map(i => ({ ...i }));
+      db.discount = Math.max(0, Number(hb.discount || 0));
+      db.tax = 0;
+      db.heldBills.splice(idx, 1);
+      save();
+      drawCart();
+      $('#saleCustomer').value = hb.customerId || '';
+      closeModal();
+      toast(tr('hold_recalled_toast'));
+    });
+
+    $$('[data-del-hb]').forEach(btn => btn.onclick = () => {
+      db.heldBills = db.heldBills.filter(x => x.id !== btn.dataset.delHb);
+      save();
+      drawCart();
+      openHeldBillsModal();
+      toast(tr('hold_deleted_toast'));
+    });
+  }
+
+  if ($('#heldBillsBtn')) $('#heldBillsBtn').onclick = openHeldBillsModal;
+
+  if ($('#holdBillBtn')) $('#holdBillBtn').onclick = async () => {
+    if (!db.cart.length) return toast(tr('Keranjang masih kosong', 'Cart is empty'));
+    const label = await uiPrompt({
+      title: tr('hold_title'),
+      message: tr('hold_prompt_msg'),
+      placeholder: tr('hold_label_ph'),
+      value: '',
+      confirmText: tr('pos_hold')
+    });
+    if (label === null) return;
+    db.heldBills.unshift({
+      id: 'HB-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 5),
+      label: String(label).trim(),
+      createdAt: new Date().toISOString(),
+      items: db.cart.map(i => ({ ...i })),
+      customerId: $('#saleCustomer').value || '',
+      discount: Math.max(0, Number(db.discount || 0))
+    });
+    db.cart = [];
+    db.discount = 0;
+    db.tax = 0;
+    $('#saleCustomer').value = '';
+    $('#cartPanel').classList.remove('mobile-open');
+    save();
+    drawCart();
+    toast(tr('hold_saved_toast'));
+  };
 
   $('#saveOpenBillBtn').onclick = () => {
     if (!db.cart.length) return toast('Keranjang masih kosong');
@@ -1292,7 +1790,7 @@
     for (const item of db.cart) {
       const p = db.products.find(x => x.id === item.id);
       if (!p) return toast('Ada produk di keranjang yang sudah dihapus. Muat ulang keranjang.');
-      requestedByProduct.set(item.id, (requestedByProduct.get(item.id) || 0) + item.qty);
+      requestedByProduct.set(item.id, (requestedByProduct.get(item.id) || 0) + item.qty * (item.unitFactor || 1));
     }
     for (const [id, qty] of requestedByProduct) {
       const p = db.products.find(x => x.id === id);
@@ -1309,8 +1807,10 @@
 
     const items = db.cart.map(i => {
       const p = db.products.find(x => x.id === i.id);
+      const factor = i.unitFactor || 1;
+      const stockDelta = +(i.qty * factor).toFixed(i.weight || factor % 1 !== 0 ? 3 : 2);
       if (!p.service) {
-        p.stock = Math.max(0, +(p.stock - i.qty).toFixed(i.weight ? 3 : 2));
+        p.stock = Math.max(0, +(p.stock - stockDelta).toFixed(i.weight || stockDelta % 1 !== 0 ? 3 : 2));
         db.stockMoves.unshift({
           id: 'sm-' + Date.now() + Math.random(),
           date: new Date().toISOString(),
@@ -1318,13 +1818,25 @@
           name: p.name,
           sku: p.sku,
           type: 'Penjualan',
-          qty: -i.qty,
+          qty: -stockDelta,
           after: p.stock,
-          note: txnId,
+          note: i.unitName ? `${txnId} (${i.qty} ${i.unitName})` : txnId,
           user: currentUser?.name?.split(' ')[0] || 'Kasir'
         });
       }
-      return { id: p.id, name: p.name, sku: p.sku, qty: i.qty, weight: !!i.weight, price: i.customPrice ?? p.price, cost: p.cost || 0, total: lineTotal(i) };
+      return {
+        id: p.id,
+        name: i.unitName ? `${p.name} (${i.unitName})` : p.name,
+        sku: p.sku,
+        qty: i.qty,
+        weight: !!i.weight,
+        unitName: i.unitName || '',
+        unitFactor: factor,
+        stockQty: stockDelta,
+        price: i.customPrice ?? i.unitPrice ?? p.price,
+        cost: (p.cost || 0) * factor,
+        total: lineTotal(i)
+      };
     });
 
     const sale = {
@@ -1746,6 +2258,47 @@
       await writeBytes(bytes);
     }
 
+    async function printZReport(s) {
+      const w = db.store.paperSize === '80mm' ? 48 : 32;
+      const dash = '-'.repeat(w) + '\n';
+      const diff = Number(s.diff) || 0;
+      const diffStatus = diff === 0 ? 'Pas' : (diff > 0 ? 'Lebih' : 'Kurang');
+      const diffVal = `${diff > 0 ? '+' : ''}${fmt(diff)}`;
+      const cmds = [
+        [0x1B, 0x40],       // ESC @ Initialize
+        [0x1B, 0x61, 0x01], // Center
+        [0x1B, 0x45, 0x01], // Bold ON
+        [0x1D, 0x21, 0x01], // Double height
+        cleanAscii(db.store.name || 'PET SHOP').toUpperCase() + '\n',
+        [0x1D, 0x21, 0x00], // Normal size
+        'Z-REPORT / TUTUP KASIR\n',
+        [0x1B, 0x45, 0x00], // Bold OFF
+        dash,
+        [0x1B, 0x61, 0x00], // Left align
+        `Buka     : ${cleanAscii(fmtDateTime(s.openedAt))}\n`,
+        `Tutup    : ${cleanAscii(fmtDateTime(s.closedAt || s.openedAt))}\n`,
+        `Kasir    : ${cleanAscii(s.closedBy || s.openedBy || 'Admin')}\n`,
+        `Transaksi: ${Number(s.txnCount) || 0}\n`,
+        dash,
+        lrLine('Modal awal', fmt(s.openingCash), w) + '\n',
+        lrLine('Penjualan tunai', fmt(s.cashTotal), w) + '\n',
+        lrLine('Penjualan non-tunai', fmt(s.nonCashTotal), w) + '\n',
+        dash,
+        [0x1B, 0x45, 0x01],
+        lrLine('Kas seharusnya', fmt(s.expectedCash), w) + '\n',
+        [0x1B, 0x45, 0x00],
+        lrLine('Kas fisik', fmt(s.actualCash), w) + '\n',
+        lrLine(`Selisih (${diffStatus})`, diffVal, w) + '\n',
+        dash,
+        [0x1B, 0x61, 0x01],
+        'Shift selesai - Terima kasih\n\n\n'
+      ];
+      if (db.store.printer?.autoCut !== false) {
+        cmds.push([0x1D, 0x56, 0x42, 0x00]); // GS V 66 0 Partial cut
+      }
+      await writeBytes(encodeEscPos(cmds));
+    }
+
     async function printTest() {
       const w = db.store.paperSize === '80mm' ? 48 : 32;
       const dash = '-'.repeat(w) + '\n';
@@ -1784,6 +2337,7 @@
       connectUSB,
       disconnect,
       printReceipt,
+      printZReport,
       printTest,
       openCashDrawer,
       tryAutoReconnect,
@@ -1893,6 +2447,58 @@
     }
   }
 
+  function showZReport(s) {
+    if (!s) return;
+    const is80 = db.store.paperSize === '80mm';
+    const diff = Number(s.diff) || 0;
+    const diffStatus = diff === 0 ? tr('Pas', 'Balanced') : (diff > 0 ? tr('Lebih', 'Over') : tr('Kurang', 'Short'));
+    const diffVal = `${diff > 0 ? '+' : ''}${fmt(diff)}`;
+    modal(`
+      <div class="receipt ${is80 ? 'paper-80' : 'paper-58'}">
+        ${cachedLogo ? `<img src="${cachedLogo}" alt="Logo" style="width:38px;height:38px;object-fit:contain;display:block;margin:0 auto 6px;border-radius:8px">` : ''}
+        <h2>${cachedLogo ? '' : '🐾 '}${esc(db.store.name || 'PET SHOP')}</h2>
+        <div class="center" style="font-size:11px;font-weight:700">Z-REPORT / ${tr('TUTUP KASIR', 'CLOSE SHIFT')}</div>
+        <hr>
+        <div>${tr('Buka', 'Open')}: ${esc(fmtDateTime(s.openedAt))}</div>
+        <div>${tr('Tutup', 'Close')}: ${esc(fmtDateTime(s.closedAt || s.openedAt))}</div>
+        <div>${tr('Kasir', 'Cashier')}: ${esc(s.closedBy || s.openedBy || 'Admin')}</div>
+        <div>${tr('Transaksi', 'Transactions')}: ${Number(s.txnCount) || 0}</div>
+        <hr>
+        <div class="receipt-row"><span>${tr('Modal awal', 'Opening cash')}</span><span>${fmt(s.openingCash)}</span></div>
+        <div class="receipt-row"><span>${tr('Penjualan tunai', 'Cash sales')}</span><span>${fmt(s.cashTotal)}</span></div>
+        <div class="receipt-row"><span>${tr('Penjualan non-tunai', 'Non-cash sales')}</span><span>${fmt(s.nonCashTotal)}</span></div>
+        <hr>
+        <div class="receipt-row" style="font-weight:bold"><span>${tr('Kas seharusnya', 'Expected cash')}</span><span>${fmt(s.expectedCash)}</span></div>
+        <div class="receipt-row"><span>${tr('Kas fisik', 'Actual cash')}</span><span>${fmt(s.actualCash)}</span></div>
+        <div class="receipt-row" style="font-weight:bold"><span>${tr('Selisih', 'Difference')} (${esc(diffStatus)})</span><span>${diffVal}</span></div>
+        <hr>
+        <div class="center" style="font-size:11px">${tr('Shift selesai · Terima kasih', 'Shift closed · Thank you')}</div>
+      </div>
+      <div class="modal-actions" style="justify-content:center;flex-wrap:wrap">
+        <button class="outline-btn" id="printZReportBtn" type="button">${tr('Cetak Z-Report', 'Print Z-Report')}</button>
+        <button class="outline-btn" id="printZPdfBtn" type="button">${tr('Cetak / PDF', 'Print / PDF')}</button>
+        <button class="primary-btn" data-close type="button">${tr('Selesai', 'Done')}</button>
+      </div>
+    `);
+    $('#printZReportBtn').onclick = async () => {
+      if (!thermalPrinter.getStatus().connected) {
+        toast('Mesin printer belum terhubung. Hubungkan di Pengaturan atau gunakan Cetak / PDF.');
+        return;
+      }
+      const btn = $('#printZReportBtn');
+      btn.disabled = true; btn.textContent = 'Mencetak...';
+      try {
+        await thermalPrinter.printZReport(s);
+        toast('Z-Report berhasil dicetak ke printer');
+      } catch (err) {
+        toast(err?.message || 'Gagal mencetak Z-Report', true);
+      } finally {
+        btn.disabled = false; btn.textContent = tr('Cetak Z-Report', 'Print Z-Report');
+      }
+    };
+    $('#printZPdfBtn').onclick = () => window.print();
+  }
+
   // 2. RINGKASAN (DASHBOARD)
   function getPeriodStart(period) {
     const now = new Date();
@@ -1958,6 +2564,7 @@
     const expenses = db.expenses.filter(e => inPeriod(e.date)).reduce((s, e) => s + e.amount, 0);
     const netProfit = revenue - cogs - expenses;
     const lowProducts = db.products.filter(p => p.active && !p.service && p.stock <= p.min);
+    const expiringItems = getExpiringProducts();
     const rangeLabel = period === 'range'
       ? `${start.toLocaleDateString(getLocale(), { day: 'numeric', month: 'short', year: 'numeric' })} – ${end.toLocaleDateString(getLocale(), { day: 'numeric', month: 'short', year: 'numeric' })}`
       : period === 'week' ? tr('period_week') : period === 'month' ? tr('period_month') : tr('period_today');
@@ -1972,7 +2579,7 @@
       [tr('Penjualan', 'Sales'), fmt(revenue), `${txns.length} ${tr('transaksi', 'transactions')}`, ''],
       [tr('Transaksi selesai', 'Completed sales'), txns.length, tr('Periode terpilih', 'Selected period'), 'muted'],
       [tr('Laba bersih', 'Net profit'), fmt(netProfit), tr('Setelah HPP & biaya', 'After COGS & expenses'), ''],
-      [tr('Stok menipis', 'Low stock'), `${lowProducts.length} ${tr('produk', 'products')}`, tr('Perlu dicek', 'Needs attention'), 'warn']
+      [tr('Stok menipis', 'Low stock'), `${lowProducts.length} ${tr('produk', 'products')}`, expiringItems.length ? `${expiringItems.length} ${tr('kedaluwarsa / ≤30h', 'expired / ≤30d')}` : tr('Perlu dicek', 'Needs attention'), 'warn']
     ];
     $('#metrics').innerHTML = cards.map(c => `
       <div class="metric">
@@ -2060,6 +2667,37 @@
         <td><span class="badge peach">${p.stock === 0 ? trStatus('Habis') : trStatus('Rendah')}</span></td>
       </tr>
     `).join('') || `<tr><td colspan="3" class="muted">${tr('Semua stok aman', 'All stock levels OK')}</td></tr>`;
+
+    if ($('#dashExpiryBadge')) {
+      const hasExpired = expiringItems.some(x => x.info.status === 'expired');
+      $('#dashExpiryBadge').className = `badge ${hasExpired ? 'red' : (expiringItems.length ? 'peach' : 'gray')}`;
+      $('#dashExpiryBadge').textContent = `${expiringItems.length} ${tr('produk', 'products')}`;
+    }
+    const expSlice = paginate('dashExpiry', expiringItems, '#expiringSoonPager', renderDashboard);
+    if ($('#expiringSoonRows')) {
+      $('#expiringSoonRows').innerHTML = expSlice.map(({ p, info }) => `
+        <tr>
+          <td><b>${esc(p.name)}</b></td>
+          <td style="font-family:monospace">${esc(p.batchNo || '—')}</td>
+          <td>${esc(info.dateText)}</td>
+          <td><span class="badge ${info.cls}">${esc(info.label)}</span></td>
+        </tr>
+      `).join('') || `<tr><td colspan="4" class="muted">${tr('Tidak ada produk mendekati kedaluwarsa', 'No expiring products')}</td></tr>`;
+    }
+    if ($('#expiringSoonMobile')) {
+      $('#expiringSoonMobile').innerHTML = expSlice.map(({ p, info }) => `
+        <div class="m-card">
+          <div class="m-card-left">
+            <div>
+              <b>${esc(p.name)}</b>
+              <small style="display:block;color:var(--muted);font-size:11px">${esc(info.dateText)}${p.batchNo ? ` · Batch ${esc(p.batchNo)}` : ''}</small>
+            </div>
+          </div>
+          <div class="m-card-right"><span class="badge ${info.cls}">${esc(info.label)}</span></div>
+        </div>
+      `).join('') || `<div class="muted">${tr('Tidak ada produk mendekati kedaluwarsa', 'No expiring products')}</div>`;
+    }
+    renderShiftHistory();
   }
   $('#periodSelect').onchange = renderDashboard;
   $('#dashboardStartDate').onchange = () => updateDashboardDateLimits($('#dashboardStartDate'));
@@ -2073,20 +2711,28 @@
     const cats = getCategories().slice(1);
     $('#productCategory').innerHTML = `<option value="all">${tr('opt_all_cat')}</option>` + cats.map(c => `<option ${cat === c ? 'selected' : ''}>${esc(c)}</option>`).join('');
 
-    const rows = db.products.filter(p =>
-      (!q || [p.name, p.sku, p.category, p.variant].join(' ').toLowerCase().includes(q)) &&
-      (cat === 'all' || p.category === cat) &&
-      (stat === 'all' || (stat === 'active') === p.active)
-    );
+    const rows = db.products.filter(p => {
+      const exp = getExpiryInfo(p);
+      const statOk = stat === 'all'
+        || (stat === 'active' && p.active)
+        || (stat === 'inactive' && !p.active)
+        || (stat === 'expiring' && p.active && exp && exp.status !== 'ok')
+        || (stat === 'expired' && p.active && exp && exp.status === 'expired');
+      return (!q || [p.name, p.sku, p.category, p.variant, p.batchNo || ''].join(' ').toLowerCase().includes(q)) &&
+        (cat === 'all' || p.category === cat) && statOk;
+    });
     $('#productCountBadge').textContent = `${rows.length} ${tr('produk', 'products')}`;
     const pagedRows = paginate('products', rows, '#productPager', renderProductsPage, `${q}|${cat}|${stat}`);
 
-    $('#productRows').innerHTML = pagedRows.map(p => `
+    $('#productRows').innerHTML = pagedRows.map(p => {
+      const expB = expiryBadge(p);
+      const expMeta = p.batchNo || expB ? `<div class="expiry-meta">${expB}${p.batchNo ? `<small class="muted" style="font-size:10px;font-family:monospace">Batch ${esc(p.batchNo)}</small>` : ''}</div>` : '';
+      return `
       <tr>
         <td>
           <div class="prod-cell">
             <div class="prod-icon" data-prod-thumb="${p.id}" style="background:${p.color || '#eef3ee'}">${p.emoji || '🐾'}</div>
-            <div><b>${esc(p.name)}</b><small style="display:block;color:var(--muted);font-size:10px">${esc(p.variant || '')}</small></div>
+            <div><b>${esc(p.name)}</b><small style="display:block;color:var(--muted);font-size:10px">${esc(p.variant || '')}</small>${expMeta}</div>
           </div>
         </td>
         <td>${esc(p.category)}</td>
@@ -2102,10 +2748,12 @@
             <button class="mini-btn danger" data-del-prod="${p.id}" type="button">${tr('btn_delete')}</button>
           </div>
         </td>
-      </tr>
-    `).join('') || `<tr><td colspan="8" class="muted">${tr('Tidak ada produk', 'No products')}</td></tr>`;
+      </tr>`;
+    }).join('') || `<tr><td colspan="8" class="muted">${tr('Tidak ada produk', 'No products')}</td></tr>`;
 
-    $('#productMobileList').innerHTML = pagedRows.map(p => `
+    $('#productMobileList').innerHTML = pagedRows.map(p => {
+      const expB = expiryBadge(p);
+      return `
       <div class="m-card${!p.active ? ' is-inactive' : ''}">
         <div class="m-card-left" data-view-prod="${p.id}" style="cursor:pointer">
           <div class="prod-icon" data-prod-thumb="${p.id}" style="width:42px;height:42px;background:${p.color || '#eef3ee'}">${p.emoji || '🐾'}</div>
@@ -2113,6 +2761,7 @@
             <b>${esc(p.name)}</b>
             <small style="display:block;color:var(--muted);font-size:11px">${esc(p.sku)} · ${esc(p.category)}</small>
             <b style="color:var(--green);font-size:12px">${fmt(p.price)}</b>
+            ${expB ? `<div class="expiry-meta">${expB}</div>` : ''}
           </div>
         </div>
         <div class="m-card-right">
@@ -2126,8 +2775,8 @@
             </div>
           </div>
         </div>
-      </div>
-    `).join('') || `<div class="muted">${tr('Tidak ada produk', 'No products')}</div>`;
+      </div>`;
+    }).join('') || `<div class="muted">${tr('Tidak ada produk', 'No products')}</div>`;
 
     $$('[data-view-prod]').forEach(el => el.onclick = () => showProductDetail(el.dataset.viewProd));
     $$('[data-edit-prod]').forEach(b => b.onclick = () => editProduct(b.dataset.editProd));
@@ -2180,6 +2829,8 @@
     const statusTxt = !p.active ? trStatus('Nonaktif') : (!p.service && p.stock <= p.min ? trStatus('Stok rendah') : trStatus('Aktif'));
     const tipeTxt = p.service ? trStatus('Jasa') : (p.weighted ? trStatus('Gramasi') : trStatus('Produk fisik'));
     const stokTxt = p.service ? '—' : `${p.stock} ${esc(p.unit)} (min ${p.min ?? 0})`;
+    const expInfo = getExpiryInfo(p);
+    const expTxt = expInfo ? `${esc(expInfo.dateText)} ${expInfo.status !== 'ok' ? expiryBadge(p) : ''}` : '—';
     modal(`
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
         <div class="prod-icon" style="width:52px;height:52px;font-size:24px;flex-shrink:0;background:${p.color || '#eef3ee'}">${img ? `<img src="${img}" alt="${esc(p.name)}">` : (p.emoji || '🐾')}</div>
@@ -2195,9 +2846,14 @@
           ['SKU', `<span style="font-family:monospace">${esc(p.sku)}</span>`],
           [tr('HPP', 'COGS'), fmt(p.cost || 0)],
           [tr('Harga jual', 'Sell price'), `<b>${fmt(p.price)}</b>${p.weighted ? '/kg' : ''}`],
+          ...(p.bulkUnit?.unitName ? [[tr('Satuan konversi', 'Conversion unit'), `1 ${esc(p.bulkUnit.unitName)} = ${Number(p.bulkUnit.qtyPerBulk)} ${esc(p.unit)} · <b>${fmt(p.bulkUnit.bulkPrice)}</b>`]] : []),
           [tr('Stok', 'Stock'), stokTxt],
-          [tr('Tipe', 'Type'), tipeTxt]
-        ].map(([k, v]) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)"><span style="color:var(--muted)">${k}</span><span>${v}</span></div>`).join('')}
+          [tr('Tipe', 'Type'), tipeTxt],
+          ...(p.service ? [] : [
+            [tr('Kedaluwarsa', 'Expiry date'), expTxt],
+            [tr('No. batch', 'Batch no.'), p.batchNo ? `<span style="font-family:monospace">${esc(p.batchNo)}</span>` : '—']
+          ])
+        ].map(([k, v]) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)"><span style="color:var(--muted)">${k}</span><span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end">${v}</span></div>`).join('')}
       </div>
       <div class="modal-actions">
         <button class="outline-btn" data-close type="button">${tr('btn_close')}</button>
@@ -2231,7 +2887,18 @@
         <label class="field"><span>Satuan</span><select id="fUnit">${['pcs', 'kaleng', 'botol', 'kg', 'sesi', 'malam'].map(u => `<option ${u === p.unit ? 'selected' : ''}>${u}</option>`).join('')}</select></label>
         <label class="field"><span id="fStockLabel">Stok${p.unit === 'kg' ? ' (kg)' : ''}</span><input id="fStock" type="number" step="${p.unit === 'kg' ? 'any' : '1'}" value="${p.stock || 0}"></label>
         <label class="field"><span>Batas minimum</span><input id="fMin" type="number" value="${p.min ?? 5}"></label>
-        <label class="field"><span>Label singkat kartu</span><input id="fBadge" value="${esc(p.badge || '')}" maxlength="6"></label>
+        <label class="field"><span>${tr('Label singkat kartu', 'Short card label')}</span><input id="fBadge" value="${esc(p.badge || '')}" maxlength="6"></label>
+        <label class="field"><span>${tr('Tanggal kedaluwarsa (opsional)', 'Expiry date (optional)')}</span><input id="fExpiry" type="date" value="${esc(p.expiryDate || '')}"></label>
+        <label class="field"><span>${tr('No. batch (opsional)', 'Batch no. (optional)')}</span><input id="fBatch" value="${esc(p.batchNo || '')}" placeholder="${tr('Contoh: B2026-01', 'Example: B2026-01')}"></label>
+      </div>
+      <div class="bulk-unit-box">
+        <div class="bulk-unit-title">${tr('Konversi satuan / pecah karung (opsional)', 'Unit conversion / bulk unit (optional)')}</div>
+        <div class="form-grid">
+          <label class="field" style="margin:6px 0"><span>${tr('Nama satuan konversi', 'Conversion unit name')}</span><input id="fBulkName" value="${esc(p.bulkUnit?.unitName || '')}" placeholder="${tr('Contoh: Karung / Box', 'Example: Sack / Box')}"></label>
+          <label class="field" style="margin:6px 0"><span>${tr('Faktor konversi', 'Conversion factor')}</span><input id="fBulkQty" type="number" step="any" min="0" value="${p.bulkUnit?.qtyPerBulk || ''}" placeholder="${tr('Contoh: 10', 'Example: 10')}"></label>
+          <label class="field" style="margin:6px 0"><span>${tr('Harga jual satuan konversi (Rp)', 'Conversion unit price (Rp)')}</span><input id="fBulkPrice" type="number" min="0" value="${p.bulkUnit?.bulkPrice || ''}" placeholder="${tr('Contoh: 200000', 'Example: 200000')}"></label>
+        </div>
+        <div class="bulk-unit-hint" id="fBulkHint"></div>
       </div>
       <div class="field">
         <span>Gambar produk</span>
@@ -2250,10 +2917,22 @@
     `);
 
     let tempImage = p.imageId ? await getProductImage(p.imageId) : '';
+    const updateBulkHint = () => {
+      const bName = $('#fBulkName').value.trim() || tr('Satuan konversi', 'Conversion unit');
+      const bQty = Number($('#fBulkQty').value) || 0;
+      const baseUnit = $('#fUnit').value || 'pcs';
+      $('#fBulkHint').textContent = bQty > 0
+        ? `1 ${bName} = ${bQty} ${baseUnit}`
+        : tr(`Kosongkan jika tidak ada konversi. Contoh: 1 Karung = 10 ${baseUnit}`, `Leave empty if no conversion. Example: 1 Sack = 10 ${baseUnit}`);
+    };
+    updateBulkHint();
+    $('#fBulkName').oninput = updateBulkHint;
+    $('#fBulkQty').oninput = updateBulkHint;
     $('#fUnit').onchange = () => {
       const isWeighted = $('#fUnit').value === 'kg';
       $('#fStockLabel').textContent = `Stok${isWeighted ? ' (kg)' : ''}`;
       $('#fStock').step = isWeighted ? 'any' : '1';
+      updateBulkHint();
     };
     const renderImgPreview = () => {
       $('#fImgPreview').innerHTML = tempImage ? `<img src="${tempImage}" alt="Preview" style="width:100%;height:100%;object-fit:cover">` : (p.emoji || '🐾');
@@ -2304,6 +2983,12 @@
     $('#saveProdBtn').onclick = async () => {
       const name = $('#fName').value.trim(), price = Number($('#fPrice').value), cat = $('#fCat').value;
       if (!name || price <= 0) return toast('Nama dan harga jual wajib diisi');
+      const bulkName = $('#fBulkName').value.trim();
+      const bulkQty = Number($('#fBulkQty').value);
+      const bulkPrice = Number($('#fBulkPrice').value);
+      if (bulkName && (!(bulkQty > 0) || !(bulkPrice > 0))) {
+        return toast(tr('Isi faktor konversi dan harga satuan konversi dengan benar', 'Enter valid conversion factor and price'));
+      }
       const pid = p.id || 'p' + Date.now();
       const item = {
         ...p,
@@ -2318,9 +3003,13 @@
         stock: Number($('#fStock').value) || 0,
         min: Number($('#fMin').value) || 0,
         badge: ($('#fBadge').value.trim() || name.slice(0, 4)).toUpperCase(),
+        expiryDate: $('#fExpiry').value || '',
+        batchNo: $('#fBatch').value.trim(),
         service: ['Grooming', 'Penitipan', 'Konsultasi'].includes(cat),
         weighted: $('#fUnit').value === 'kg'
       };
+      if (bulkName) item.bulkUnit = { unitName: bulkName, qtyPerBulk: bulkQty, bulkPrice };
+      else delete item.bulkUnit;
       if (tempImage) {
         const imageId = p.imageId || ('img-' + pid);
         item.imageId = imageId;
@@ -2402,10 +3091,10 @@
     const fraction = text.slice(separatorIndex + 1).replace(/[.,]/g, '');
     return Number(`${whole}.${fraction}`);
   }
-  const PRODUCT_CSV_HEADERS = ['Nama Produk', 'Kategori', 'SKU', 'Varian', 'HPP', 'Harga Jual', 'Stok', 'Satuan', 'Batas Minimum'];
+  const PRODUCT_CSV_HEADERS = ['Nama Produk', 'Kategori', 'SKU', 'Varian', 'HPP', 'Harga Jual', 'Stok', 'Satuan', 'Batas Minimum', 'Tanggal Kedaluwarsa', 'No Batch'];
   $('#exportProductsBtn').onclick = () => {
     const rows = [PRODUCT_CSV_HEADERS, ...db.products.map(p => [
-      p.name, p.category, p.sku, p.variant || '', p.cost, p.price, p.stock, p.unit, p.min
+      p.name, p.category, p.sku, p.variant || '', p.cost, p.price, p.stock, p.unit, p.min, p.expiryDate || '', p.batchNo || ''
     ])];
     downloadFile(`\uFEFF${rows.map(row => row.map(csvCell).join(';')).join('\r\n')}`, 'pos-produk.csv', 'text/csv;charset=utf-8');
     toast('Katalog produk diekspor');
@@ -2442,7 +3131,9 @@
           price: ['hargajual', 'harga', 'price'],
           stock: ['stok', 'stock'],
           unit: ['satuan', 'unit'],
-          min: ['batasminimum', 'stokminimum', 'minimum', 'min']
+          min: ['batasminimum', 'stokminimum', 'minimum', 'min'],
+          expiryDate: ['tanggalkedaluwarsa', 'kedaluwarsa', 'expired', 'expirydate', 'exp'],
+          batchNo: ['nobatch', 'batch', 'batchno', 'lot']
         };
         const columns = Object.fromEntries(Object.entries(aliases).map(([key, names]) => [
           key, headers.findIndex(header => names.includes(header))
@@ -2514,6 +3205,8 @@
             unit: unitValue,
             stock,
             min,
+            expiryDate: /^\d{4}-\d{2}-\d{2}$/.test(valueAt(row, 'expiryDate')) ? valueAt(row, 'expiryDate') : '',
+            batchNo: valueAt(row, 'batchNo'),
             color: '#e9f3ea',
             emoji: '🐾',
             service: ['grooming', 'penitipan', 'konsultasi'].includes(category.toLowerCase()),
@@ -2590,6 +3283,38 @@
         </div>
       </div>
     `).join('') || `<div class="muted">${tr('Belum ada pergerakan stok', 'No stock movements yet')}</div>`;
+
+    const expiringItems = getExpiringProducts();
+    if ($('#invExpiryBadge')) {
+      const hasExpired = expiringItems.some(x => x.info.status === 'expired');
+      $('#invExpiryBadge').className = `badge ${hasExpired ? 'red' : (expiringItems.length ? 'peach' : 'gray')}`;
+      $('#invExpiryBadge').textContent = `${expiringItems.length} ${tr('produk', 'products')}`;
+    }
+    const expSlice = paginate('invExpiry', expiringItems, '#invExpiryPager', renderInventory);
+    if ($('#invExpiryRows')) {
+      $('#invExpiryRows').innerHTML = expSlice.map(({ p, info }) => `
+        <tr>
+          <td><b>${esc(p.name)}</b></td>
+          <td style="font-family:monospace">${esc(p.batchNo || '—')}</td>
+          <td>${p.stock} ${esc(p.unit)}</td>
+          <td>${esc(info.dateText)}</td>
+          <td><span class="badge ${info.cls}">${esc(info.label)}</span></td>
+        </tr>
+      `).join('') || `<tr><td colspan="5" class="muted">${tr('Tidak ada produk mendekati kedaluwarsa', 'No expiring products')}</td></tr>`;
+    }
+    if ($('#invExpiryMobile')) {
+      $('#invExpiryMobile').innerHTML = expSlice.map(({ p, info }) => `
+        <div class="m-card">
+          <div class="m-card-left">
+            <div>
+              <b>${esc(p.name)}</b>
+              <small style="display:block;color:var(--muted);font-size:11px">${p.stock} ${esc(p.unit)} · ${esc(info.dateText)}${p.batchNo ? ` · Batch ${esc(p.batchNo)}` : ''}</small>
+            </div>
+          </div>
+          <div class="m-card-right"><span class="badge ${info.cls}">${esc(info.label)}</span></div>
+        </div>
+      `).join('') || `<div class="muted">${tr('Tidak ada produk mendekati kedaluwarsa', 'No expiring products')}</div>`;
+    }
   }
 
   function openStockMove() {
@@ -2652,8 +3377,83 @@
       save(); closeModal(); renderAll(); toast(changed ? `${changed} produk disesuaikan` : 'Tidak ada perubahan stok');
     };
   }
+  function openSplitStock() {
+    const goods = db.products.filter(p => p.active && !p.service);
+    if (goods.length < 2) return toast(tr('Butuh minimal 2 produk barang untuk pecah stok', 'Need at least 2 physical products to split stock'));
+    modal(`
+      <h2>📦 ${tr('Pecah stok (Induk → Eceran)', 'Split stock (Bulk → Retail)')}</h2>
+      <p class="muted" style="font-size:12px">${tr('Kurangi stok produk induk (mis. Karung) dan tambahkan ke produk eceran (mis. Kg/Pcs).', 'Deduct stock from parent product (e.g. Sack) and add to retail product (e.g. Kg/Pcs).')}</p>
+      <label class="field"><span>${tr('Produk induk (sumber)', 'Parent product (source)')}</span><select id="ssParent">${goods.map(p => `<option value="${p.id}">${esc(p.name)} (${p.stock} ${esc(p.unit)})</option>`).join('')}</select></label>
+      <label class="field"><span>${tr('Produk anak / eceran (tujuan)', 'Child / retail product (target)')}</span><select id="ssChild">${goods.map((p, idx) => `<option value="${p.id}" ${idx === 1 ? 'selected' : ''}>${esc(p.name)} (${p.stock} ${esc(p.unit)})</option>`).join('')}</select></label>
+      <div class="form-grid">
+        <label class="field"><span>${tr('Jumlah induk dipecah', 'Parent qty to split')}</span><input id="ssParentQty" type="number" step="any" min="0.001" value="1"></label>
+        <label class="field"><span>${tr('Konversi (1 induk = ? anak)', 'Conversion (1 parent = ? child)')}</span><input id="ssFactor" type="number" step="any" min="0.001" value="10"></label>
+      </div>
+      <div class="split-preview" id="ssPreview"></div>
+      <label class="field"><span>${tr('Catatan (opsional)', 'Note (optional)')}</span><input id="ssNote" placeholder="${tr('Contoh: Pecah karung untuk eceran', 'Example: Split sack for retail')}"></label>
+      <div class="modal-actions"><button class="outline-btn" data-close type="button">${tr('btn_cancel')}</button><button class="primary-btn" id="ssSave" type="button">${tr('Pecah stok', 'Split stock')}</button></div>
+    `);
+    const syncFactor = () => {
+      const parent = db.products.find(x => x.id === $('#ssParent').value);
+      const child = db.products.find(x => x.id === $('#ssChild').value);
+      const suggested = parent?.bulkUnit?.qtyPerBulk || child?.bulkUnit?.qtyPerBulk;
+      if (suggested > 0) $('#ssFactor').value = suggested;
+      updatePreview();
+    };
+    const updatePreview = () => {
+      const parent = db.products.find(x => x.id === $('#ssParent').value);
+      const child = db.products.find(x => x.id === $('#ssChild').value);
+      const pq = Number($('#ssParentQty').value) || 0;
+      const fac = Number($('#ssFactor').value) || 0;
+      const addChild = +(pq * fac).toFixed(3);
+      if (!parent || !child) return;
+      if (parent.id === child.id) {
+        $('#ssPreview').innerHTML = `<span style="color:var(--red)">${tr('Pilih produk induk dan anak yang berbeda.', 'Select different parent and child products.')}</span>`;
+        return;
+      }
+      const afterParent = +(Number(parent.stock) - pq).toFixed(3);
+      const afterChild = +(Number(child.stock) + addChild).toFixed(3);
+      $('#ssPreview').innerHTML = `
+        <div><b>${esc(parent.name)}:</b> ${parent.stock} → <b style="color:${afterParent < 0 ? 'var(--red)' : 'var(--ink)'}">${afterParent} ${esc(parent.unit)}</b> <span style="color:var(--red)">(-${pq})</span></div>
+        <div><b>${esc(child.name)}:</b> ${child.stock} → <b style="color:var(--green)">${afterChild} ${esc(child.unit)}</b> <span style="color:var(--green)">(+${addChild})</span></div>
+      `;
+    };
+    $('#ssParent').onchange = syncFactor;
+    $('#ssChild').onchange = syncFactor;
+    $('#ssParentQty').oninput = updatePreview;
+    $('#ssFactor').oninput = updatePreview;
+    syncFactor();
+    $('#ssSave').onclick = () => {
+      const parent = db.products.find(x => x.id === $('#ssParent').value);
+      const child = db.products.find(x => x.id === $('#ssChild').value);
+      const pq = Number($('#ssParentQty').value);
+      const fac = Number($('#ssFactor').value);
+      if (!parent || !child) return;
+      if (parent.id === child.id) return toast(tr('Produk induk dan anak harus berbeda', 'Parent and child products must be different'));
+      if (!Number.isFinite(pq) || pq <= 0 || !Number.isFinite(fac) || fac <= 0) return toast(tr('Masukkan jumlah dan faktor konversi valid', 'Enter valid quantity and conversion factor'));
+      if (Number(parent.stock) < pq) return toast(tr('Stok produk induk tidak mencukupi', 'Insufficient parent product stock'));
+      const addChild = +(pq * fac).toFixed(3);
+      parent.stock = +(Number(parent.stock) - pq).toFixed(3);
+      child.stock = +(Number(child.stock) + addChild).toFixed(3);
+      const note = $('#ssNote').value.trim();
+      const user = currentUser?.name?.split(' ')[0] || 'Admin';
+      const now = new Date().toISOString();
+      db.stockMoves.unshift({
+        id: 'sm-' + Date.now() + Math.random(), date: now,
+        productId: child.id, name: child.name, sku: child.sku, type: 'Pecah stok (+)', qty: addChild, after: child.stock,
+        note: note || `${tr('Dari', 'From')} ${parent.name} (-${pq} ${parent.unit})`, user
+      });
+      db.stockMoves.unshift({
+        id: 'sm-' + Date.now() + Math.random(), date: now,
+        productId: parent.id, name: parent.name, sku: parent.sku, type: 'Pecah stok (-)', qty: -pq, after: parent.stock,
+        note: note || `${tr('Ke', 'To')} ${child.name} (+${addChild} ${child.unit})`, user
+      });
+      save(); closeModal(); renderAll(); toast(tr('Stok berhasil dipecah', 'Stock split successfully'));
+    };
+  }
   $('#stockMoveBtn').onclick = openStockMove;
   $('#opnameBtn').onclick = openOpname;
+  if ($('#splitStockBtn')) $('#splitStockBtn').onclick = openSplitStock;
   $('#opnameBtn2').onclick = openOpname;
 
   // 5. PELANGGAN & HEWAN
@@ -2972,7 +3772,8 @@
         t.items.forEach(i => {
           const p = db.products.find(x => x.id === i.id || x.sku === i.sku);
           if (p && !p.service) {
-            p.stock = +(Number(p.stock) + Number(i.qty)).toFixed(i.weight ? 3 : 2);
+            const restoreQty = Number(i.stockQty ?? (Number(i.qty) * (Number(i.unitFactor) || 1)));
+            p.stock = +(Number(p.stock) + restoreQty).toFixed(i.weight || restoreQty % 1 !== 0 ? 3 : 2);
             db.stockMoves.unshift({
               id: 'sm-' + Date.now() + Math.random(),
               date: new Date().toISOString(),
@@ -2980,7 +3781,7 @@
               name: p.name,
               sku: p.sku,
               type: 'Pembatalan',
-              qty: +Number(i.qty).toFixed(i.weight ? 3 : 2),
+              qty: +restoreQty.toFixed(i.weight || restoreQty % 1 !== 0 ? 3 : 2),
               after: p.stock,
               note: `Batal ${t.id}`,
               user: currentUser?.name?.split(' ')[0] || 'Admin'
@@ -3881,6 +4682,7 @@
   }
 
   function renderAll() {
+    updateShiftUI();
     drawFilters();
     drawProducts();
     drawCart();
@@ -3894,6 +4696,156 @@
     renderReports();
     renderUsers();
     renderSettings();
+    renderGuide();
+  }
+
+  let guideCat = 'all';
+  let guideQuery = '';
+  function renderGuide() {
+    const body = $('#guideBody');
+    const pillsEl = $('#guidePills');
+    if (!body || !pillsEl) return;
+
+    const cats = [
+      ['all', tr('Semua', 'All')],
+      ['quickstart', tr('Mulai Cepat', 'Quick Start')],
+      ['pos', tr('Kasir', 'Cashier')],
+      ['stock', tr('Produk & Stok', 'Products & Stock')],
+      ['services', tr('Layanan', 'Services')],
+      ['system', tr('Sistem', 'System')]
+    ];
+    pillsEl.innerHTML = cats.map(([k, lbl]) =>
+      `<button class="guide-pill ${guideCat === k ? 'active' : ''}" data-guide-cat="${k}" type="button">${lbl}</button>`
+    ).join('');
+    $$('[data-guide-cat]').forEach(b => b.onclick = () => { guideCat = b.dataset.guideCat; renderGuide(); });
+    if ($('#guideSearch') && !$('#guideSearch').dataset.bound) {
+      $('#guideSearch').dataset.bound = '1';
+      $('#guideSearch').oninput = e => { guideQuery = e.target.value; renderGuide(); };
+    }
+
+    const q = guideQuery.trim().toLowerCase();
+    const match = (cat, ...texts) => (guideCat === 'all' || guideCat === cat) && (!q || texts.join(' ').toLowerCase().includes(q));
+
+    const steps = [
+      tr('Atur Toko & Kasir', 'Setup Store & Cashier'),
+      tr('Input Produk / CSV', 'Add Products / CSV'),
+      tr('Koneksi Printer & Laci', 'Connect Printer & Drawer'),
+      tr('Buka Shift (Modal)', 'Open Shift (Float)'),
+      tr('Aktifkan Backup', 'Enable Backup')
+    ].map((lbl, idx) => ({ num: idx + 1, lbl })).filter(s => match('quickstart', s.lbl, 'mulai cepat quick start langkah'));
+
+    const features = [
+      {
+        cat: 'pos', ico: '🧾', badge: 'Z-Report', badgeCls: 'blue',
+        title: tr('Tutup Kasir / Shift (Z-Report)', 'Close Register / Shift (Z-Report)'),
+        desc: tr('Buka/tutup shift dari tombol status header, input kas fisik, hitung selisih otomatis, simpan riwayat, dan cetak Z-Report.', 'Open/close shift from header status button, enter physical cash, auto-calc variance, save history, and print Z-Report.')
+      },
+      {
+        cat: 'pos', ico: '⏸️', badge: tr('Tunda', 'Hold'), badgeCls: 'peach',
+        title: tr('Tunda Transaksi (Hold Bill)', 'Hold Transaction (Hold Bill)'),
+        desc: tr('Simpan keranjang sementara dengan catatan opsional, lalu panggil kembali atau hapus dari daftar tertunda.', 'Save cart temporarily with an optional note, then recall or delete it from the held list.')
+      },
+      {
+        cat: 'stock', ico: '📦', badge: '', badgeCls: '',
+        title: tr('Konversi Satuan (Pecah Karung)', 'Unit Conversion (Bulk Split)'),
+        desc: tr('Jual eceran dari satuan besar (mis. 1 Karung = 10 Kg) dengan pengurangan stok induk otomatis.', 'Sell retail from bulk units (e.g. 1 Sack = 10 Kg) with automatic parent stock deduction.')
+      },
+      {
+        cat: 'stock', ico: '📅', badge: tr('Kedaluwarsa', 'Expiry'), badgeCls: 'red',
+        title: tr('Tanggal Kedaluwarsa & Batch', 'Expiry Date & Batch'),
+        desc: tr('Pantau masa berlaku produk dengan badge merah (Kedaluwarsa) dan peach (<= 30 hari / hari ini) serta dukungan kolom CSV.', 'Monitor product expiry with red (Expired) and peach (<= 30 days / today) badges plus CSV column support.')
+      },
+      {
+        cat: 'system', ico: '🖨️', badge: '', badgeCls: '',
+        title: tr('Printer Thermal & Laci Kasir', 'Thermal Printer & Cash Drawer'),
+        desc: tr('Koneksi ESC/POS (Bluetooth, Serial/COM, WebUSB) untuk cetak struk dan buka laci kasir RJ11 otomatis.', 'ESC/POS connection (Bluetooth, Serial/COM, WebUSB) for receipt printing and automatic RJ11 cash drawer kick.')
+      },
+      {
+        cat: 'system', ico: '💾', badge: '', badgeCls: '',
+        title: tr('Backup & Impor CSV', 'Backup & CSV Import'),
+        desc: tr('Aktifkan backup otomatis terjadwal serta gunakan template CSV untuk ekspor/impor banyak produk sekaligus.', 'Enable scheduled auto-backup and use the CSV template to export/import bulk products at once.')
+      }
+    ].filter(f => match(f.cat, f.title, f.badge, f.desc));
+
+    const menus = [
+      { cat: 'pos', title: tr('Kasir', 'Cashier'), desc: tr('Transaksi penjualan, gramasi, konversi satuan, & hold bill', 'Sales checkout, by weight, unit conversion, & hold bill') },
+      { cat: 'pos', title: tr('Ringkasan', 'Dashboard'), desc: tr('Omzet harian, produk terlaris, stok menipis, & kedaluwarsa', 'Daily revenue, top products, low stock, & expiry alerts') },
+      { cat: 'stock', title: tr('Produk', 'Products'), desc: tr('Kelola katalog, HPP, harga, satuan konversi, & impor CSV', 'Manage catalog, COGS, pricing, conversion units, & CSV import') },
+      { cat: 'stock', title: tr('Stok', 'Inventory'), desc: tr('Riwayat pergerakan, pecah stok, stock opname, & pantau expired', 'Stock movements, split stock, opname, & expiry monitoring') },
+      { cat: 'services', title: tr('Pelanggan', 'Customers'), desc: tr('Data pemilik, hewan peliharaan, & riwayat kunjungan', 'Owner profiles, pets, & visit history') },
+      { cat: 'services', title: tr('Booking', 'Bookings'), desc: tr('Jadwal grooming, penitipan, & konsultasi tanpa bentrok', 'Schedule grooming, boarding, & consultations conflict-free') },
+      { cat: 'pos', title: tr('Riwayat', 'Transactions'), desc: tr('Cari transaksi, cetak ulang struk, kirim WA, & pembatalan', 'Search orders, reprint receipts, send WA, & void') },
+      { cat: 'system', title: tr('Keuangan', 'Finance'), desc: tr('Open bill, piutang pelanggan, & catat pengeluaran toko', 'Open bills, customer receivables, & store expenses') },
+      { cat: 'system', title: tr('Laporan', 'Reports'), desc: tr('Alur pendapatan, HPP, laba kotor, & kontribusi produk', 'Revenue flow, COGS, gross profit, & product contribution') },
+      { cat: 'system', title: tr('Pengguna', 'Users'), desc: tr('Akun Admin/Kasir & pengaturan hak akses fitur', 'Admin/Cashier accounts & feature permissions') },
+      { cat: 'system', title: tr('Pengaturan', 'Settings'), desc: tr('Profil toko, printer thermal, pembayaran, kategori, & backup', 'Store profile, thermal printer, payments, categories, & backup') },
+      { cat: 'pos', title: tr('Status Toko & Shift', 'Store Status & Shift'), desc: tr('Buka/tutup toko, modal awal, kas fisik, & cetak Z-Report', 'Open/close store, opening float, physical cash, & Z-Report') }
+    ].filter(m => match(m.cat, m.title, m.desc));
+
+    const tips = [
+      {
+        cat: 'system',
+        q: tr('Tampilan atau fitur terbaru belum muncul setelah update PWA?', 'Latest UI or features not showing after PWA update?'),
+        a: tr('Lakukan hard refresh dengan menekan Ctrl+Shift+R (atau Cmd+Shift+R di Mac) agar browser memuat cache aset versi terbaru.', 'Perform a hard refresh with Ctrl+Shift+R (or Cmd+Shift+R on Mac) so the browser loads the latest cached assets.')
+      },
+      {
+        cat: 'system',
+        q: tr('Printer Bluetooth / USB tidak merespons atau gagal cetak?', 'Bluetooth / USB printer not responding or failing to print?'),
+        a: tr('Pastikan printer menyala dan kertas terpasang benar, lalu hubungkan ulang melalui Pengaturan → Struk & printer dan lakukan tes cetak.', 'Make sure the printer is on and paper is loaded, then reconnect via Settings → Receipt & printer and run a test print.')
+      },
+      {
+        cat: 'system',
+        q: tr('Butuh jawaban cepat saat offline tanpa meninggalkan halaman?', 'Need quick answers offline without leaving your current page?'),
+        a: tr('Klik ikon tanda tanya (?) di pojok kanan bawah kapan saja untuk membuka widget Bantuan Cepat offline.', 'Click the question mark (?) icon at the bottom-right corner anytime to open the offline Quick Help widget.')
+      }
+    ].filter(t => match(t.cat, t.q, t.a, 'troubleshooting tips ctrl+shift+r bluetooth usb faq'));
+
+    let html = '';
+    if (steps.length) {
+      html += `
+        <div class="guide-section">
+          <h3 class="guide-sec-title">${tr('Mulai Cepat (5 Langkah Pertama)', 'Quick Start (First 5 Steps)')}</h3>
+          <div class="guide-steps">
+            ${steps.map(s => `<div class="guide-step-card"><span class="guide-step-num">${s.num}</span><span>${esc(s.lbl)}</span></div>`).join('')}
+          </div>
+        </div>`;
+    }
+    if (features.length) {
+      html += `
+        <div class="guide-section">
+          <h3 class="guide-sec-title">${tr('Panduan Fitur Utama Harian', 'Daily Core Features Guide')}</h3>
+          <div class="guide-feat-grid">
+            ${features.map(f => `
+              <div class="guide-feat-card">
+                <div class="guide-feat-head">
+                  <div class="guide-feat-title"><span class="guide-feat-ico">${f.ico}</span><span>${esc(f.title)}</span></div>
+                  ${f.badge ? `<span class="badge ${f.badgeCls}">${esc(f.badge)}</span>` : ''}
+                </div>
+                <p class="guide-feat-desc">${esc(f.desc)}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+    }
+    if (menus.length) {
+      html += `
+        <div class="guide-section">
+          <h3 class="guide-sec-title">${tr('Daftar Menu Utama (12 Fitur)', 'Main Menu Directory (12 Features)')}</h3>
+          <div class="guide-menu-grid">
+            ${menus.map(m => `<div class="guide-menu-item"><b>${esc(m.title)}</b><small>${esc(m.desc)}</small></div>`).join('')}
+          </div>
+        </div>`;
+    }
+    if (tips.length) {
+      html += `
+        <div class="guide-section">
+          <h3 class="guide-sec-title">${tr('Troubleshooting & Tips', 'Troubleshooting & Tips')}</h3>
+          <div class="guide-acc-list">
+            ${tips.map((t, idx) => `<details class="guide-acc"${idx === 0 ? ' open' : ''}><summary>${esc(t.q)}</summary><p>${esc(t.a)}</p></details>`).join('')}
+          </div>
+        </div>`;
+    }
+    body.innerHTML = html || `<div class="panel muted" style="text-align:center;padding:28px">${tr('Tidak ada panduan yang cocok dengan pencarian Anda.', 'No guides match your search.')}</div>`;
   }
 
   // Global mobile action menu (⋮) delegation
