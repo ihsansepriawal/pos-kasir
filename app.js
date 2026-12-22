@@ -138,7 +138,7 @@
       login_title: 'Selamat datang!', login_desc: 'Masuk untuk mengelola kasir & operasional toko.',
       login_user: 'Username', login_user_ph: 'Masukkan username',
       login_pass: 'Password', login_pass_ph: 'Masukkan password',
-      login_submit: 'Masuk ke aplikasi →', login_hint: 'Masuk menggunakan username dan password yang terdaftar.', login_forgot: 'Lupa password?',
+      login_submit: 'Masuk ke aplikasi →', login_hint: 'Masuk menggunakan username dan password yang terdaftar.', login_forgot: 'Lupa password?', install_app: 'Install App',
       help_title: 'Bantuan', help_search_ph: 'Cari bantuan (mis. barcode, printer, hutang)...',
       help_tab_faq: 'FAQ Offline', help_tab_ai: 'Tanya AI',
       help_ai_ph: 'Tulis pertanyaan...', help_ai_footer: 'Didukung oleh AI Pet Shop • Offline FAQ siap sedia',
@@ -245,7 +245,7 @@
       login_title: 'Welcome back!', login_desc: 'Sign in to manage cashier & store operations.',
       login_user: 'Username', login_user_ph: 'Enter username',
       login_pass: 'Password', login_pass_ph: 'Enter password',
-      login_submit: 'Sign in to app →', login_hint: 'Sign in using your registered username and password.', login_forgot: 'Forgot password?',
+      login_submit: 'Sign in to app →', login_hint: 'Sign in using your registered username and password.', login_forgot: 'Forgot password?', install_app: 'Install App',
       help_title: 'Help', help_search_ph: 'Search help (e.g. barcode, printer, debt)...',
       help_tab_faq: 'Offline FAQ', help_tab_ai: 'Ask AI',
       help_ai_ph: 'Type a question...', help_ai_footer: 'Powered by Pet Shop AI • Offline FAQ ready',
@@ -5980,6 +5980,67 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initHelpWidget);
   else initHelpWidget();
   enhancePasswordInputs();
+
+  // PWA Install App
+  (() => {
+    const installBtns = [$('#installAppBtn'), $('#mobileInstallAppBtn')].filter(Boolean);
+    if (!installBtns.length) return;
+    let deferredInstallPrompt = null;
+    const isStandalone = () =>
+      window.matchMedia?.('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true;
+    const isIosSafari = () => {
+      const ua = navigator.userAgent || '';
+      const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isWebkit = /WebKit/i.test(ua);
+      const isOtherIosBrowser = /CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
+      return isIos && isWebkit && !isOtherIosBrowser;
+    };
+    const syncInstallButtons = () => {
+      const canShow = !isStandalone() && (Boolean(deferredInstallPrompt) || isIosSafari());
+      installBtns.forEach(btn => { btn.hidden = !canShow; });
+    };
+    const showIosInstallGuide = () => {
+      modal(`
+        <h2>${tr('Pasang Aplikasi di iPhone / iPad', 'Install App on iPhone / iPad')}</h2>
+        <p class="panel-sub">${tr('Safari di iOS belum mendukung instalasi otomatis sekali klik. Ikuti langkah berikut:', 'iOS Safari does not support one-click install prompts yet. Follow these steps:')}</p>
+        <div class="recovery-note-box">
+          <div>1. ${tr('Ketuk ikon <b>Share</b> (kotak dengan panah ke atas) di bar Safari.', 'Tap the <b>Share</b> icon (square with an upward arrow) in Safari.')}</div>
+          <div style="margin-top:6px">2. ${tr('Gulir ke bawah lalu pilih <b>Add to Home Screen</b> (Tambahkan ke Layar Utama).', 'Scroll down and select <b>Add to Home Screen</b>.')}</div>
+          <div style="margin-top:6px">3. ${tr('Ketuk <b>Add</b> (Tambah) untuk memasang aplikasi.', 'Tap <b>Add</b> to install the app.')}</div>
+        </div>
+        <div class="modal-actions">
+          <button class="primary-btn" data-close type="button">${tr('Mengerti', 'Got it')}</button>
+        </div>
+      `);
+    };
+    const handleInstallClick = async () => {
+      $('#mobileMoreBackdrop')?.classList.remove('show');
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice?.outcome === 'accepted') {
+          deferredInstallPrompt = null;
+          syncInstallButtons();
+        }
+        return;
+      }
+      if (isIosSafari()) showIosInstallGuide();
+    };
+    installBtns.forEach(btn => { btn.onclick = handleInstallClick; });
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      syncInstallButtons();
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      syncInstallButtons();
+      toast(tr('Aplikasi berhasil diinstal', 'App installed'));
+    });
+    window.matchMedia?.('(display-mode: standalone)').addEventListener?.('change', syncInstallButtons);
+    syncInstallButtons();
+  })();
 
   // Credits avatar photo lightbox
   const creditsAvatar = $('.credits-avatar');

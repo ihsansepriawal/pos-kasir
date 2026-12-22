@@ -100,6 +100,10 @@
         <h1 id="greetingTitle"></h1>
       </div>
       <div class="top-actions">
+        <button class="soft-btn" id="installAppBtn" type="button" hidden>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span data-i18n="install_app">Install App</span>
+        </button>
         <button class="icon-circle-btn lang-toggle-btn" id="langToggleBtn" type="button" title="Ganti Bahasa" aria-label="Ganti Bahasa" data-i18n-title="lang_switch_title"></button>
         <button class="store-pill" id="storeStatusBtn" type="button" title="Status Operasional &amp; Shift">
           <span class="store-dot" id="storeDot"></span>
@@ -818,6 +822,7 @@
       <button data-more-page="settings" data-admin-only type="button"><span>⚙️</span><b data-i18n="nav_settings" style="font:inherit">Pengaturan</b></button>
       <button data-more-page="guide" type="button"><span>📖</span><b data-i18n="nav_guide" style="font:inherit">Panduan</b></button>
       <button data-more-page="credits" type="button"><span>ℹ️</span><b data-i18n="nav_credits" style="font:inherit">Kredit</b></button>
+      <button id="mobileInstallAppBtn" type="button" hidden><span>📲</span><b data-i18n="install_app" style="font:inherit">Install App</b></button>
       <button id="mobileLogoutBtn" type="button"><span>🚪</span><b data-i18n="logout" style="font:inherit">Keluar</b></button>
     </div>
   </div>
