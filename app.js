@@ -117,7 +117,7 @@
       usr_perm_title: 'Hak akses kasir', usr_perm_sub: 'Pilih fitur yang dapat dibuka oleh pengguna berstatus Kasir', btn_save_perms: 'Simpan akses',
       set_title: 'Pengaturan toko', set_sub: 'Sesuaikan identitas toko, struk, pembayaran, dan cadangan data',
       set_tab_profile: 'Profil toko', set_tab_receipt: 'Struk & printer', set_tab_payments: 'Metode pembayaran',
-      set_tab_categories: 'Kategori & satuan', set_tab_backup: 'Backup data', set_tab_appearance: 'Tampilan aplikasi', set_tab_ai: 'Asisten AI',
+      set_tab_categories: 'Kategori & satuan', set_tab_backup: 'Backup data', set_tab_appearance: 'Tampilan aplikasi', set_tab_ai: 'Asisten AI', set_tab_security: 'Keamanan & Pemulihan',
       guide_title: 'Panduan Penggunaan Aplikasi',
       guide_sub: 'Panduan operasional harian, alur kerja, dan solusi cepat',
       guide_search_ph: 'Cari panduan atau fitur... (mis. shift, printer, expired)',
@@ -138,7 +138,7 @@
       login_title: 'Selamat datang!', login_desc: 'Masuk untuk mengelola kasir & operasional toko.',
       login_user: 'Username', login_user_ph: 'Masukkan username',
       login_pass: 'Password', login_pass_ph: 'Masukkan password',
-      login_submit: 'Masuk ke aplikasi →', login_hint: 'Masuk menggunakan username dan password yang terdaftar.',
+      login_submit: 'Masuk ke aplikasi →', login_hint: 'Masuk menggunakan username dan password yang terdaftar.', login_forgot: 'Lupa password?',
       help_title: 'Bantuan', help_search_ph: 'Cari bantuan (mis. barcode, printer, hutang)...',
       help_tab_faq: 'FAQ Offline', help_tab_ai: 'Tanya AI',
       help_ai_ph: 'Tulis pertanyaan...', help_ai_footer: 'Didukung oleh AI Pet Shop • Offline FAQ siap sedia',
@@ -224,7 +224,7 @@
       usr_perm_title: 'Cashier permissions', usr_perm_sub: 'Select features accessible by Cashier accounts', btn_save_perms: 'Save permissions',
       set_title: 'Store settings', set_sub: 'Customize store identity, receipts, payments, and data backups',
       set_tab_profile: 'Store profile', set_tab_receipt: 'Receipt & printer', set_tab_payments: 'Payment methods',
-      set_tab_categories: 'Categories & units', set_tab_backup: 'Data backup', set_tab_appearance: 'App appearance', set_tab_ai: 'AI Assistant',
+      set_tab_categories: 'Categories & units', set_tab_backup: 'Data backup', set_tab_appearance: 'App appearance', set_tab_ai: 'AI Assistant', set_tab_security: 'Security & Recovery',
       guide_title: 'App User Guide',
       guide_sub: 'Daily operations guide, workflows, and quick solutions',
       guide_search_ph: 'Search guides or features... (e.g. shift, printer, expired)',
@@ -245,7 +245,7 @@
       login_title: 'Welcome back!', login_desc: 'Sign in to manage cashier & store operations.',
       login_user: 'Username', login_user_ph: 'Enter username',
       login_pass: 'Password', login_pass_ph: 'Enter password',
-      login_submit: 'Sign in to app →', login_hint: 'Sign in using your registered username and password.',
+      login_submit: 'Sign in to app →', login_hint: 'Sign in using your registered username and password.', login_forgot: 'Forgot password?',
       help_title: 'Help', help_search_ph: 'Search help (e.g. barcode, printer, debt)...',
       help_tab_faq: 'Offline FAQ', help_tab_ai: 'Ask AI',
       help_ai_ph: 'Type a question...', help_ai_footer: 'Powered by Pet Shop AI • Offline FAQ ready',
@@ -570,7 +570,9 @@
         autoBackup: false,
         autoBackupFreq: 'weekly',
         lastAutoBackup: '',
-        soundOnSale: true
+        soundOnSale: true,
+        adminRecoveryHash: '',
+        adminRecoveryUpdatedAt: ''
       },
       cashierPermissions: { ...DEFAULT_PERMS },
       categories: [...DEFAULT_CATEGORIES],
@@ -841,6 +843,229 @@
     });
   }
 
+  const RECOVERY_CHARSET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  function generateRecoveryCode() {
+    const bytes = new Uint8Array(12);
+    if (globalThis.crypto?.getRandomValues) {
+      globalThis.crypto.getRandomValues(bytes);
+    } else {
+      for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+    }
+    let raw = '';
+    for (let i = 0; i < 12; i++) raw += RECOVERY_CHARSET[bytes[i] % RECOVERY_CHARSET.length];
+    return `${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8, 12)}`;
+  }
+
+  function formatRecoveryCode(value) {
+    const clean = String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+    return clean.match(/.{1,4}/g)?.join('-') || '';
+  }
+
+  function sha256Fallback(ascii) {
+    const rightRotate = (value, amount) => (value >>> amount) | (value << (32 - amount));
+    const maxWord = 2 ** 32;
+    const words = [];
+    const bytes = new TextEncoder().encode(ascii);
+    const bitLength = bytes.length * 8;
+    const hash = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    const k = [
+      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    ];
+    for (let i = 0; i < bytes.length; i++) words[i >> 2] |= bytes[i] << ((3 - (i % 4)) * 8);
+    words[bytes.length >> 2] |= 0x80 << ((3 - (bytes.length % 4)) * 8);
+    const totalWords = (((bytes.length + 8) >> 6) + 1) * 16;
+    while (words.length < totalWords - 2) words.push(0);
+    words.push(Math.floor(bitLength / maxWord), bitLength >>> 0);
+    for (let j = 0; j < words.length; j += 16) {
+      const w = words.slice(j, j + 16);
+      for (let i = 16; i < 64; i++) {
+        const s0 = rightRotate(w[i - 15], 7) ^ rightRotate(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        const s1 = rightRotate(w[i - 2], 17) ^ rightRotate(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+      }
+      let [a, b, c, d, e, f, g, h] = hash;
+      for (let i = 0; i < 64; i++) {
+        const S1 = rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25);
+        const ch = (e & f) ^ (~e & g);
+        const temp1 = (h + S1 + ch + k[i] + w[i]) | 0;
+        const S0 = rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const temp2 = (S0 + maj) | 0;
+        h = g; g = f; f = e; e = (d + temp1) | 0;
+        d = c; c = b; b = a; a = (temp1 + temp2) | 0;
+      }
+      hash[0] = (hash[0] + a) | 0; hash[1] = (hash[1] + b) | 0;
+      hash[2] = (hash[2] + c) | 0; hash[3] = (hash[3] + d) | 0;
+      hash[4] = (hash[4] + e) | 0; hash[5] = (hash[5] + f) | 0;
+      hash[6] = (hash[6] + g) | 0; hash[7] = (hash[7] + h) | 0;
+    }
+    return hash.map(v => (v >>> 0).toString(16).padStart(8, '0')).join('');
+  }
+
+  async function sha256Hex(text) {
+    if (globalThis.crypto?.subtle) {
+      const data = new TextEncoder().encode(text);
+      const digest = await globalThis.crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+    }
+    return sha256Fallback(text);
+  }
+
+  async function verifyUserPassword(user, plainPassword) {
+    if (!user) return false;
+    if (user.passwordHash) {
+      return (await sha256Hex(plainPassword)) === user.passwordHash;
+    }
+    return user.password === plainPassword;
+  }
+
+  async function issueAdminRecoveryCode() {
+    const code = generateRecoveryCode();
+    db.store.adminRecoveryHash = await sha256Hex(code);
+    db.store.adminRecoveryUpdatedAt = new Date().toISOString();
+    save();
+    return code;
+  }
+
+  async function copyRecoveryText(text) {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      toast(tr('Kode pemulihan disalin', 'Recovery code copied'));
+    } catch {
+      toast(tr('Gagal menyalin kode. Silakan salin manual.', 'Failed to copy code. Please copy manually.'), 'error');
+    }
+  }
+
+  function showRecoveryCodeModal(code, opts = {}) {
+    const title = opts.title || tr('Kode Pemulihan Admin', 'Admin Recovery Code');
+    const subtitle = opts.subtitle || tr('Simpan atau cetak kode ini sekarang. Kode hanya ditampilkan satu kali.', 'Save or print this code now. It is shown only once.');
+    const adminUsername = opts.adminUsername || 'admin';
+    const confirmLabel = opts.confirmLabel || tr('Saya sudah menyimpan kode', 'I have saved the code');
+    const brandName = db.store.brand || db.store.name || 'Aplikasi Kasir';
+    const issuedAt = fmtDateTime(new Date());
+    modal(`
+      <h2>${esc(title)}</h2>
+      <p class="panel-sub">${esc(subtitle)}</p>
+      <div class="recovery-print-card">
+        <div class="recovery-meta"><b>${esc(brandName)}</b> &bull; Admin: @${esc(adminUsername)}</div>
+        <div class="recovery-code-box" id="recoveryCodeDisplay">${esc(code)}</div>
+        <div class="recovery-meta">${tr('Dibuat', 'Generated')}: ${esc(issuedAt)}<br>${tr('Simpan di tempat aman. Kode ini tidak dapat dilihat lagi setelah ditutup.', 'Keep in a safe place. This code cannot be viewed again once closed.')}</div>
+      </div>
+      <div class="modal-actions" style="flex-wrap:wrap">
+        <button class="outline-btn" id="copyRecoveryCodeBtn" type="button">${tr('Salin kode', 'Copy code')}</button>
+        <button class="outline-btn" id="printRecoveryCodeBtn" type="button">${tr('Cetak', 'Print')}</button>
+        <button class="primary-btn" id="confirmRecoveryCodeBtn" type="button">${esc(confirmLabel)}</button>
+      </div>
+    `, { staticBackdrop: true });
+    $('#copyRecoveryCodeBtn').onclick = () => copyRecoveryText(code);
+    $('#printRecoveryCodeBtn').onclick = () => window.print();
+    $('#confirmRecoveryCodeBtn').onclick = () => {
+      closeModal();
+      if (typeof opts.onDone === 'function') opts.onDone();
+    };
+  }
+
+  function openForgotPasswordModal() {
+    const admins = db.users.filter(u => u.active && u.role === 'Admin');
+    const adminFieldHtml = admins.length > 1
+      ? `<label class="field"><span>${tr('Akun Admin', 'Admin Account')}</span><select id="fpAdminSelect">${admins.map(a => `<option value="${esc(a.id)}">${esc(a.name)} (@${esc(a.username)})</option>`).join('')}</select></label>`
+      : admins.length === 1
+        ? `<div class="recovery-note-box" style="margin-bottom:10px"><b>${tr('Akun Admin', 'Admin Account')}:</b> ${esc(admins[0].name)} (@${esc(admins[0].username)})</div>`
+        : `<div class="recovery-note-box" style="color:var(--red)">${tr('Tidak ada akun Admin aktif yang ditemukan.', 'No active Admin account found.')}</div>`;
+
+    modal(`
+      <h2>${tr('Lupa password?', 'Forgot password?')}</h2>
+      <div class="recovery-note-box">
+        <div><b>${tr('Khusus Admin', 'Admin Only')}:</b> ${tr('Masukkan kode pemulihan (XXXX-XXXX-XXXX) untuk mengatur password baru. Setelah reset, kode pemulihan otomatis diganti.', 'Enter the recovery code (XXXX-XXXX-XXXX) to set a new password. The recovery code rotates automatically after reset.')}</div>
+        <div style="margin-top:6px"><b>${tr('Untuk Kasir', 'For Cashiers')}:</b> ${tr('Hubungi Admin untuk mereset password akun Anda melalui menu Tim & Akses.', 'Contact an Admin to reset your account password via the Team & Access menu.')}</div>
+      </div>
+      <form id="forgotPasswordForm">
+        ${adminFieldHtml}
+        <label class="field"><span>${tr('Kode pemulihan Admin', 'Admin recovery code')}</span><input id="fpRecoveryCode" autocomplete="off" placeholder="XXXX-XXXX-XXXX" maxlength="14" style="font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:1.5px;text-transform:uppercase" required></label>
+        <label class="field"><span>${tr('Password baru (min. 6 karakter)', 'New password (min. 6 chars)')}</span><input id="fpNewPass" type="password" autocomplete="new-password" minlength="6" required></label>
+        <label class="field"><span>${tr('Konfirmasi password baru', 'Confirm new password')}</span><input id="fpConfirmPass" type="password" autocomplete="new-password" minlength="6" required></label>
+        <div class="login-error" id="fpError"></div>
+        <div class="modal-actions">
+          <button class="outline-btn" data-close type="button">${tr('btn_cancel')}</button>
+          <button class="primary-btn" id="fpSubmitBtn" type="submit" ${!admins.length ? 'disabled' : ''}>${tr('Reset password Admin', 'Reset Admin password')}</button>
+        </div>
+      </form>
+    `);
+
+    const codeInput = $('#fpRecoveryCode');
+    codeInput.oninput = () => {
+      codeInput.value = formatRecoveryCode(codeInput.value);
+    };
+    codeInput.focus();
+
+    $('#forgotPasswordForm').onsubmit = async e => {
+      e.preventDefault();
+      const errEl = $('#fpError');
+      errEl.textContent = '';
+      if (!admins.length) return;
+      if (!db.store.adminRecoveryHash) {
+        errEl.textContent = tr('Kode pemulihan Admin belum dibuat di Pengaturan > Keamanan & Pemulihan.', 'Admin recovery code has not been set up in Settings > Security & Recovery.');
+        return;
+      }
+      const targetId = admins.length > 1 ? $('#fpAdminSelect').value : admins[0].id;
+      const targetAdmin = db.users.find(u => u.id === targetId && u.active && u.role === 'Admin');
+      if (!targetAdmin) {
+        errEl.textContent = tr('Akun Admin tidak ditemukan.', 'Admin account not found.');
+        return;
+      }
+      const formattedCode = formatRecoveryCode(codeInput.value);
+      if (formattedCode.length !== 14) {
+        errEl.textContent = tr('Format kode pemulihan harus XXXX-XXXX-XXXX.', 'Recovery code format must be XXXX-XXXX-XXXX.');
+        codeInput.focus();
+        return;
+      }
+      const enteredHash = await sha256Hex(formattedCode);
+      if (enteredHash !== db.store.adminRecoveryHash) {
+        errEl.textContent = tr('Kode pemulihan tidak cocok atau sudah hangus.', 'Recovery code is invalid or already expired.');
+        return;
+      }
+      const newPass = $('#fpNewPass').value;
+      const confirmPass = $('#fpConfirmPass').value;
+      if (newPass.length < 6) {
+        errEl.textContent = tr('Password baru minimal 6 karakter.', 'New password must be at least 6 characters.');
+        return;
+      }
+      if (newPass !== confirmPass) {
+        errEl.textContent = tr('Konfirmasi password baru tidak sama.', 'Password confirmation does not match.');
+        return;
+      }
+      targetAdmin.password = newPass;
+      const nextCode = await issueAdminRecoveryCode();
+      $('#loginUsername').value = targetAdmin.username;
+      $('#loginPassword').value = '';
+      $('#loginError').textContent = '';
+      showRecoveryCodeModal(nextCode, {
+        title: tr('Password Admin berhasil direset', 'Admin password reset'),
+        subtitle: tr('Kode pemulihan lama sudah hangus. Simpan atau cetak kode pemulihan baru ini (hanya tampil sekali).', 'The old recovery code is now invalid. Save or print this new recovery code (shown once).'),
+        adminUsername: targetAdmin.username,
+        confirmLabel: tr('Kembali ke login', 'Back to login')
+      });
+    };
+  }
+
   function showLogin() {
     document.body.classList.add('logged-out');
     $('#loginScreen').classList.add('show');
@@ -848,6 +1073,7 @@
       $('#setupBrandField').hidden = false;
       $('#setupThemeField').hidden = false;
       $('#setupLangField').hidden = false;
+      $('#loginForgotRow').hidden = true;
       $('#setupBrand').value = db.store.brand || '';
       $('#setupBrand').required = true;
       $('#setupThemeSwatches').innerHTML = Object.entries(THEMES).map(([key, theme]) => {
@@ -871,6 +1097,7 @@
       $('#setupBrandField').hidden = true;
       $('#setupThemeField').hidden = true;
       $('#setupLangField').hidden = true;
+      $('#loginForgotRow').hidden = false;
       $('#setupBrand').required = false;
       $('#loginTitle').textContent = tr('login_title');
       $('#loginDescription').textContent = tr('login_desc');
@@ -944,7 +1171,8 @@
   }
 
   bindTitleCaseBlur('#setupBrand');
-  $('#loginForm').onsubmit = e => {
+  if ($('#forgotPasswordBtn')) $('#forgotPasswordBtn').onclick = openForgotPasswordModal;
+  $('#loginForm').onsubmit = async e => {
     e.preventDefault();
     const username = $('#loginUsername').value.trim().toLowerCase();
     const password = $('#loginPassword').value;
@@ -962,12 +1190,19 @@
       db.store.brand = brand;
       const admin = { id: 'u-' + Date.now(), name: username.charAt(0).toUpperCase() + username.slice(1), username, password, role: 'Admin', active: true };
       db.users.push(admin);
-      save();
+      const recoveryCode = await issueAdminRecoveryCode();
       $('#loginError').textContent = '';
-      establishSession(admin);
+      showRecoveryCodeModal(recoveryCode, {
+        title: tr('Kode Pemulihan Admin', 'Admin Recovery Code'),
+        subtitle: tr('Simpan atau cetak kode pemulihan ini untuk reset password Admin jika lupa. Kode hanya ditampilkan satu kali.', 'Save or print this recovery code to reset the Admin password if forgotten. It is only shown once.'),
+        adminUsername: admin.username,
+        confirmLabel: tr('Lanjut ke aplikasi →', 'Continue to app →'),
+        onDone: () => establishSession(admin)
+      });
       return;
     }
-    const u = db.users.find(x => x.active && x.username.toLowerCase() === username && x.password === password);
+    const candidate = db.users.find(x => x.active && x.username.toLowerCase() === username);
+    const u = (await verifyUserPassword(candidate, password)) ? candidate : null;
     if (!u) {
       $('#loginError').textContent = 'Username atau password salah, atau akun nonaktif.';
       return;
@@ -1047,12 +1282,14 @@
   }
 
   // Modal Helper
-  function modal(html) {
+  function modal(html, opts = {}) {
     $('#modal').innerHTML = html;
     enhancePasswordInputs($('#modal'));
     $('#modalBackdrop').classList.add('show');
     $$('[data-close]').forEach(x => x.onclick = closeModal);
-    $('#modalBackdrop').onclick = e => { if (e.target === $('#modalBackdrop')) closeModal(); };
+    $('#modalBackdrop').onclick = opts.staticBackdrop
+      ? null
+      : e => { if (e.target === $('#modalBackdrop')) closeModal(); };
   }
   function closeModal() {
     $('#modalBackdrop').classList.remove('show');
@@ -4383,6 +4620,7 @@
         <td>
           <div class="action-btns">
             <button class="mini-btn" data-edit-u="${u.id}" type="button">${tr('btn_edit')}</button>
+            ${currentUser?.role === 'Admin' && u.role === 'Kasir' ? `<button class="mini-btn" data-reset-pw="${u.id}" type="button">${tr('Reset Password', 'Reset Password')}</button>` : ''}
             <button class="mini-btn" data-tog-u="${u.id}" ${u.id === currentUser?.id ? 'disabled' : ''} type="button">${u.active ? tr('Nonaktif', 'Deactivate') : tr('Aktifkan', 'Activate')}</button>
             ${u.id !== currentUser?.id ? `<button class="mini-btn danger" data-del-u="${u.id}" type="button">${tr('btn_delete')}</button>` : ''}
           </div>
@@ -4402,6 +4640,7 @@
             <button class="mini-btn m-action-btn" data-m-menu="usr-${u.id}" type="button" aria-label="Aksi">⋮</button>
             <div class="m-action-menu" hidden>
               <button type="button" data-edit-u="${u.id}">${tr('btn_edit')}</button>
+              ${currentUser?.role === 'Admin' && u.role === 'Kasir' ? `<button type="button" data-reset-pw="${u.id}">${tr('Reset Password', 'Reset Password')}</button>` : ''}
               <button type="button" data-tog-u="${u.id}" ${u.id === currentUser?.id ? 'disabled' : ''}>${u.active ? tr('Nonaktif', 'Deactivate') : tr('Aktifkan', 'Activate')}</button>
               ${u.id !== currentUser?.id ? `<button type="button" class="danger" data-del-u="${u.id}">${tr('btn_delete')}</button>` : ''}
             </div>
@@ -4411,6 +4650,7 @@
     `).join('');
 
     $$('[data-edit-u]').forEach(b => b.onclick = () => editUser(b.dataset.editU));
+    $$('[data-reset-pw]').forEach(b => b.onclick = () => resetCashierPassword(b.dataset.resetPw));
     $$('[data-tog-u]').forEach(b => b.onclick = () => {
       const u = db.users.find(x => x.id === b.dataset.togU);
       if (!u || u.id === currentUser?.id) return;
@@ -4436,6 +4676,50 @@
         </label>
       </label>
     `).join('');
+  }
+
+  function resetCashierPassword(id) {
+    if (currentUser?.role !== 'Admin') {
+      return toast(tr('Hanya Admin yang dapat mereset password kasir', 'Only Admin can reset cashier passwords'), 'error');
+    }
+    const u = db.users.find(x => x.id === id);
+    if (!u || u.role !== 'Kasir') return;
+    modal(`
+      <h2>${tr('Reset Password Kasir', 'Reset Cashier Password')}</h2>
+      <div class="recovery-note-box">
+        <div><b>${tr('Nama', 'Name')}:</b> ${esc(u.name)}</div>
+        <div><b>Username:</b> @${esc(u.username)}</div>
+      </div>
+      <form id="resetCashierPwForm">
+        <label class="field">
+          <span>${tr('Password baru (min. 6 karakter)', 'New password (min. 6 chars)')}</span>
+          <input id="resetCashierPass" type="password" autocomplete="new-password" minlength="6" placeholder="${tr('Masukkan password baru', 'Enter new password')}" required>
+        </label>
+        <div class="login-error" id="resetCashierErr"></div>
+        <div class="modal-actions">
+          <button class="outline-btn" data-close type="button">${tr('btn_cancel')}</button>
+          <button class="primary-btn" id="confirmResetCashierBtn" type="submit">${tr('Simpan password baru', 'Save new password')}</button>
+        </div>
+      </form>
+    `);
+    $('#resetCashierPass').focus();
+    $('#resetCashierPwForm').onsubmit = async e => {
+      e.preventDefault();
+      if (currentUser?.role !== 'Admin') {
+        return toast(tr('Hanya Admin yang dapat mereset password kasir', 'Only Admin can reset cashier passwords'), 'error');
+      }
+      const newPass = $('#resetCashierPass').value;
+      if (newPass.length < 6) {
+        $('#resetCashierErr').textContent = tr('Password baru minimal 6 karakter.', 'New password must be at least 6 characters.');
+        return;
+      }
+      u.passwordHash = await sha256Hex(newPass);
+      delete u.password;
+      save();
+      closeModal();
+      renderUsers();
+      toast(tr(`Password ${u.name} (@${u.username}) berhasil direset`, `Password for ${u.name} (@${u.username}) has been reset`));
+    };
   }
 
   function editUser(id) {
@@ -5091,6 +5375,46 @@
         if (typeof window._refreshHelpAi === 'function') window._refreshHelpAi();
         toast(tr('Riwayat chat AI dihapus', 'AI chat history cleared'));
       };
+    } else if (activeSettingsTab === 'security') {
+      const hasCode = Boolean(s.adminRecoveryHash);
+      const updatedText = s.adminRecoveryUpdatedAt ? fmtDateTime(s.adminRecoveryUpdatedAt) : tr('Belum pernah dibuat', 'Not generated yet');
+      body.innerHTML = `
+        <h3>${tr('Keamanan & Pemulihan Admin', 'Admin Security & Recovery')}</h3>
+        <p class="panel-sub">${tr('Kelola kode pemulihan darurat untuk reset password Admin saat lupa password.', 'Manage the emergency recovery code to reset the Admin password if forgotten.')}</p>
+        <div class="settings-info-banner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <div>${tr('Kode pemulihan berformat XXXX-XXXX-XXXX, disimpan sebagai hash SHA-256, dan hanya ditampilkan satu kali saat dibuat.', 'The recovery code uses XXXX-XXXX-XXXX format, is stored as a SHA-256 hash, and is shown only once when generated.')}</div>
+        </div>
+        <div class="recovery-note-box">
+          <div><b>${tr('Status kode pemulihan', 'Recovery code status')}:</b> <span class="badge ${hasCode ? '' : 'gray'}">${hasCode ? tr('Aktif', 'Active') : tr('Belum dibuat', 'Not set')}</span></div>
+          <div style="margin-top:6px"><b>${tr('Terakhir dibuat', 'Last generated')}:</b> ${esc(updatedText)}</div>
+          <div style="margin-top:6px">${tr('Jika membuat ulang kode, kode pemulihan lama langsung hangus dan tidak dapat digunakan lagi.', 'Generating a new code immediately invalidates the previous recovery code.')}</div>
+        </div>
+        <div class="recovery-note-box">
+          <b>${tr('Reset password Kasir', 'Cashier password reset')}:</b> ${tr('Akun Kasir tidak menggunakan kode pemulihan. Admin dapat mengubah password kasir kapan saja melalui menu Tim & Akses.', 'Cashier accounts do not use a recovery code. Admins can reset cashier passwords anytime via Team & Access.')}
+        </div>
+        <div class="settings-actions">
+          <button class="primary-btn" id="regenRecoveryBtn" type="button">${hasCode ? tr('Buat ulang kode pemulihan', 'Regenerate recovery code') : tr('Buat kode pemulihan', 'Generate recovery code')}</button>
+        </div>
+      `;
+      $('#regenRecoveryBtn').onclick = async () => {
+        if (hasCode) {
+          const ok = await uiConfirm({
+            title: tr('Buat ulang kode pemulihan?', 'Regenerate recovery code?'),
+            message: tr('Kode pemulihan yang lama akan langsung hangus dan tidak bisa dipakai lagi. Lanjutkan?', 'The old recovery code will be invalidated immediately and can no longer be used. Continue?'),
+            confirmText: tr('Buat kode baru', 'Generate new code')
+          });
+          if (!ok) return;
+        }
+        const newCode = await issueAdminRecoveryCode();
+        renderSettings();
+        showRecoveryCodeModal(newCode, {
+          title: tr('Kode Pemulihan Admin Baru', 'New Admin Recovery Code'),
+          subtitle: tr('Kode pemulihan lama sudah hangus. Simpan atau cetak kode baru ini (hanya tampil sekali).', 'The old recovery code is now invalid. Save or print this new code (shown once).'),
+          adminUsername: currentUser?.username || 'admin',
+          confirmLabel: tr('Saya sudah menyimpan kode', 'I have saved the code')
+        });
+      };
     }
     enhancePasswordInputs($('#settingsBody'));
   }
@@ -5290,6 +5614,7 @@
 
   if (currentUser) establishSession(currentUser);
   else showLogin();
+  requestAnimationFrame(() => document.documentElement.classList.remove('app-booting'));
 
   thermalPrinter.setStatusListener(() => {
     if (document.body && activeSettingsTab === 'receipt' && $('#page-settings')?.classList.contains('active')) {

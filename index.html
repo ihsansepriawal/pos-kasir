@@ -14,6 +14,24 @@
   <link rel="icon" href="pet-shop-logo-192.png?v=5" type="image/png">
   <link rel="apple-touch-icon" href="pet-shop-logo-192.png?v=5">
   <title>Aplikasi Kasir</title>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      root.classList.add('app-booting');
+      try {
+        var raw = localStorage.getItem('ramah_petshop_pos_v1');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.store && parsed.store.darkMode === true) {
+            root.dataset.colorMode = 'dark';
+            root.style.backgroundColor = '#111815';
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', '#111815');
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="style.css?v=45">
 </head>
 <body>
@@ -26,7 +44,7 @@
     <div class="brand">
       <div class="brand-icon"><img src="pet-shop-logo-192.png?v=5" alt="Pet Shop"></div>
       <div>
-        <b id="brandTitle">Aplikasi Kasir</b>
+        <b id="brandTitle"></b>
         <small id="brandSub">PETSHOP &amp; CARE</small>
       </div>
     </div>
@@ -51,7 +69,7 @@
       <div class="profile-card" id="sideProfileBtn" title="Profil Saya">
         <div class="avatar-circle" id="sideAvatar">N</div>
         <div>
-          <b id="sideName">Nisa Rahma</b>
+          <b id="sideName"></b>
           <small id="sideRole">Admin toko</small>
         </div>
       </div>
@@ -64,7 +82,7 @@
       <div class="mobile-brand">
         <div class="mobile-brand-icon"><img src="pet-shop-logo-192.png?v=5" alt="Pet Shop"></div>
         <div>
-          <b id="mBrandTitle">Aplikasi Kasir</b>
+          <b id="mBrandTitle"></b>
           <small id="mBrandSub">PETSHOP &amp; CARE</small>
         </div>
       </div>
@@ -79,7 +97,7 @@
     <header class="topbar">
       <div class="greeting">
         <small id="dateChip"></small>
-        <h1 id="greetingTitle">Halo, Nisa! Senang bertemu lagi ✨</h1>
+        <h1 id="greetingTitle"></h1>
       </div>
       <div class="top-actions">
         <button class="icon-circle-btn lang-toggle-btn" id="langToggleBtn" type="button" title="Ganti Bahasa" aria-label="Ganti Bahasa" data-i18n-title="lang_switch_title"></button>
@@ -96,7 +114,7 @@
     </header>
 
     <!-- 1. KASIR -->
-    <section class="page active" id="page-pos">
+    <section class="page" id="page-pos">
       <div class="section-head mobile-only" style="margin-bottom:10px">
         <h2 data-i18n="nav_pos">Kasir</h2>
         <p data-i18n="pos_sub_m">Pilih produk untuk mulai transaksi</p>
@@ -645,6 +663,10 @@
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3z"/></svg>
               <span data-i18n="set_tab_ai">Asisten AI</span>
             </button>
+            <button data-set-tab="security" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span data-i18n="set_tab_security">Keamanan &amp; Pemulihan</span>
+            </button>
           </div>
         </div>
         <div class="panel" id="settingsBody"></div>
@@ -814,7 +836,7 @@
   <form class="login-card" id="loginForm">
     <div style="display:flex;align-items:center;gap:10px">
       <div class="brand-icon"><img src="pet-shop-logo-192.png?v=5" alt="Pet Shop"></div>
-      <div><b id="loginBrandTitle" style="font:800 18px Manrope">Aplikasi Kasir</b><small id="loginBrandSub" style="display:block;font-size:10px;color:var(--muted);letter-spacing:.7px">PETSHOP &amp; CARE</small></div>
+      <div><b id="loginBrandTitle" style="font:800 18px Manrope"></b><small id="loginBrandSub" style="display:block;font-size:10px;color:var(--muted);letter-spacing:.7px">PETSHOP &amp; CARE</small></div>
     </div>
     <h1 id="loginTitle">Selamat datang!</h1>
     <p class="muted" id="loginDescription" style="margin:0 0 16px;font-size:13px">Masuk untuk mengelola kasir &amp; operasional toko.</p>
@@ -832,6 +854,9 @@
     </div>
     <label class="field"><span data-i18n="login_user">Username</span><input id="loginUsername" autocomplete="username" required placeholder="Masukkan username" data-i18n-placeholder="login_user_ph"></label>
     <label class="field"><span data-i18n="login_pass">Password</span><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Masukkan password" data-i18n-placeholder="login_pass_ph"></label>
+    <div class="login-forgot-row" id="loginForgotRow" hidden>
+      <button class="login-forgot-btn" id="forgotPasswordBtn" type="button" data-i18n="login_forgot">Lupa password?</button>
+    </div>
     <div class="login-error" id="loginError"></div>
     <button class="primary-btn" style="width:100%;height:44px;justify-content:center;margin-top:8px" type="submit" data-i18n="login_submit">Masuk ke aplikasi →</button>
     <div class="login-hint" id="loginHint"></div>
