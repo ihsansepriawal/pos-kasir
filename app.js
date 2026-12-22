@@ -10,6 +10,14 @@
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
   const fmt = n => 'Rp' + Math.round(n || 0).toLocaleString('id-ID');
+  const formatRupiahInput = value => {
+    const digits = String(value ?? '').replace(/\D/g, '');
+    return digits ? Number(digits).toLocaleString('id-ID') : '';
+  };
+  const parseRupiah = value => Number(String(value ?? '').replace(/\D/g, '') || 0);
+  document.addEventListener('input', e => {
+    if (e.target.matches('.currency-input')) e.target.value = formatRupiahInput(e.target.value);
+  }, true);
   const fmtShort = n => {
     n = Math.round(n || 0);
     if (n >= 1e6) return 'Rp' + (n / 1e6).toFixed(2).replace('.', ',') + ' jt';
@@ -92,6 +100,7 @@
       opt_all_status: 'Semua status', opt_active: 'Aktif', opt_inactive: 'Nonaktif',
       prod_cost_tip: 'Harga grosir & HPP: Perubahan HPP otomatis memperbarui perhitungan laba kotor di laporan.',
       inv_sub: 'Pantau jumlah barang dan catat setiap pergerakan stok',
+      inv_tab_moves: 'Pergerakan stok', inv_tab_opname: 'Stock Opname', inv_tab_logs: 'Log Mutasi', inv_opname_sub: 'Masukkan stok fisik; sistem menghitung selisih sebelum disimpan.', inv_product: 'Produk', inv_system_stock: 'Stok sistem', inv_physical_stock: 'Stok fisik', inv_difference: 'Selisih', inv_before: 'Sebelum', inv_after: 'Sesudah', inv_save_opname: 'Simpan opname', inv_search_products: 'Cari nama atau SKU', inv_from_date: 'Dari tanggal', inv_to_date: 'Sampai tanggal', inv_all_products: 'Semua produk', inv_all_types: 'Semua jenis', inv_export_csv: 'Ekspor CSV', inv_in: 'Masuk', inv_sold: 'Terjual', inv_damaged: 'Rusak', inv_type_expired: 'Expired', inv_type_opname: 'Opname', inv_repack_in: 'Repack masuk', inv_repack_out: 'Repack keluar', inv_repack_btn: 'Repack',
       btn_opname: '📋 Stock opname', btn_stock_move: '+ Catat stok', btn_start_opname: 'Mulai opname',
       inv_log_title: 'Pergerakan stok terakhir', inv_log_sub: 'Riwayat barang masuk, penjualan, dan penyesuaian',
       inv_tip: 'Stock opname: Sesuaikan jumlah fisik di rak dengan catatan sistem secara berkala.',
@@ -199,6 +208,7 @@
       opt_all_status: 'All statuses', opt_active: 'Active', opt_inactive: 'Inactive',
       prod_cost_tip: 'Wholesale price & COGS: Updating COGS automatically updates gross profit calculations in reports.',
       inv_sub: 'Monitor item quantities and record every stock movement',
+      inv_tab_moves: 'Stock movements', inv_tab_opname: 'Stock count', inv_tab_logs: 'Movement log', inv_opname_sub: 'Enter physical stock; the difference is calculated before saving.', inv_product: 'Product', inv_system_stock: 'System stock', inv_physical_stock: 'Physical stock', inv_difference: 'Difference', inv_before: 'Before', inv_after: 'After', inv_save_opname: 'Save stock count', inv_search_products: 'Search name or SKU', inv_from_date: 'From date', inv_to_date: 'To date', inv_all_products: 'All products', inv_all_types: 'All types', inv_export_csv: 'Export CSV', inv_in: 'Stock in', inv_sold: 'Sold', inv_damaged: 'Damaged', inv_type_expired: 'Expired', inv_type_opname: 'Count', inv_repack_in: 'Repack in', inv_repack_out: 'Repack out', inv_repack_btn: 'Repack',
       btn_opname: '📋 Stock opname', btn_stock_move: '+ Record stock', btn_start_opname: 'Start opname',
       inv_log_title: 'Recent stock movements', inv_log_sub: 'History of stock in, sales, and adjustments',
       inv_tip: 'Stock opname: Periodically match physical shelf counts with system records.',
@@ -268,6 +278,8 @@
     'Jasa': 'Service', 'Gramasi': 'By weight', 'Produk fisik': 'Physical product',
     'Tunai': 'Cash', 'Hutang': 'Debt', 'Kasir': 'Cashier',
     'Masuk': 'In', 'Penjualan': 'Sale', 'Batal': 'Void',
+    'Barang masuk': 'Stock in', 'Penyesuaian bertambah': 'Adjustment in', 'Penyesuaian berkurang': 'Adjustment out',
+    'Rusak': 'Damaged', 'Expired': 'Expired', 'Stock opname': 'Stock count', 'Repack masuk': 'Repack in', 'Repack keluar': 'Repack out',
     'Pecah stok (+)': 'Split stock (+)', 'Pecah stok (-)': 'Split stock (-)',
     'Pecah stok otomatis': 'Auto-split stock'
   };
@@ -528,6 +540,7 @@
         { id: 'sm1', date: iso(-120), productId: 'p1', name: 'Me-O Adult Tuna', sku: 'SKU-0001', type: 'Barang masuk', qty: 12, after: 18, note: 'Restock mingguan', user: 'Nisa' },
         { id: 'sm2', date: iso(-90), productId: 'p3', name: 'Shampoo Anti Kutu', sku: 'SKU-0003', type: 'Penjualan', qty: -1, after: 3, note: 'TRX-031283', user: 'Ayu' }
       ],
+      stockLogs: [],
       bookings: [
         { id: 'BK-101', date: iso(60), customerId: 'c1', customerName: 'Nadia Putri', pet: 'Mochi', serviceId: 'p6', service: 'Grooming Mandi', price: 65000, note: 'Air hangat', status: 'Terjadwal' },
         { id: 'BK-102', date: iso(-30), customerId: 'c2', customerName: 'Bima Santoso', pet: 'Bruno', serviceId: 'p6', service: 'Grooming Mandi', price: 65000, note: 'Kulit sensitif', status: 'Sedang jalan' }
@@ -592,6 +605,7 @@
       tax: 0,
       users: [],
       stockMoves: [],
+      stockLogs: [],
       bookings: [],
       openBills: [],
       heldBills: [],
@@ -624,6 +638,7 @@
     debts: Array.isArray(db.debts) ? db.debts : [],
     expenses: Array.isArray(db.expenses) ? db.expenses : [],
     stockMoves: Array.isArray(db.stockMoves) ? db.stockMoves : [],
+    stockLogs: Array.isArray(db.stockLogs) ? db.stockLogs : [],
     bookings: Array.isArray(db.bookings) ? db.bookings : [],
     users: Array.isArray(db.users) ? db.users : [],
     categories: Array.isArray(db.categories) && db.categories.length ? db.categories : [...DEFAULT_CATEGORIES],
@@ -649,6 +664,20 @@
     try { localStorage.setItem(KEY, JSON.stringify(db)); }
     catch { toast('Penyimpanan browser penuh'); }
   };
+  function recordStockLog(product, type, qtyDelta, stockBefore, stockAfter, note = '') {
+    if (!product || !Array.isArray(db.stockLogs)) return;
+    db.stockLogs.unshift({
+      id: 'sl-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+      date: new Date().toISOString(),
+      productId: product.id,
+      type,
+      qtyDelta: +qtyDelta,
+      stockBefore: +stockBefore,
+      stockAfter: +stockAfter,
+      note: String(note || ''),
+      user: currentUser?.name?.split(' ')[0] || 'Admin'
+    });
+  }
   save();
   async function resetApplication(mode) {
     if (mode !== 'data-only' && mode !== 'total') throw new Error('Mode reset tidak dikenal');
@@ -994,7 +1023,7 @@
     modal(`
       <h2>${tr('Lupa password?', 'Forgot password?')}</h2>
       <div class="recovery-note-box">
-        <div><b>${tr('Khusus Admin', 'Admin Only')}:</b> ${tr('Masukkan kode pemulihan (XXXX-XXXX-XXXX) untuk mengatur password baru. Setelah reset, kode pemulihan otomatis diganti.', 'Enter the recovery code (XXXX-XXXX-XXXX) to set a new password. The recovery code rotates automatically after reset.')}</div>
+        <div><b>${tr('Khusus Admin', 'Admin Only')}:</b> ${tr('Masukkan kode pemulihan (XXXX-XXXX-XXXX) untuk mengatur password baru. Kode dibuat di Pengaturan → Keamanan & Pemulihan. Setelah reset, kode pemulihan otomatis diganti.', 'Enter the recovery code (XXXX-XXXX-XXXX) to set a new password. Create it in Settings → Security & Recovery. The recovery code rotates automatically after reset.')}</div>
         <div style="margin-top:6px"><b>${tr('Untuk Kasir', 'For Cashiers')}:</b> ${tr('Hubungi Admin untuk mereset password akun Anda melalui menu Tim & Akses.', 'Contact an Admin to reset your account password via the Team & Access menu.')}</div>
       </div>
       <form id="forgotPasswordForm">
@@ -1022,7 +1051,7 @@
       errEl.textContent = '';
       if (!admins.length) return;
       if (!db.store.adminRecoveryHash) {
-        errEl.textContent = tr('Kode pemulihan Admin belum dibuat di Pengaturan > Keamanan & Pemulihan.', 'Admin recovery code has not been set up in Settings > Security & Recovery.');
+        errEl.textContent = tr('Kode pemulihan Admin belum dibuat. Buat kode di Pengaturan → Keamanan & Pemulihan sebelum mereset password.', 'No Admin recovery code has been created. Create one in Settings → Security & Recovery before resetting the password.');
         return;
       }
       const targetId = admins.length > 1 ? $('#fpAdminSelect').value : admins[0].id;
@@ -1190,15 +1219,8 @@
       db.store.brand = brand;
       const admin = { id: 'u-' + Date.now(), name: username.charAt(0).toUpperCase() + username.slice(1), username, password, role: 'Admin', active: true };
       db.users.push(admin);
-      const recoveryCode = await issueAdminRecoveryCode();
       $('#loginError').textContent = '';
-      showRecoveryCodeModal(recoveryCode, {
-        title: tr('Kode Pemulihan Admin', 'Admin Recovery Code'),
-        subtitle: tr('Simpan atau cetak kode pemulihan ini untuk reset password Admin jika lupa. Kode hanya ditampilkan satu kali.', 'Save or print this recovery code to reset the Admin password if forgotten. It is only shown once.'),
-        adminUsername: admin.username,
-        confirmLabel: tr('Lanjut ke aplikasi →', 'Continue to app →'),
-        onDone: () => establishSession(admin)
-      });
+      establishSession(admin);
       return;
     }
     const candidate = db.users.find(x => x.active && x.username.toLowerCase() === username);
@@ -1523,7 +1545,7 @@
       modal(`
         <h2>${tr('Buka Shift Kasir', 'Open Cashier Shift')}</h2>
         <p class="muted" style="margin:-6px 0 14px;font-size:13px">${tr('Masukkan modal awal kas di laci sebelum mulai transaksi.', 'Enter the opening cash in the drawer before starting transactions.')}</p>
-        <label class="field"><span>${tr('Modal awal (Rp)', 'Opening cash (Rp)')}</span><input id="shiftOpeningCash" type="number" min="0" step="1000" value="0" inputmode="numeric"></label>
+        <label class="field"><span>${tr('Modal awal (Rp)', 'Opening cash (Rp)')}</span><input id="shiftOpeningCash" type="text" inputmode="numeric" class="currency-input" value="${formatRupiahInput(0)}"></label>
         <div class="modal-actions">
           <button class="outline-btn" type="button" data-close>${tr('Batal', 'Cancel')}</button>
           <button class="primary-btn" type="button" id="confirmOpenShiftBtn">${tr('Buka Shift', 'Open Shift')}</button>
@@ -1531,7 +1553,7 @@
       `);
       setTimeout(() => { const el = $('#shiftOpeningCash'); if (el) { el.focus(); el.select(); } }, 30);
       $('#confirmOpenShiftBtn').onclick = () => {
-        const openingCash = Math.max(0, Math.round(Number($('#shiftOpeningCash').value) || 0));
+        const openingCash = parseRupiah($('#shiftOpeningCash').value);
         db.currentShift = {
           status: 'open',
           openedAt: new Date().toISOString(),
@@ -1561,7 +1583,7 @@
         <span>${tr('Kas seharusnya', 'Expected cash')}</span>
         <b>${fmt(sum.expectedCash)}</b>
       </div>
-      <label class="field"><span>${tr('Kas fisik di laci (Rp)', 'Actual cash in drawer (Rp)')}</span><input id="shiftActualCash" type="number" min="0" step="1000" value="${sum.expectedCash}" inputmode="numeric"></label>
+      <label class="field"><span>${tr('Kas fisik di laci (Rp)', 'Actual cash in drawer (Rp)')}</span><input id="shiftActualCash" type="text" inputmode="numeric" class="currency-input" value="${formatRupiahInput(sum.expectedCash)}"></label>
       <div class="shift-diff-box">
         <span>${tr('Selisih kas', 'Cash difference')}</span>
         <b id="shiftDiffText">${fmt(0)} (${tr('Pas', 'Balanced')})</b>
@@ -1572,7 +1594,7 @@
       </div>
     `);
     const updateDiff = () => {
-      const actual = Math.max(0, Math.round(Number($('#shiftActualCash').value) || 0));
+      const actual = parseRupiah($('#shiftActualCash').value);
       const diff = actual - sum.expectedCash;
       const el = $('#shiftDiffText');
       if (!el) return;
@@ -1583,7 +1605,7 @@
     $('#shiftActualCash').oninput = updateDiff;
     setTimeout(() => { const el = $('#shiftActualCash'); if (el) { el.focus(); el.select(); } }, 30);
     $('#confirmCloseShiftBtn').onclick = () => {
-      const actualCash = Math.max(0, Math.round(Number($('#shiftActualCash').value) || 0));
+      const actualCash = parseRupiah($('#shiftActualCash').value);
       const diff = actualCash - sum.expectedCash;
       if (!Array.isArray(db.shiftHistory)) db.shiftHistory = [];
       const record = {
@@ -1697,6 +1719,41 @@
   let posSearch = '';
   let payMethod = 'Tunai';
   let cashPaid = 0;
+  const filtersEl = $('#filters');
+  let filterDrag = null;
+  let suppressFilterClick = false;
+
+  filtersEl.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    filterDrag = { x: e.clientX, scrollLeft: filtersEl.scrollLeft, moved: false };
+    filtersEl.classList.add('is-dragging');
+  });
+  filtersEl.addEventListener('pointermove', e => {
+    if (!filterDrag) return;
+    const dx = e.clientX - filterDrag.x;
+    if (Math.abs(dx) > 4) filterDrag.moved = true;
+    if (filterDrag.moved) filtersEl.scrollLeft = filterDrag.scrollLeft - dx;
+  });
+  const endFilterDrag = () => {
+    if (!filterDrag) return;
+    suppressFilterClick = filterDrag.moved;
+    filterDrag = null;
+    filtersEl.classList.remove('is-dragging');
+  };
+  filtersEl.addEventListener('pointerup', endFilterDrag);
+  filtersEl.addEventListener('pointercancel', endFilterDrag);
+  filtersEl.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      filtersEl.scrollLeft += e.deltaY;
+      e.preventDefault();
+    }
+  }, { passive: false });
+  filtersEl.addEventListener('click', e => {
+    if (!suppressFilterClick) return;
+    e.preventDefault();
+    e.stopPropagation();
+    suppressFilterClick = false;
+  }, true);
 
   function drawFilters() {
     $('#filters').innerHTML = getCategories().map(c =>
@@ -2070,18 +2127,18 @@
   $('#discountBtn').onclick = () => {
     modal(`
       <h2>Diskon transaksi</h2>
-      <label class="field"><span>Nominal diskon (Rp)</span><input id="dIn" type="number" min="0" value="${db.discount || ''}"></label>
+      <label class="field"><span>Nominal diskon (Rp)</span><input id="dIn" type="text" inputmode="numeric" class="currency-input" value="${formatRupiahInput(db.discount || '')}"></label>
       <div class="modal-actions"><button class="outline-btn" data-close>Batal</button><button class="primary-btn" id="dSave">Simpan</button></div>
     `);
-    $('#dSave').onclick = () => { db.discount = Math.max(0, Number($('#dIn').value)); save(); drawCart(); closeModal(); };
+    $('#dSave').onclick = () => { db.discount = parseRupiah($('#dIn').value); save(); drawCart(); closeModal(); };
   };
   $('#taxBtn').onclick = () => {
     modal(`
       <h2>Pajak / biaya layanan</h2>
-      <label class="field"><span>Nominal biaya (Rp)</span><input id="tIn" type="number" min="0" value="${db.tax || ''}"></label>
+      <label class="field"><span>Nominal biaya (Rp)</span><input id="tIn" type="text" inputmode="numeric" class="currency-input" value="${formatRupiahInput(db.tax || '')}"></label>
       <div class="modal-actions"><button class="outline-btn" data-close>Batal</button><button class="primary-btn" id="tSave">Simpan</button></div>
     `);
-    $('#tSave').onclick = () => { db.tax = Math.max(0, Number($('#tIn').value)); save(); drawCart(); closeModal(); };
+    $('#tSave').onclick = () => { db.tax = parseRupiah($('#tIn').value); save(); drawCart(); closeModal(); };
   };
 
   $('#cartFab').onclick = () => { $('#cartPanel').classList.add('mobile-open'); $('#cartFab').classList.add('hidden'); };
@@ -2234,7 +2291,7 @@
         ${enabled.map(m => `<button class="method ${payMethod === m ? 'active' : ''}" data-pm="${m}" type="button">${trStatus(m)}</button>`).join('')}
       </div>
       <div id="cashBox" style="${payMethod === 'Tunai' ? '' : 'display:none'}">
-        <label class="field"><span>${tr('Uang diterima', 'Cash received')}</span><input id="cashIn" type="number" min="0" value="${cashPaid}"></label>
+        <label class="field"><span>${tr('Uang diterima', 'Cash received')}</span><input id="cashIn" type="text" inputmode="numeric" class="currency-input" value="${formatRupiahInput(cashPaid)}"></label>
         <div class="quick-cash">
           ${[t.total, Math.ceil(t.total / 10000) * 10000, 50000, 100000].filter((v, i, a) => v >= t.total && a.indexOf(v) === i).map(v =>
             `<button type="button" data-qc="${v}">${v === t.total ? tr('Uang pas', 'Exact amount') : fmt(v)}</button>`
@@ -2256,12 +2313,12 @@
     });
     $$('[data-qc]').forEach(b => b.onclick = () => {
       cashPaid = Number(b.dataset.qc);
-      $('#cashIn').value = cashPaid;
+      $('#cashIn').value = formatRupiahInput(cashPaid);
       $('#changeOut').textContent = fmt(Math.max(0, cashPaid - t.total));
     });
     if ($('#cashIn')) {
       $('#cashIn').oninput = e => {
-        cashPaid = Number(e.target.value);
+        cashPaid = parseRupiah(e.target.value);
         $('#changeOut').textContent = fmt(Math.max(0, cashPaid - t.total));
       };
     }
@@ -2274,26 +2331,32 @@
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
       const ctx = new Ctx();
-      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-      const now = ctx.currentTime;
-      [
-        [1318.5, 0, 0.08, 'triangle', 0.2],
-        [1760.0, 0.06, 0.08, 'triangle', 0.2],
-        [2093.0, 0.12, 0.35, 'sine', 0.22]
-      ].forEach(([freq, offset, dur, type, peak]) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now + offset);
-        gain.gain.setValueAtTime(0.001, now + offset);
-        gain.gain.linearRampToValueAtTime(peak, now + offset + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + dur);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now + offset);
-        osc.stop(now + offset + dur + 0.02);
-      });
-      setTimeout(() => { try { ctx.close().catch(() => {}); } catch {} }, 900);
+      (async () => {
+        try {
+          if (ctx.state === 'suspended') await ctx.resume();
+          const now = ctx.currentTime;
+          [
+            [1318.5, 0, 0.08, 'triangle', 0.2],
+            [1760.0, 0.06, 0.08, 'triangle', 0.2],
+            [2093.0, 0.12, 0.35, 'sine', 0.22]
+          ].forEach(([freq, offset, dur, type, peak]) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now + offset);
+            gain.gain.setValueAtTime(0.001, now + offset);
+            gain.gain.linearRampToValueAtTime(peak, now + offset + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + dur + 0.02);
+          });
+          setTimeout(() => { try { ctx.close().catch(() => {}); } catch {} }, 900);
+        } catch {
+          try { ctx.close().catch(() => {}); } catch {}
+        }
+      })();
     } catch {}
   }
 
@@ -2362,7 +2425,9 @@
           autoSplitNotes.push(`${p.name}: ${splitInfo.autoOpened} ${splitInfo.unitName} → ${splitInfo.convertedQty} ${p.unit}`);
           autoSplitByProduct.delete(p.id);
         }
-        p.stock = Math.max(0, +(p.stock - stockDelta).toFixed(i.weight || stockDelta % 1 !== 0 ? 3 : 2));
+        const stockBefore = Number(p.stock) || 0;
+        p.stock = Math.max(0, +(stockBefore - stockDelta).toFixed(i.weight || stockDelta % 1 !== 0 ? 3 : 2));
+        recordStockLog(p, 'terjual', -stockDelta, stockBefore, p.stock, txnId);
         db.stockMoves.unshift({
           id: 'sm-' + Date.now() + Math.random(),
           date: nowIso,
@@ -3178,13 +3243,13 @@
       const firstDay = new Date(start.getFullYear(), start.getMonth(), start.getDate());
       const lastDay = new Date(end.getFullYear(), end.getMonth(), end.getDate());
       const dayCount = Math.max(1, Math.floor((lastDay - firstDay) / 86400000) + 1);
-      const daysPerBucket = Math.max(1, Math.ceil(dayCount / 12));
-      for (let offset = 0; offset < dayCount; offset += daysPerBucket) {
-        const bucketStart = new Date(firstDay);
-        bucketStart.setDate(bucketStart.getDate() + offset);
-        const bucketEnd = new Date(firstDay);
-        bucketEnd.setDate(bucketEnd.getDate() + Math.min(offset + daysPerBucket, dayCount) - 1);
-        bucketEnd.setHours(23, 59, 59, 999);
+      const daysPerBucket = dayCount <= 10 ? 1 : dayCount <= 31 ? Math.ceil(dayCount / 7) : 7;
+      let bucketStart = new Date(firstDay);
+      while (bucketStart <= lastDay) {
+        const bucketEnd = dayCount > 90
+          ? new Date(bucketStart.getFullYear(), bucketStart.getMonth() + 1, 0, 23, 59, 59, 999)
+          : new Date(bucketStart.getFullYear(), bucketStart.getMonth(), bucketStart.getDate() + daysPerBucket - 1, 23, 59, 59, 999);
+        if (bucketEnd > end) bucketEnd.setTime(end.getTime());
         const bucketTxns = txns.filter(t => {
           const time = new Date(t.date).getTime();
           return time >= bucketStart.getTime() && time <= bucketEnd.getTime();
@@ -3192,11 +3257,16 @@
         const total = bucketTxns.reduce((sum, t) => sum + t.total, 0);
         const startLabel = bucketStart.toLocaleDateString(getLocale(), { day: 'numeric', month: 'short' });
         const endLabel = bucketEnd.toLocaleDateString(getLocale(), { day: 'numeric', month: 'short' });
+        const sameDay = bucketStart.getFullYear() === bucketEnd.getFullYear() && bucketStart.getMonth() === bucketEnd.getMonth() && bucketStart.getDate() === bucketEnd.getDate();
+        const sameMonth = bucketStart.getFullYear() === bucketEnd.getFullYear() && bucketStart.getMonth() === bucketEnd.getMonth();
         buckets.push({
-          label: daysPerBucket === 1 ? startLabel : `${startLabel}–${endLabel}`,
+          label: sameDay ? startLabel : sameMonth
+            ? `${bucketStart.getDate()}–${bucketEnd.getDate()} ${bucketStart.toLocaleDateString(getLocale(), { month: 'short' })}`
+            : `${startLabel}–${endLabel}`,
           title: `${bucketStart.toLocaleDateString(getLocale())} – ${bucketEnd.toLocaleDateString(getLocale())}: ${fmt(total)} (${bucketTxns.length} ${tr('transaksi', 'transactions')})`,
           total
         });
+        bucketStart = new Date(bucketEnd.getFullYear(), bucketEnd.getMonth(), bucketEnd.getDate() + 1);
       }
     }
     const peak = Math.max(...buckets.map(b => b.total), 0);
@@ -3487,8 +3557,8 @@
         </div>
         <label class="field"><span>SKU / Barcode</span><input id="fSku" value="${esc(p.sku)}"></label>
         <label class="field"><span>Varian</span><input id="fVar" value="${esc(p.variant || '')}"></label>
-        <label class="field"><span>HPP / Modal (Rp)</span><input id="fCost" type="number" value="${p.cost || 0}"></label>
-        <label class="field"><span>Harga jual (Rp)</span><input id="fPrice" type="number" value="${p.price || 0}"></label>
+        <label class="field"><span>HPP / Modal (Rp)</span><input id="fCost" type="text" inputmode="numeric" class="currency-input" value="${formatRupiahInput(p.cost || 0)}"></label>
+        <label class="field"><span>Harga jual (Rp)</span><input id="fPrice" type="text" inputmode="numeric" class="currency-input" value="${formatRupiahInput(p.price || 0)}"></label>
         <label class="field"><span>Satuan</span><select id="fUnit">${['pcs', 'kaleng', 'botol', 'kg', 'sesi', 'malam'].map(u => `<option ${u === p.unit ? 'selected' : ''}>${u}</option>`).join('')}</select></label>
         <label class="field"><span id="fStockLabel">Stok${p.unit === 'kg' ? ' (kg)' : ''}</span><input id="fStock" type="number" step="${p.unit === 'kg' ? 'any' : '1'}" value="${p.stock || 0}"></label>
         <label class="field"><span>Batas minimum</span><input id="fMin" type="number" value="${p.min ?? 5}"></label>
@@ -3497,13 +3567,14 @@
         <label class="field"><span>${tr('No. batch (opsional)', 'Batch no. (optional)')}</span><input id="fBatch" value="${esc(p.batchNo || '')}" placeholder="${tr('Contoh: B2026-01', 'Example: B2026-01')}"></label>
       </div>
       <div class="bulk-unit-box">
-        <div class="bulk-unit-title">${tr('Konversi satuan / pecah karung (opsional)', 'Unit conversion / bulk unit (optional)')}</div>
+        <div class="bulk-unit-title">${tr('Jual satuan besar / grosir (opsional)', 'Sell in bulk / wholesale units (optional)')}</div>
         <div class="form-grid">
-          <label class="field" style="margin:6px 0"><span>${tr('Nama satuan konversi', 'Conversion unit name')}</span><input id="fBulkName" value="${esc(p.bulkUnit?.unitName || '')}" placeholder="${tr('Contoh: Karung / Box', 'Example: Sack / Box')}"></label>
-          <label class="field" style="margin:6px 0"><span>${tr('Faktor konversi', 'Conversion factor')}</span><input id="fBulkQty" type="number" step="any" min="0" value="${p.bulkUnit?.qtyPerBulk || ''}" placeholder="${tr('Contoh: 10', 'Example: 10')}"></label>
-          <label class="field" style="margin:6px 0"><span>${tr('Harga jual satuan konversi (Rp)', 'Conversion unit price (Rp)')}</span><input id="fBulkPrice" type="number" min="0" value="${p.bulkUnit?.bulkPrice || ''}" placeholder="${tr('Contoh: 200000', 'Example: 200000')}"></label>
+          <label class="field" style="margin:6px 0"><span>${tr('Nama kemasan besar', 'Large package name')}</span><input id="fBulkName" value="${esc(p.bulkUnit?.unitName || '')}" placeholder="${tr('Misal: Karung, Box, Sak', 'Example: Sack, Box, Bag')}"></label>
+          <label class="field" style="margin:6px 0"><span>${tr('Isi per 1 kemasan besar', 'Units per large package')}</span><input id="fBulkQty" type="number" step="any" min="0" value="${p.bulkUnit?.qtyPerBulk || ''}" placeholder="${tr('Misal: 10', 'Example: 10')}"></label>
+          <label class="field" style="margin:6px 0"><span>${tr('Harga jual per kemasan besar (Rp)', 'Sell price per large package (Rp)')}</span><input id="fBulkPrice" type="text" inputmode="numeric" class="currency-input" value="${formatRupiahInput(p.bulkUnit?.bulkPrice || '')}" placeholder="${tr('Misal: 200000', 'Example: 200000')}"></label>
         </div>
         <div class="bulk-unit-hint" id="fBulkHint"></div>
+        <p class="bulk-unit-note">${tr('Gunakan jika stok karung & eceran digabung dalam 1 produk. Jika stok dipisah, pakai menu Repack.', 'Use this when bulk and retail stock are combined in one product. If stock is separate, use the Repack menu.')}</p>
       </div>
       <div class="field">
         <span>Gambar produk</span>
@@ -3524,16 +3595,18 @@
 
     let tempImage = p.imageId ? await getProductImage(p.imageId) : '';
     const updateBulkHint = () => {
-      const bName = $('#fBulkName').value.trim() || tr('Satuan konversi', 'Conversion unit');
+      const bName = $('#fBulkName').value.trim();
       const bQty = Number($('#fBulkQty').value) || 0;
+      const bPrice = parseRupiah($('#fBulkPrice').value);
       const baseUnit = $('#fUnit').value || 'pcs';
-      $('#fBulkHint').textContent = bQty > 0
-        ? `1 ${bName} = ${bQty} ${baseUnit}`
-        : tr(`Kosongkan jika tidak ada konversi. Contoh: 1 Karung = 10 ${baseUnit}`, `Leave empty if no conversion. Example: 1 Sack = 10 ${baseUnit}`);
+      $('#fBulkHint').textContent = bName && bQty > 0 && bPrice > 0
+        ? `1 ${bName} = ${bQty} ${baseUnit} · Rp ${formatRupiahInput(bPrice)}`
+        : tr('Kosongkan jika produk hanya dijual satuan biasa.', 'Leave empty if the product is only sold in its regular unit.');
     };
     updateBulkHint();
     $('#fBulkName').oninput = updateBulkHint;
     $('#fBulkQty').oninput = updateBulkHint;
+    $('#fBulkPrice').oninput = updateBulkHint;
     $('#fUnit').onchange = () => {
       const isWeighted = $('#fUnit').value === 'kg';
       $('#fStockLabel').textContent = `Stok${isWeighted ? ' (kg)' : ''}`;
@@ -3587,11 +3660,11 @@
     };
 
     $('#saveProdBtn').onclick = async () => {
-      const name = toTitleCase($('#fName').value), price = Number($('#fPrice').value), cat = $('#fCat').value;
+      const name = toTitleCase($('#fName').value), price = parseRupiah($('#fPrice').value), cat = $('#fCat').value;
       if (!name || price <= 0) return toast('Nama dan harga jual wajib diisi');
       const bulkName = toTitleCase($('#fBulkName').value);
       const bulkQty = Number($('#fBulkQty').value);
-      const bulkPrice = Number($('#fBulkPrice').value);
+      const bulkPrice = parseRupiah($('#fBulkPrice').value);
       if (bulkName && (!(bulkQty > 0) || !(bulkPrice > 0))) {
         return toast(tr('Isi faktor konversi dan harga satuan konversi dengan benar', 'Enter valid conversion factor and price'));
       }
@@ -3609,7 +3682,7 @@
         category: cat,
         sku,
         variant: toTitleCase($('#fVar').value),
-        cost: Number($('#fCost').value) || 0,
+        cost: parseRupiah($('#fCost').value),
         price,
         unit: $('#fUnit').value,
         stock: Number($('#fStock').value) || 0,
@@ -3939,26 +4012,168 @@
         </div>
       `).join('') || `<div class="muted">${tr('Tidak ada produk mendekati kedaluwarsa', 'No expiring products')}</div>`;
     }
+    renderStockOpname();
+    renderStockLogs();
+  }
+
+  const stockOpnameDraft = new Map();
+  const stockOpnameView = { query: '', page: 1, size: 10 };
+  function renderStockOpname() {
+    const queryInput = $('#stockOpnameSearch');
+    if (queryInput && queryInput.value !== stockOpnameView.query) queryInput.value = stockOpnameView.query;
+    const allGoods = db.products.filter(p => p.active && !p.service);
+    const goods = allGoods.filter(p => !stockOpnameView.query || `${p.name} ${p.sku || ''}`.toLowerCase().includes(stockOpnameView.query.toLowerCase()));
+    const pages = Math.max(1, Math.ceil(goods.length / stockOpnameView.size));
+    stockOpnameView.page = Math.min(Math.max(1, stockOpnameView.page), pages);
+    const start = goods.length ? (stockOpnameView.page - 1) * stockOpnameView.size : 0;
+    const end = Math.min(goods.length, start + stockOpnameView.size);
+    const pageGoods = goods.slice(start, end);
+    const currentValue = p => stockOpnameDraft.has(p.id) ? stockOpnameDraft.get(p.id) : p.stock;
+    const renderDelta = p => Number(currentValue(p)) - Number(p.stock || 0);
+    const deltaBadge = p => {
+      const delta = renderDelta(p);
+      const cls = delta === 0 ? 'neutral' : delta > 0 ? 'positive' : 'negative';
+      return `<span class="stock-delta-badge ${cls}">${delta > 0 ? '+' : ''}${Number.isFinite(delta) ? delta : 0}</span>`;
+    };
+    $('#stockOpnameRows').innerHTML = pageGoods.map(p => {
+      const changed = renderDelta(p) !== 0;
+      return `<tr class="${changed ? 'is-changed' : ''}" data-op-row="${esc(p.id)}"><td class="opname-product"><b>${esc(p.name)}</b><small>${esc(p.sku || '')}</small></td><td class="opname-system">${formatStockLabel(p)}</td><td class="opname-physical"><input class="stock-opname-input" type="number" min="0" step="any" data-op="${esc(p.id)}" value="${esc(currentValue(p))}"></td><td class="opname-difference">${deltaBadge(p)}</td></tr>`;
+    }).join('') || `<tr><td colspan="4" class="muted">${tr('Tidak ada produk stok', 'No stock products')}</td></tr>`;
+    $('#stockOpnameMobile').innerHTML = pageGoods.map(p => {
+      const changed = renderDelta(p) !== 0;
+      return `<div class="m-card stock-opname-mobile-card ${changed ? 'is-changed' : ''}" data-op-row="${esc(p.id)}"><div class="m-card-left"><div><b>${esc(p.name)}</b><small style="display:block;color:var(--muted)">${esc(p.sku || '')} · ${tr('Stok', 'Stock')}: ${formatStockLabel(p)}</small></div></div><div class="m-card-right"><input class="stock-opname-input" type="number" min="0" step="any" data-op="${esc(p.id)}" value="${esc(currentValue(p))}">${deltaBadge(p)}</div></div>`;
+    }).join('') || `<div class="muted">${tr('Tidak ada produk stok', 'No stock products')}</div>`;
+    $('#stockOpnameSummary').textContent = goods.length
+      ? tr(`Menampilkan ${start + 1}–${end} dari ${goods.length} produk`, `Showing ${start + 1}–${end} of ${goods.length} products`)
+      : tr('Menampilkan 0 dari 0 produk', 'Showing 0 of 0 products');
+    const pageButtons = [];
+    for (let page = 1; page <= pages; page++) {
+      if (page === 1 || page === pages || Math.abs(page - stockOpnameView.page) <= 1) pageButtons.push(page);
+      else if (pageButtons[pageButtons.length - 1] !== '…') pageButtons.push('…');
+    }
+    $('#stockOpnamePager').innerHTML = `<div class="pager-controls"><select class="pager-size" id="stockOpnamePageSize" aria-label="${tr('Baris per halaman', 'Rows per page')}">${[10, 25, 50].map(size => `<option value="${size}" ${stockOpnameView.size === size ? 'selected' : ''}>${size}</option>`).join('')}</select><div class="pager-btns"><button class="pager-btn" data-op-page="${stockOpnameView.page - 1}" ${stockOpnameView.page <= 1 ? 'disabled' : ''} type="button" aria-label="${tr('Sebelumnya', 'Previous')}">‹</button>${pageButtons.map(page => page === '…' ? '<span class="pager-dots">…</span>' : `<button class="pager-btn${page === stockOpnameView.page ? ' active' : ''}" data-op-page="${page}" type="button">${page}</button>`).join('')}<button class="pager-btn" data-op-page="${stockOpnameView.page + 1}" ${stockOpnameView.page >= pages ? 'disabled' : ''} type="button" aria-label="${tr('Berikutnya', 'Next')}">›</button></div></div>`;
+    $$('[data-op]').forEach(input => input.oninput = () => {
+      const p = db.products.find(item => item.id === input.dataset.op);
+      const actual = Number(input.value);
+      if (Number.isFinite(actual) && actual >= 0) stockOpnameDraft.set(input.dataset.op, actual);
+      else stockOpnameDraft.set(input.dataset.op, input.value);
+      const delta = actual - Number(p?.stock || 0);
+      $$(`[data-op-row="${input.dataset.op}"]`).forEach(row => {
+        row.classList.toggle('is-changed', Number.isFinite(delta) && delta !== 0);
+        row.querySelectorAll('.stock-delta-badge').forEach(badge => {
+          badge.className = `stock-delta-badge ${!Number.isFinite(delta) || delta === 0 ? 'neutral' : delta > 0 ? 'positive' : 'negative'}`;
+          badge.textContent = `${delta > 0 ? '+' : ''}${Number.isFinite(delta) ? delta : 0}`;
+        });
+      });
+    });
+  }
+
+  function renderStockLogs() {
+    const productSelect = $('#stockLogProduct');
+    const selectedProduct = productSelect.value;
+    productSelect.innerHTML = `<option value="">${tr('Semua produk', 'All products')}</option>` + db.products.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+    if (db.products.some(p => p.id === selectedProduct)) productSelect.value = selectedProduct;
+    const from = $('#stockLogFrom').value, to = $('#stockLogTo').value;
+    const productId = productSelect.value, type = $('#stockLogType').value;
+    const logs = [...db.stockLogs].sort((a, b) => new Date(b.date) - new Date(a.date)).filter(log => {
+      const day = toDateInputValue(new Date(log.date));
+      return (!from || day >= from) && (!to || day <= to) && (!productId || log.productId === productId) && (!type || log.type === type);
+    });
+    const typeLabel = type => ({ masuk: tr('Masuk', 'Stock in'), terjual: tr('Terjual', 'Sold'), rusak: tr('Rusak', 'Damaged'), expired: tr('Expired', 'Expired'), opname: tr('Opname', 'Stock count'), repack_in: tr('Repack masuk', 'Repack in'), repack_out: tr('Repack keluar', 'Repack out') }[type] || type);
+    $('#stockLogRows').innerHTML = logs.map(log => {
+      const product = db.products.find(p => p.id === log.productId);
+      return `<tr><td>${fmtDate(log.date)}<small style="display:block;color:var(--muted)">${fmtTime(log.date)}</small></td><td>${esc(product?.name || tr('Produk dihapus', 'Deleted product'))}</td><td>${esc(typeLabel(log.type))}</td><td>${log.qtyDelta > 0 ? '+' : ''}${log.qtyDelta}</td><td>${log.stockBefore}</td><td>${log.stockAfter}</td><td>${esc(log.note || '—')}</td><td>${esc(log.user || '—')}</td></tr>`;
+    }).join('') || `<tr><td colspan="8" class="muted">${tr('Log tidak ditemukan', 'No matching stock logs')}</td></tr>`;
+    $('#stockLogMobile').innerHTML = logs.map(log => {
+      const product = db.products.find(p => p.id === log.productId);
+      return `<div class="m-card"><div class="m-card-left"><div><b>${esc(product?.name || tr('Produk dihapus', 'Deleted product'))}</b><small style="display:block;color:var(--muted)">${fmtDate(log.date)} · ${esc(typeLabel(log.type))}</small></div></div><div class="m-card-right"><b>${log.qtyDelta > 0 ? '+' : ''}${log.qtyDelta}</b><small>${log.stockBefore} → ${log.stockAfter}</small></div></div>`;
+    }).join('') || `<div class="muted">${tr('Log tidak ditemukan', 'No matching stock logs')}</div>`;
+  }
+
+  function setStockTab(tab) {
+    $$('[data-stock-tab]').forEach(button => button.classList.toggle('active', button.dataset.stockTab === tab));
+    $('#stockMovesPanel').hidden = tab !== 'moves';
+    $('#stockOpnamePanel').hidden = tab !== 'opname';
+    $('#stockLogsPanel').hidden = tab !== 'logs';
+    if (tab === 'opname') renderStockOpname();
+    if (tab === 'logs') renderStockLogs();
+  }
+
+  function openRepack() {
+    const goods = db.products.filter(p => p.active && !p.service);
+    if (goods.length < 2) return toast(tr('Repack memerlukan minimal dua produk stok', 'Repack requires at least two stock products'));
+    modal(`
+      <h2>Repack</h2>
+      <label class="field"><span>${tr('Produk sumber', 'Source product')}</span><select id="repackSource">${goods.map(p => `<option value="${esc(p.id)}">${esc(p.name)} · ${tr('stok', 'stock')} ${formatStockLabel(p)}</option>`).join('')}</select></label>
+      <label class="field"><span>${tr('Qty buka', 'Quantity opened')}</span><input id="repackOpenQty" type="number" min="0.001" step="any" value="1"></label>
+      <label class="field"><span>${tr('Produk tujuan eceran', 'Retail destination product')}</span><select id="repackTarget">${goods.map(p => `<option value="${esc(p.id)}">${esc(p.name)} · ${tr('stok', 'stock')} ${formatStockLabel(p)}</option>`).join('')}</select></label>
+      <label class="field"><span>${tr('Qty hasil', 'Output quantity')}</span><input id="repackOutputQty" type="number" min="0.001" step="any" value="1"></label>
+      <label class="field"><span>${tr('HPP eceran per unit (Rp)', 'Retail COGS per unit (Rp)')}</span><input id="repackUnitCost" type="text" inputmode="numeric" class="currency-input" value="0"></label>
+      <div class="recovery-note-box" id="repackWarning"></div>
+      <label class="field"><span>${tr('Catatan', 'Note')}</span><input id="repackNote"></label>
+      <div class="modal-actions"><button class="outline-btn" data-close type="button">${tr('Batal', 'Cancel')}</button><button class="primary-btn" id="saveRepackBtn" type="button">${tr('Simpan repack', 'Save repack')}</button></div>
+    `);
+    const sourceInput = $('#repackSource'), targetInput = $('#repackTarget');
+    if (goods.length > 1) targetInput.value = goods.find(p => p.id !== sourceInput.value)?.id || goods[1].id;
+    const updateDefaults = () => {
+      const source = goods.find(p => p.id === sourceInput.value);
+      if (source?.id === targetInput.value) targetInput.value = goods.find(p => p.id !== source.id)?.id || '';
+      const openQty = Number($('#repackOpenQty').value || 0);
+      const factor = Number(source?.bulkUnit?.qtyPerBulk) || 1;
+      const outputQty = openQty * factor;
+      $('#repackOutputQty').value = outputQty > 0 ? +outputQty.toFixed(3) : '';
+      $('#repackUnitCost').value = formatRupiahInput(outputQty > 0 ? (Number(source?.cost || 0) * openQty) / outputQty : 0);
+      $('#repackWarning').textContent = source?.bulkUnit?.unitName
+        ? tr('Produk sumber masih memakai Konversi satuan aktif. Repack juga menambah stok eceran; sesuaikan konversi agar stok tidak terhitung ganda.', 'Source still has Unit conversion enabled. Repack also adds retail stock; adjust conversion to prevent double counting.')
+        : tr('Faktor konversi sumber dipakai sebagai default qty hasil dan masih bisa diedit.', 'The source conversion factor is used as the default output quantity and can be edited.');
+    };
+    sourceInput.onchange = updateDefaults;
+    targetInput.onchange = updateDefaults;
+    $('#repackOpenQty').oninput = updateDefaults;
+    updateDefaults();
+    $('#saveRepackBtn').onclick = () => {
+      const source = db.products.find(p => p.id === sourceInput.value);
+      const target = db.products.find(p => p.id === targetInput.value);
+      const openQty = Number($('#repackOpenQty').value), outputQty = Number($('#repackOutputQty').value);
+      const unitCost = parseRupiah($('#repackUnitCost').value);
+      if (!source || !target || source.id === target.id || !(openQty > 0) || !(outputQty > 0)) return toast(tr('Isi produk dan jumlah repack dengan benar', 'Enter valid products and repack quantities'));
+      if (Number(source.stock) < openQty) return toast(tr('Stok produk sumber tidak cukup', 'Insufficient source stock'));
+      const sourceBefore = Number(source.stock) || 0, targetBefore = Number(target.stock) || 0;
+      source.stock = +(sourceBefore - openQty).toFixed(3);
+      target.stock = +(targetBefore + outputQty).toFixed(3);
+      target.cost = (targetBefore * Number(target.cost || 0) + outputQty * unitCost) / (targetBefore + outputQty);
+      const note = $('#repackNote').value.trim() || `${openQty} ${source.unit} → ${outputQty} ${target.unit}`;
+      recordStockLog(source, 'repack_out', -openQty, sourceBefore, source.stock, note);
+      recordStockLog(target, 'repack_in', outputQty, targetBefore, target.stock, note);
+      db.stockMoves.unshift(
+        { id: 'sm-' + Date.now() + '-out', date: new Date().toISOString(), productId: source.id, name: source.name, sku: source.sku, type: 'Repack keluar', qty: -openQty, after: source.stock, note, user: currentUser?.name?.split(' ')[0] || 'Admin' },
+        { id: 'sm-' + Date.now() + '-in', date: new Date().toISOString(), productId: target.id, name: target.name, sku: target.sku, type: 'Repack masuk', qty: outputQty, after: target.stock, note, user: currentUser?.name?.split(' ')[0] || 'Admin' }
+      );
+      save(); closeModal(); renderAll(); toast(tr('Repack berhasil dicatat', 'Repack recorded'));
+    };
   }
 
   function openStockMove() {
     const goods = db.products.filter(p => p.active && !p.service);
     if (!goods.length) return toast('Tidak ada produk stok');
     modal(`
-      <h2>Catat pergerakan stok</h2>
-      <label class="field"><span>Produk</span><select id="smProd">${goods.map(p => `<option value="${p.id}">${esc(p.name)} (stok ${formatStockLabel(p)})</option>`).join('')}</select></label>
-      <label class="field"><span>Jenis</span><select id="smType"><option>Barang masuk</option><option>Penyesuaian bertambah</option><option>Penyesuaian berkurang</option></select></label>
-      <label class="field"><span>Jumlah</span><input id="smQty" type="number" min="0.001" step="any" placeholder="Contoh: 10"></label>
-      <label class="field"><span>Catatan / pemasok</span><input id="smNote" placeholder="Contoh: Kiriman supplier"></label>
-      <div class="modal-actions"><button class="outline-btn" data-close>Batal</button><button class="primary-btn" id="smSave">Simpan</button></div>
+      <h2>${tr('Catat pergerakan stok', 'Record stock movement')}</h2>
+      <label class="field"><span>${tr('Produk', 'Product')}</span><select id="smProd">${goods.map(p => `<option value="${p.id}">${esc(p.name)} (${tr('stok', 'stock')} ${formatStockLabel(p)})</option>`).join('')}</select></label>
+      <label class="field"><span>${tr('Jenis', 'Type')}</span><select id="smType"><option>${tr('Barang masuk', 'Stock in')}</option><option>${tr('Penyesuaian bertambah', 'Positive adjustment')}</option><option>${tr('Penyesuaian berkurang', 'Negative adjustment')}</option><option>${tr('Rusak', 'Damaged')}</option><option>Expired</option></select></label>
+      <label class="field"><span>${tr('Jumlah', 'Quantity')}</span><input id="smQty" type="number" min="0.001" step="any" placeholder="${tr('Contoh: 10', 'Example: 10')}"></label>
+      <label class="field"><span>${tr('Catatan / pemasok', 'Note / supplier')}</span><input id="smNote" placeholder="${tr('Contoh: Kiriman supplier', 'Example: Supplier delivery')}"></label>
+      <div class="modal-actions"><button class="outline-btn" data-close>${tr('Batal', 'Cancel')}</button><button class="primary-btn" id="smSave">${tr('Simpan', 'Save')}</button></div>
     `);
     $('#smSave').onclick = () => {
       const p = db.products.find(x => x.id === $('#smProd').value);
       const q = Number($('#smQty').value), type = $('#smType').value;
       if (!p || q <= 0) return toast('Masukkan jumlah valid');
-      const delta = type === 'Penyesuaian berkurang' ? -q : q;
+      const delta = [tr('Penyesuaian berkurang', 'Negative adjustment'), tr('Rusak', 'Damaged'), 'Expired'].includes(type) ? -q : q;
       if (p.stock + delta < 0) return toast('Stok tidak boleh minus');
-      p.stock = +(Number(p.stock) + delta).toFixed(3);
+      const stockBefore = Number(p.stock) || 0;
+      p.stock = +(stockBefore + delta).toFixed(3);
+      const logType = type === 'Expired' ? 'expired' : type === tr('Rusak', 'Damaged') ? 'rusak' : delta < 0 ? 'rusak' : 'masuk';
+      recordStockLog(p, logType, delta, stockBefore, p.stock, $('#smNote').value.trim());
       db.stockMoves.unshift({
         id: 'sm-' + Date.now(), date: new Date().toISOString(),
         productId: p.id, name: p.name, sku: p.sku, type, qty: delta, after: p.stock,
@@ -3968,40 +4183,56 @@
     };
   }
   function openOpname() {
-    const goods = db.products.filter(p => p.active && !p.service);
-    modal(`
-      <h2>Stock opname cepat</h2>
-      <p class="muted" style="font-size:12px">Masukkan stok fisik aktual untuk menyesuaikan sistem.</p>
-      <div style="max-height:50vh;overflow-y:auto">
-        ${goods.map(p => `
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line-soft)">
-            <div><b>${esc(p.name)}</b><small style="display:block;color:var(--muted)">Sistem: ${formatStockLabel(p)}</small></div>
-            <input type="number" min="0" step="any" data-op="${p.id}" value="${p.stock}" style="width:78px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;text-align:right">
-          </div>
-        `).join('')}
-      </div>
-      <div class="modal-actions"><button class="outline-btn" data-close>Batal</button><button class="primary-btn" id="saveOpBtn">Simpan opname</button></div>
-    `);
-    $('#saveOpBtn').onclick = () => {
-      let changed = 0;
-      $$('[data-op]').forEach(inp => {
-        const p = db.products.find(x => x.id === inp.dataset.op);
-        const actual = Number(inp.value);
-        if (p && Number.isFinite(actual) && actual !== p.stock) {
-          const delta = actual - p.stock;
-          p.stock = actual;
-          db.stockMoves.unshift({
-            id: 'sm-' + Date.now() + Math.random(), date: new Date().toISOString(),
-            productId: p.id, name: p.name, sku: p.sku, type: 'Stock opname', qty: delta, after: actual,
-            note: 'Penyesuaian fisik', user: currentUser?.name?.split(' ')[0] || 'Admin'
-          });
-          changed++;
-        }
-      });
-      save(); closeModal(); renderAll(); toast(changed ? `${changed} produk disesuaikan` : 'Tidak ada perubahan stok');
-    };
+    setStockTab('opname');
   }
   $('#stockMoveBtn').onclick = openStockMove;
+  $('#repackBtn').onclick = openRepack;
+  $$('[data-stock-tab]').forEach(button => button.onclick = () => setStockTab(button.dataset.stockTab));
+  ['stockLogFrom', 'stockLogTo', 'stockLogProduct', 'stockLogType'].forEach(id => $('#' + id).oninput = renderStockLogs);
+  $('#exportStockLogsBtn').onclick = () => {
+    const from = $('#stockLogFrom').value, to = $('#stockLogTo').value;
+    const productId = $('#stockLogProduct').value, type = $('#stockLogType').value;
+    const logs = [...db.stockLogs].sort((a, b) => new Date(b.date) - new Date(a.date)).filter(log => {
+      const day = toDateInputValue(new Date(log.date));
+      return (!from || day >= from) && (!to || day <= to) && (!productId || log.productId === productId) && (!type || log.type === type);
+    });
+    const rows = [['ID', 'Tanggal', 'Produk', 'Tipe', 'Qty Delta', 'Stok Sebelum', 'Stok Sesudah', 'Catatan', 'Petugas'], ...logs.map(log => [log.id, log.date, db.products.find(p => p.id === log.productId)?.name || '', log.type, log.qtyDelta, log.stockBefore, log.stockAfter, log.note, log.user])];
+    downloadFile(`\uFEFF${rows.map(row => row.map(csvCell).join(';')).join('\r\n')}`, 'stock-movement-log.csv', 'text/csv;charset=utf-8');
+    toast(tr('Log mutasi diekspor', 'Stock log exported'));
+  };
+  $('#saveStockOpnameBtn').onclick = () => {
+    let changed = 0;
+    stockOpnameDraft.forEach((draftValue, id) => {
+      const product = db.products.find(p => p.id === id), actual = Number(draftValue);
+      if (!product || !Number.isFinite(actual) || actual < 0 || actual === Number(product.stock)) return;
+      const before = Number(product.stock) || 0, delta = actual - before;
+      product.stock = +actual.toFixed(3);
+      recordStockLog(product, 'opname', delta, before, product.stock, tr('Penyesuaian fisik', 'Physical count adjustment'));
+      db.stockMoves.unshift({ id: 'sm-' + Date.now() + Math.random(), date: new Date().toISOString(), productId: product.id, name: product.name, sku: product.sku, type: 'Stock opname', qty: delta, after: product.stock, note: 'Penyesuaian fisik', user: currentUser?.name?.split(' ')[0] || 'Admin' });
+      changed++;
+    });
+    stockOpnameDraft.clear();
+    save(); renderAll(); toast(changed ? tr(`${changed} produk disesuaikan`, `${changed} products adjusted`) : tr('Tidak ada perubahan stok', 'No stock changes'));
+  };
+  $('#stockOpnameSearch').oninput = e => {
+    stockOpnameView.query = e.target.value.trim();
+    stockOpnameView.page = 1;
+    renderStockOpname();
+    $('#stockOpnameSearch').focus();
+    $('#stockOpnameSearch').setSelectionRange(stockOpnameView.query.length, stockOpnameView.query.length);
+  };
+  $('#stockOpnamePager').onchange = e => {
+    if (!e.target.matches('.pager-size')) return;
+    stockOpnameView.size = Number(e.target.value) || 10;
+    stockOpnameView.page = 1;
+    renderStockOpname();
+  };
+  $('#stockOpnamePager').onclick = e => {
+    const button = e.target.closest('[data-op-page]');
+    if (!button || button.disabled) return;
+    stockOpnameView.page = Number(button.dataset.opPage) || 1;
+    renderStockOpname();
+  };
   $('#opnameBtn').onclick = openOpname;
   $('#opnameBtn2').onclick = openOpname;
 
@@ -4324,7 +4555,9 @@
           const p = db.products.find(x => x.id === i.id || x.sku === i.sku);
           if (p && !p.service) {
             const restoreQty = Number(i.stockQty ?? (Number(i.qty) * (Number(i.unitFactor) || 1)));
-            p.stock = +(Number(p.stock) + restoreQty).toFixed(i.weight || restoreQty % 1 !== 0 ? 3 : 2);
+            const stockBefore = Number(p.stock) || 0;
+            p.stock = +(stockBefore + restoreQty).toFixed(i.weight || restoreQty % 1 !== 0 ? 3 : 2);
+            recordStockLog(p, 'masuk', restoreQty, stockBefore, p.stock, `Void ${t.id}`);
             db.stockMoves.unshift({
               id: 'sm-' + Date.now() + Math.random(),
               date: new Date().toISOString(),
@@ -4445,11 +4678,11 @@
       modal(`
         <h2>${tr('Catat pembayaran hutang', 'Record debt payment')}</h2>
         <p class="muted" style="font-size:12px">${esc(d.customerName)} · ${tr('Sisa tagihan', 'Remaining balance')} <b>${fmt(d.remaining)}</b></p>
-        <label class="field"><span>${tr('Nominal bayar (Rp)', 'Payment amount (Rp)')}</span><input id="debtPayIn" type="number" min="1" max="${d.remaining}" value="${d.remaining}"></label>
+        <label class="field"><span>${tr('Nominal bayar (Rp)', 'Payment amount (Rp)')}</span><input id="debtPayIn" type="text" inputmode="numeric" class="currency-input" value="${formatRupiahInput(d.remaining)}"></label>
         <div class="modal-actions"><button class="outline-btn" data-close>${tr('btn_cancel')}</button><button class="primary-btn" id="saveDebtPay">${tr('Simpan pembayaran', 'Save payment')}</button></div>
       `);
       $('#saveDebtPay').onclick = () => {
-        const amt = Number($('#debtPayIn').value);
+        const amt = parseRupiah($('#debtPayIn').value);
         if (amt <= 0 || amt > d.remaining) return toast(tr('Nominal tidak valid', 'Invalid amount'));
         d.paid += amt;
         d.remaining -= amt;
@@ -4511,13 +4744,13 @@
       <label class="field"><span>Judul pengeluaran</span><input id="exTitle" placeholder="Contoh: Listrik toko"></label>
       <div class="form-grid">
         <label class="field"><span>Kategori</span><select id="exCat"><option>Operasional</option><option>Perlengkapan</option><option>Gaji</option><option>Lainnya</option></select></label>
-        <label class="field"><span>Nominal (Rp)</span><input id="exAmt" type="number" min="1"></label>
+        <label class="field"><span>Nominal (Rp)</span><input id="exAmt" type="text" inputmode="numeric" class="currency-input"></label>
       </div>
       <label class="field"><span>Catatan</span><input id="exNote" placeholder="Opsional"></label>
       <div class="modal-actions"><button class="outline-btn" data-close>Batal</button><button class="primary-btn" id="saveExBtn">Simpan</button></div>
     `);
     $('#saveExBtn').onclick = () => {
-      const title = $('#exTitle').value.trim(), amount = Number($('#exAmt').value);
+      const title = $('#exTitle').value.trim(), amount = parseRupiah($('#exAmt').value);
       if (!title || amount <= 0) return toast('Judul dan nominal wajib diisi');
       db.expenses.unshift({
         id: 'EX-' + Date.now().toString().slice(-5),
@@ -5231,6 +5464,7 @@
             db = {
               ...seed,
               ...x,
+              stockLogs: Array.isArray(x.stockLogs) ? x.stockLogs : [],
               store: {
                 ...seed.store,
                 ...(x.store || {}),
@@ -5493,8 +5727,14 @@
       },
       {
         cat: 'stock', ico: '📦', badge: '', badgeCls: '',
-        title: tr('Konversi Satuan (Pecah Karung)', 'Unit Conversion (Bulk Split)'),
-        desc: tr('Jual eceran dari satuan besar (mis. 1 Karung = 10 Kg) dengan pengurangan stok induk otomatis.', 'Sell retail from bulk units (e.g. 1 Sack = 10 Kg) with automatic parent stock deduction.')
+        title: tr('Jual Satuan Besar / Eceran', 'Sell Bulk / Retail Units'),
+        badge: tr('1 Produk', '1 Product'), badgeCls: 'blue', keywords: 'eceran repack karung pecah satuan stok',
+        desc: tr('Jual eceran & karung dari stok yang sama (mis. 1 Karung = 10 pcs). Potong stok otomatis saat transaksi di kasir.', 'Sell retail packs and sacks from the same stock (e.g. 1 sack = 10 pcs). Stock is deducted automatically at checkout.')
+      },
+      {
+        cat: 'stock', ico: '📦', badge: tr('2 Produk', '2 Products'), badgeCls: 'green', keywords: 'eceran repack karung pecah satuan stok',
+        title: tr('Repack (Karung → Eceran)', 'Repack (Sack → Retail Packs)'),
+        desc: tr('Pecah karung utuh di gudang jadi produk eceran terpisah (mis. 20 kg → 20 bungkus 1 kg). HPP eceran dihitung proporsional & tercatat di Log Mutasi.', 'Split a full sack in the warehouse into a separate retail product (e.g. 20 kg → 20 packs of 1 kg). Retail COGS is allocated proportionally and recorded in the Movement Log.')
       },
       {
         cat: 'stock', ico: '📅', badge: tr('Kedaluwarsa', 'Expiry'), badgeCls: 'red',
@@ -5511,7 +5751,7 @@
         title: tr('Backup & Impor CSV', 'Backup & CSV Import'),
         desc: tr('Aktifkan backup otomatis terjadwal serta gunakan template CSV untuk ekspor/impor banyak produk sekaligus.', 'Enable scheduled auto-backup and use the CSV template to export/import bulk products at once.')
       }
-    ].filter(f => match(f.cat, f.title, f.badge, f.desc));
+    ].filter(f => match(f.cat, f.title, f.badge, f.desc, f.keywords));
 
     const menus = [
       { cat: 'pos', title: tr('Kasir', 'Cashier'), desc: tr('Transaksi penjualan, gramasi, konversi satuan, & hold bill', 'Sales checkout, by weight, unit conversion, & hold bill') },
@@ -5690,6 +5930,7 @@
     ];
     const HELP_TOPICS = [
       { id: 'pecah', cat: 'Stok', icon: '📦', label: 'Pecah stok', enLabel: 'Split stock', title: 'Konversi Satuan & Pecah Stok Otomatis', enTitle: 'Unit Conversion & Auto-Split Stock', keywords: ['pecah', 'stok', 'karung', 'eceran', 'konversi', 'bulk', 'satuan', 'split'], answer: '1. Atur satuan konversi (mis. 1 Karung = 10 kg) di Produk & jasa → Edit produk.\n2. Saat transaksi Kasir, pilih jual eceran atau satuan besar.\n3. Jika stok eceran kurang dan stok karung tersedia, pecah stok berjalan otomatis saat pembayaran dan tercatat di Manajemen stok.', enAnswer: '1. Set conversion unit (e.g. 1 Sack = 10 kg) in Products & services → Edit product.\n2. At Cashier, choose retail or bulk unit.\n3. When retail stock is insufficient and bulk stock is available, stock splits automatically at checkout and is logged in Inventory.' },
+      { id: 'retail-repack-guide', cat: 'Stok', icon: '🛍️', label: 'Eceran / Repack', enLabel: 'Retail / Repack', title: 'Cara Menggunakan Produk Eceran / Pecah Karung', enTitle: 'How to Sell Retail Packs / Repack Sacks', keywords: ['eceran', 'pecah karung', 'repack', 'karung', 'kemasan besar', 'stok digabung', 'stok dipisah', 'retail pack', 'bulk package'], answer: '1. Pilih cara yang sesuai:\n- Stok digabung (1 produk): gunakan “Jual satuan besar / grosir” di form Tambah/Edit Produk. Cocok jika karung dan eceran diambil dari stok yang sama, misalnya 1 Karung = 10 pcs.\n- Stok dipisah (2 produk): gunakan menu Repack di Manajemen stok. Cocok jika jumlah karung utuh di gudang dan bungkus eceran di rak ingin dipisah, misalnya 1 Karung 20 kg → 20 bungkus 1 kg.\n2. Untuk Repack: buka Manajemen stok → Repack, pilih produk karung dan jumlah yang dibuka, lalu pilih produk eceran dan jumlah hasil bungkus. Cek atau sesuaikan HPP eceran jika perlu.\n3. Simpan. Stok karung berkurang, stok eceran bertambah, dan mutasi tercatat di Log Mutasi.\n4. Jangan aktifkan “Jual satuan besar” dan Repack pada produk yang sama agar stok tidak terhitung ganda.', enAnswer: '1. Choose the setup that fits your store:\n- Combined stock (1 product): use “Sell in bulk / wholesale units” in Add/Edit Product. Choose this when sack and retail sales use the same stock, for example 1 Sack = 10 pcs.\n- Separate stock (2 products): use Repack in Inventory. Choose this to track full sacks in the warehouse separately from retail packs on the shelf, for example 1 Sack of 20 kg → 20 packs of 1 kg.\n2. To repack: open Inventory → Repack, select the sack product and quantity to open, then select the retail product and number of packs. Check or adjust retail COGS if needed.\n3. Save. Sack stock decreases, retail stock increases, and the movement is recorded in Movement Log.\n4. Do not enable “Sell in bulk” and Repack on the same product, or stock may be counted twice.' },
       { id: 'shift', cat: 'Kasir', icon: '🧾', label: 'Tutup shift', enLabel: 'Close shift', title: 'Buka & Tutup Shift (Z-Report)', enTitle: 'Open & Close Shift (Z-Report)', keywords: ['shift', 'tutup shift', 'buka shift', 'z-report', 'modal awal', 'kas'], answer: '1. Klik tombol status toko (Buka/Tutup) di pojok kanan atas untuk buka shift dengan modal kas awal.\n2. Di akhir sesi, klik status toko → Tutup Shift & Cetak Z-Report.\n3. Masukkan kas fisik akhir untuk menghitung selisih otomatis dan mencetak ringkasan.', enAnswer: '1. Click the store status button (Open/Closed) at top-right to open a shift with starting cash.\n2. At end of shift, click store status → Close Shift & Print Z-Report.\n3. Enter actual closing cash to calculate variance and print the summary.' },
       { id: 'barcode', cat: 'Kasir', icon: '⌕', label: 'Scan barcode', enLabel: 'Barcode scan', title: 'Scan Barcode & SKU', enTitle: 'Barcode & SKU Scan', keywords: ['sku', 'barcode', 'scan', 'scanner'], answer: 'Arahkan scanner USB/BT langsung di halaman Kasir (atau ketik SKU di kolom pencarian lalu tekan Enter) untuk memasukkan produk ke keranjang.', enAnswer: 'Point your USB/BT scanner directly on the Cashier page (or type the SKU in the search box and press Enter) to add items to the cart.' },
       { id: 'gramasi', cat: 'Kasir', icon: '⚖', label: 'Gramasi', enLabel: 'By weight', title: 'Produk Gramasi (kg/gram)', enTitle: 'Weight-based Products (kg/gram)', keywords: ['gram', 'kg', 'timbang', 'berat', 'weight', '100g', '250g', '500g', '1kg'], answer: '1. Klik produk bersatuan kg atau tombol ⚖ Gramasi (pilih produk jika lebih dari satu).\n2. Pilih tombol cepat (100g, 250g, 500g, 1kg) atau ketik berat dalam gram — estimasi harga & sisa stok tampil otomatis.\n3. Di keranjang, gunakan tombol ＋/ − (±50g) atau kurangi hingga 0 untuk menghapus.', enAnswer: '1. Click a kg-unit product or the ⚖ By weight button (pick a product if more than one exists).\n2. Choose a quick preset (100g, 250g, 500g, 1kg) or enter grams — price preview & remaining stock update automatically.\n3. In cart, use ＋/ − (±50g) or decrease to 0 to remove.' },
