@@ -205,7 +205,7 @@
       <div class="metrics" id="metrics"></div>
       <div class="dashboard-grid">
         <div class="panel">
-          <div class="dashboard-chart-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
             <div><h3 id="dashboardChartTitle">Penjualan minggu ini</h3><p class="panel-sub" id="dashboardChartSub" style="margin:0">Tren omzet 7 hari terakhir</p></div>
             <span class="badge gray" id="dashboardChartBadge">7 hari terakhir</span>
           </div>
@@ -325,17 +325,11 @@
         </div>
         <div class="head-actions">
           <button class="outline-btn" id="opnameBtn" type="button" data-i18n="btn_opname">📋 Stock opname</button>
-          <button class="outline-btn" id="repackBtn" type="button"><span aria-hidden="true">↻ </span><span data-i18n="inv_repack_btn">Repack</span></button>
           <button class="primary-btn" id="stockMoveBtn" type="button" data-i18n="btn_stock_move">+ Catat stok</button>
         </div>
       </div>
       <div class="metrics cols-3" id="stockMetrics"></div>
-      <div class="stock-tabs" role="tablist" aria-label="Stock tools">
-        <button type="button" class="active" data-stock-tab="moves" data-i18n="inv_tab_moves">Pergerakan stok</button>
-        <button type="button" data-stock-tab="opname" data-i18n="inv_tab_opname">Stock Opname</button>
-        <button type="button" data-stock-tab="logs" data-i18n="inv_tab_logs">Log Mutasi</button>
-      </div>
-      <div class="panel" id="stockMovesPanel">
+      <div class="panel">
         <h3 data-i18n="inv_log_title">Pergerakan stok terakhir</h3>
         <p class="panel-sub" data-i18n="inv_log_sub">Riwayat barang masuk, penjualan, dan penyesuaian</p>
         <div class="table-wrap desktop-table">
@@ -347,39 +341,13 @@
         <div class="mobile-card-list" id="stockMobileList"></div>
         <div class="table-pager" id="stockPager"></div>
       </div>
-      <div class="panel" id="stockOpnamePanel" hidden>
-        <h3 data-i18n="inv_tab_opname">Stock Opname</h3>
-        <p class="panel-sub stock-opname-sub" data-i18n="inv_opname_sub">Masukkan stok fisik; sistem menghitung selisih sebelum disimpan.</p>
-        <div class="stock-opname-toolbar">
-          <label class="search-box"><span>⌕</span><input id="stockOpnameSearch" type="search" data-i18n-placeholder="inv_search_products" placeholder="Cari nama atau SKU"></label>
-          <button class="primary-btn" id="saveStockOpnameBtn" type="button" data-i18n="inv_save_opname">Simpan opname</button>
-        </div>
-        <div class="table-wrap desktop-table stock-opname-table-wrap"><table class="data-table stock-opname-table"><thead><tr><th data-i18n="inv_product">Produk</th><th data-i18n="inv_system_stock">Stok sistem</th><th data-i18n="inv_physical_stock">Stok fisik</th><th data-i18n="inv_difference">Selisih</th></tr></thead><tbody id="stockOpnameRows"></tbody></table></div>
-        <div class="mobile-card-list" id="stockOpnameMobile"></div>
-        <div class="table-pager stock-opname-pager">
-          <span class="stock-opname-summary" id="stockOpnameSummary"></span>
-          <div id="stockOpnamePager"></div>
-        </div>
-      </div>
-      <div class="panel" id="stockLogsPanel" hidden>
-        <h3 data-i18n="inv_tab_logs">Log Mutasi</h3>
-        <div class="stock-log-filters">
-          <label class="field"><span data-i18n="inv_from_date">Dari tanggal</span><input id="stockLogFrom" type="date"></label>
-          <label class="field"><span data-i18n="inv_to_date">Sampai tanggal</span><input id="stockLogTo" type="date"></label>
-          <label class="field"><span data-i18n="inv_product">Produk</span><select id="stockLogProduct"><option value="" data-i18n="inv_all_products">Semua produk</option></select></label>
-          <label class="field"><span data-i18n="th_type">Jenis</span><select id="stockLogType"><option value="" data-i18n="inv_all_types">Semua jenis</option><option value="masuk" data-i18n="inv_in">Masuk</option><option value="terjual" data-i18n="inv_sold">Terjual</option><option value="rusak" data-i18n="inv_damaged">Rusak</option><option value="expired" data-i18n="inv_type_expired">Expired</option><option value="opname" data-i18n="inv_type_opname">Opname</option><option value="repack_in" data-i18n="inv_repack_in">Repack in</option><option value="repack_out" data-i18n="inv_repack_out">Repack out</option></select></label>
-          <button class="outline-btn" id="exportStockLogsBtn" type="button" data-i18n="inv_export_csv">Ekspor CSV</button>
-        </div>
-        <div class="table-wrap desktop-table"><table class="data-table"><thead><tr><th data-i18n="th_time">Waktu</th><th data-i18n="th_product">Produk</th><th data-i18n="th_type">Jenis</th><th data-i18n="th_change">Perubahan</th><th data-i18n="inv_before">Sebelum</th><th data-i18n="inv_after">Sesudah</th><th data-i18n="th_note">Catatan</th><th data-i18n="th_staff">Petugas</th></tr></thead><tbody id="stockLogRows"></tbody></table></div>
-        <div class="mobile-card-list" id="stockLogMobile"></div>
-      </div>
       <div class="panel" style="margin-top:16px">
-        <div class="expiry-panel-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
           <div>
             <h3 data-i18n="inv_exp_title">Pemantauan kedaluwarsa</h3>
             <p class="panel-sub" data-i18n="inv_exp_sub">Produk dengan tanggal kedaluwarsa ≤ 30 hari atau sudah kedaluwarsa</p>
           </div>
-          <span class="badge peach expiry-count" id="invExpiryBadge">0</span>
+          <span class="badge peach" id="invExpiryBadge">0</span>
         </div>
         <div class="table-wrap desktop-table">
           <table class="data-table" style="min-width:0">
