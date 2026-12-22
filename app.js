@@ -1338,8 +1338,7 @@
   }
   function openStackedDialog(html, onReady) {
     const wrap = document.createElement('div');
-    wrap.className = 'modal-backdrop show';
-    wrap.style.zIndex = '75';
+    wrap.className = 'modal-backdrop modal-stacked show';
     wrap.innerHTML = `<div class="modal" style="max-width:410px">${html}</div>`;
     document.body.appendChild(wrap);
     let closed = false;

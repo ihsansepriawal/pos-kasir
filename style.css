@@ -1512,6 +1512,9 @@
       visibility: visible;
       pointer-events: auto;
     }
+    .modal-backdrop.modal-stacked {
+      z-index: 115;
+    }
     .modal {
       background: #fff;
       border-radius: 18px;
