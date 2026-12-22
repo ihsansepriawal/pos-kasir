@@ -17,6 +17,16 @@
     return fmt(n);
   };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const toTitleCase = str => {
+    if (typeof str !== 'string' || !str) return str;
+    return str.trim().replace(/\b\p{L}/gu, c => c.toUpperCase());
+  };
+  const bindTitleCaseBlur = (...selectors) => {
+    selectors.forEach(sel => {
+      const el = typeof sel === 'string' ? $(sel) : sel;
+      if (el) el.addEventListener('blur', () => { el.value = toTitleCase(el.value); });
+    });
+  };
   const getLang = () => (typeof db !== 'undefined' && db?.store?.lang === 'en' ? 'en' : 'id');
   const getLocale = () => (getLang() === 'en' ? 'en-US' : 'id-ID');
   const fmtTime = d => new Date(d).toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' });
@@ -381,6 +391,74 @@
     }
     return null;
   }
+  function blobToDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+      reader.onerror = () => reject(reader.error || new Error('Gagal membaca blob gambar'));
+      reader.readAsDataURL(blob);
+    });
+  }
+  async function exportAllImagesFromIDB() {
+    try {
+      const imageDb = await openImageDB();
+      const rawEntries = await new Promise((resolve, reject) => {
+        const tx = imageDb.transaction(IMAGE_STORE, 'readonly');
+        const store = tx.objectStore(IMAGE_STORE);
+        const entries = [];
+        const req = store.openCursor();
+        req.onsuccess = e => {
+          const cursor = e.target.result;
+          if (cursor) {
+            entries.push([cursor.key, cursor.value]);
+            cursor.continue();
+          }
+        };
+        tx.oncomplete = () => resolve(entries);
+        tx.onerror = () => reject(tx.error || new Error('Gagal membaca gambar dari IndexedDB'));
+      });
+      const result = {};
+      for (const [key, value] of rawEntries) {
+        if (typeof key !== 'string' || !key) continue;
+        if (typeof value === 'string' && value) {
+          result[key] = value;
+        } else if (typeof Blob !== 'undefined' && value instanceof Blob) {
+          try {
+            const dataUrl = await blobToDataUrl(value);
+            if (dataUrl) result[key] = dataUrl;
+          } catch {}
+        }
+      }
+      return result;
+    } catch {
+      return {};
+    }
+  }
+  async function importImagesToIDB(imagesMap) {
+    if (!imagesMap || typeof imagesMap !== 'object' || Array.isArray(imagesMap)) return;
+    const entries = Object.entries(imagesMap).filter(([k, v]) => typeof k === 'string' && k && typeof v === 'string' && v);
+    if (!entries.length) return;
+    try {
+      const imageDb = await openImageDB();
+      await new Promise((resolve, reject) => {
+        const tx = imageDb.transaction(IMAGE_STORE, 'readwrite');
+        const store = tx.objectStore(IMAGE_STORE);
+        for (const [key, val] of entries) store.put(val, key);
+        tx.oncomplete = () => {
+          IMAGE_CACHE.clear();
+          cachedLogo = null;
+          resolve();
+        };
+        tx.onerror = () => reject(tx.error || new Error('Gagal menyimpan gambar ke IndexedDB'));
+      });
+    } catch (err) {
+      console.error('Import gambar gagal:', err);
+    }
+  }
+  async function buildBackupPayload() {
+    const images = await exportAllImagesFromIDB();
+    return { ...db, _images: images };
+  }
 
   // Theme presets
   const THEMES = {
@@ -651,6 +729,32 @@
   }
   applyBrand();
 
+  const SIDEBAR_KEY = 'pos_sidebar_collapsed';
+  function syncNavTitles() {
+    $$('#desktopNav button').forEach(btn => {
+      const label = btn.querySelector('span:not(.ico)')?.textContent.trim() || btn.textContent.trim();
+      if (label) btn.title = label;
+    });
+  }
+  function applySidebarCollapsed(collapsed) {
+    document.body.classList.toggle('sidebar-collapsed', !!collapsed);
+    const btn = $('#sidebarToggleBtn');
+    if (btn) {
+      btn.setAttribute('aria-expanded', String(!collapsed));
+      const label = collapsed ? tr('Buka sidebar', 'Expand sidebar') : tr('Tutup sidebar', 'Collapse sidebar');
+      btn.setAttribute('aria-label', label);
+      btn.title = label;
+    }
+  }
+  try { applySidebarCollapsed(localStorage.getItem(SIDEBAR_KEY) === '1'); } catch {}
+  if ($('#sidebarToggleBtn')) {
+    $('#sidebarToggleBtn').addEventListener('click', () => {
+      const next = !document.body.classList.contains('sidebar-collapsed');
+      applySidebarCollapsed(next);
+      try { localStorage.setItem(SIDEBAR_KEY, next ? '1' : '0'); } catch {}
+    });
+  }
+
   function applyLanguage() {
     const lang = getLang();
     document.documentElement.lang = lang;
@@ -678,6 +782,8 @@
       if (typeof greet === 'function') greet();
       if (typeof renderAll === 'function') renderAll();
     }
+    if (typeof syncNavTitles === 'function') syncNavTitles();
+    if (typeof applySidebarCollapsed === 'function') applySidebarCollapsed(document.body.classList.contains('sidebar-collapsed'));
     if (typeof window._refreshHelpLang === 'function') window._refreshHelpLang();
   }
   ['#langToggleBtn', '#mLangToggleBtn'].forEach(sel => {
@@ -774,18 +880,48 @@
     $(!db.users.length ? '#setupBrand' : '#loginUsername').focus();
   }
 
+  let autoBackupTimer = null;
+  let autoBackupPromptShown = false;
   function checkAutoBackup() {
-    if (currentUser?.role !== 'Admin' || !db.store.autoBackup) return;
-    const freqDays = { daily: 1, weekly: 7, monthly: 30 }[db.store.autoBackupFreq || 'weekly'] || 7;
-    const freqMs = freqDays * 86400000;
-    const lastTime = db.store.lastAutoBackup ? new Date(db.store.lastAutoBackup).getTime() : 0;
-    if (!lastTime || Date.now() - lastTime >= freqMs) {
-      const filename = 'pos-backup-' + toDateInputValue(new Date()) + '.json';
-      downloadFile(JSON.stringify(db, null, 2), filename, 'application/json');
-      db.store.lastAutoBackup = new Date().toISOString();
-      save();
-      toast('Backup otomatis diunduh');
-      if (activeSettingsTab === 'backup' && $('#page-settings')?.classList.contains('active')) renderSettings();
+    try {
+      if (currentUser?.role !== 'Admin' || !db.store.autoBackup) return;
+      const freqDays = { daily: 1, weekly: 7, monthly: 30 }[db.store.autoBackupFreq || 'weekly'] || 7;
+      const freqMs = freqDays * 86400000;
+      const rawLast = db.store.lastAutoBackup;
+      const parsedTime = rawLast ? new Date(rawLast).getTime() : 0;
+      const lastTime = Number.isFinite(parsedTime) ? parsedTime : 0;
+      if (!lastTime || Date.now() - lastTime >= freqMs) {
+        if (autoBackupPromptShown || $('#modalBackdrop')?.classList.contains('show')) return;
+        autoBackupPromptShown = true;
+        modal(`
+          <h2>${tr('Backup otomatis siap diunduh', 'Auto backup ready to download')}</h2>
+          <p class="panel-sub">${tr('Jadwal backup data toko sudah jatuh tempo. Klik tombol di bawah untuk mengunduh file cadangan JSON (termasuk gambar produk & logo).', 'Your scheduled store data backup is due. Click below to download the JSON backup file (including product images & logo).')}</p>
+          <div class="modal-actions">
+            <button class="outline-btn" data-close type="button">${tr('Nanti', 'Later')}</button>
+            <button class="primary-btn" id="confirmAutoBackupBtn" type="button">${tr('⇩ Unduh backup sekarang', '⇩ Download backup now')}</button>
+          </div>
+        `);
+        const btn = $('#confirmAutoBackupBtn');
+        if (btn) btn.onclick = async () => {
+          btn.disabled = true;
+          try {
+            const payload = await buildBackupPayload();
+            const filename = 'pos-backup-' + toDateInputValue(new Date()) + '.json';
+            downloadFile(JSON.stringify(payload, null, 2), filename, 'application/json');
+            db.store.lastAutoBackup = new Date().toISOString();
+            save();
+            closeModal();
+            toast(tr('Backup otomatis diunduh', 'Auto backup downloaded'));
+            if (activeSettingsTab === 'backup' && $('#page-settings')?.classList.contains('active')) renderSettings();
+          } catch (err) {
+            console.error('Auto backup gagal:', err);
+            toast(tr('Gagal membuat backup otomatis', 'Failed to create auto backup'));
+            btn.disabled = false;
+          }
+        };
+      }
+    } catch (err) {
+      console.error('Cek auto backup gagal:', err);
     }
   }
 
@@ -800,14 +936,20 @@
     const savedPage = location.hash.replace('#', '') || sessionStorage.getItem(PAGE_KEY) || 'pos';
     navTo(savedPage);
     if (db.store.autoBackup) setTimeout(checkAutoBackup, 1000);
+    if (!autoBackupTimer) {
+      autoBackupTimer = setInterval(() => {
+        if (currentUser?.role === 'Admin' && db.store.autoBackup) checkAutoBackup();
+      }, 3600000);
+    }
   }
 
+  bindTitleCaseBlur('#setupBrand');
   $('#loginForm').onsubmit = e => {
     e.preventDefault();
     const username = $('#loginUsername').value.trim().toLowerCase();
     const password = $('#loginPassword').value;
     if (!db.users.length) {
-      const brand = $('#setupBrand').value.trim();
+      const brand = toTitleCase($('#setupBrand').value);
       if (!brand) {
         $('#loginError').textContent = 'Masukkan nama aplikasi kasir terlebih dahulu.';
         $('#setupBrand').focus();
@@ -1243,10 +1385,10 @@
         const diffLabel = diff === 0 ? fmt(0) : `${diff > 0 ? '+' : ''}${fmt(diff)}`;
         return `
           <tr>
-            <td><b>${esc(fmtDateTime(s.closedAt || s.openedAt))}</b><small style="display:block;color:var(--muted);font-size:11px">${tr('Buka', 'Open')}: ${esc(fmtTime(s.openedAt))}</small></td>
-            <td>${esc(s.closedBy || s.openedBy || 'Admin')}</td>
+            <td><div class="tbl-stack"><b>${esc(fmtDateTime(s.closedAt || s.openedAt))}</b><small>${tr('Buka', 'Open')}: ${esc(fmtTime(s.openedAt))}</small></div></td>
+            <td><span class="tbl-user-cell"><span class="tbl-avatar">${esc((s.closedBy || s.openedBy || 'A').charAt(0))}</span><span>${esc(s.closedBy || s.openedBy || 'Admin')}</span></span></td>
             <td>${Number(s.txnCount) || 0}</td>
-            <td>${fmt(s.cashTotal)}<small style="display:block;color:var(--muted);font-size:11px">${tr('Non-tunai', 'Non-cash')}: ${fmt(s.nonCashTotal)}</small></td>
+            <td><div class="tbl-stack"><span>${fmt(s.cashTotal)}</span><small>${tr('Non-tunai', 'Non-cash')}: ${fmt(s.nonCashTotal)}</small></div></td>
             <td>${fmt(s.expectedCash)}</td>
             <td>${fmt(s.actualCash)}</td>
             <td><span class="badge ${diffCls}">${diffLabel}</span></td>
@@ -1296,8 +1438,9 @@
       <label class="field"><span>Password baru (opsional)</span><input id="pPass" type="password" placeholder="Minimal 6 karakter"></label>
       <div class="modal-actions"><button class="outline-btn" data-close>Batal</button><button class="primary-btn" id="saveProfBtn">Simpan</button></div>
     `);
+    bindTitleCaseBlur('#pName');
     $('#saveProfBtn').onclick = () => {
-      const name = $('#pName').value.trim(), username = $('#pUser').value.trim(), pass = $('#pPass').value;
+      const name = toTitleCase($('#pName').value), username = $('#pUser').value.trim(), pass = $('#pPass').value;
       if (!name || !username) return toast('Nama dan username wajib diisi');
       if (pass && pass.length < 6) return toast('Password minimal 6 karakter');
       currentUser.name = name;
@@ -2752,19 +2895,32 @@
     $('#dashboardChartSub').textContent = tr('Tren omzet dalam periode terpilih', 'Revenue trend in selected period');
     $('#dashboardChartBadge').textContent = rangeLabel;
 
-    const cards = [
-      [tr('Penjualan', 'Sales'), fmt(revenue), `${txns.length} ${tr('transaksi', 'transactions')}`, ''],
-      [tr('Transaksi selesai', 'Completed sales'), txns.length, tr('Periode terpilih', 'Selected period'), 'muted'],
-      [tr('Laba bersih', 'Net profit'), fmt(netProfit), tr('Setelah HPP & biaya', 'After COGS & expenses'), ''],
-      [tr('Stok menipis', 'Low stock'), `${lowProducts.length} ${tr('produk', 'products')}`, expiringItems.length ? `${expiringItems.length} ${tr('kedaluwarsa / ≤30h', 'expired / ≤30d')}` : tr('Perlu dicek', 'Needs attention'), 'warn']
-    ];
-    $('#metrics').innerHTML = cards.map(c => `
-      <div class="metric">
-        <div class="metric-label">${c[0]}</div>
-        <div class="metric-val">${c[1]}</div>
-        <div class="metric-foot ${c[3]}">${c[2]}</div>
+    const metricIcons = {
+      trend: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 7-7"/><path d="M14 8h6v6"/></svg>',
+      receipt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6"/><path d="M9 12h6"/></svg>',
+      box: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5"/><path d="M12 12v9"/><path d="M12 12L4 7.5"/></svg>',
+      alert: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9L1.8 18.2A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>',
+      users: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      wallet: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/><circle cx="17" cy="14" r="1"/></svg>'
+    };
+    const metricCard = ({ label, val, foot, footCls = '', variant = '', pill = '', icon = 'trend', warnDot = false }) => `
+      <div class="metric${variant ? ` ${variant}` : ''}">
+        <div class="metric-head">
+          <div class="metric-label">${label}</div>
+          ${pill ? `<span class="metric-pill${variant ? ` ${variant}` : ''}">${metricIcons[icon] || ''}${pill}</span>` : ''}
+        </div>
+        <div class="metric-val">${val}</div>
+        <div class="metric-foot${footCls ? ` ${footCls}` : ''}">${warnDot ? '<span class="metric-dot" aria-hidden="true"></span>' : ''}<span>${foot}</span></div>
       </div>
-    `).join('');
+    `;
+
+    const cards = [
+      { label: tr('Penjualan', 'Sales'), val: fmt(revenue), foot: `${txns.length} ${tr('transaksi', 'transactions')}`, variant: 'is-green', pill: tr('Omzet', 'Revenue'), icon: 'trend' },
+      { label: tr('Transaksi selesai', 'Completed sales'), val: txns.length, foot: tr('Periode terpilih', 'Selected period'), footCls: 'muted', pill: tr('Order', 'Orders'), icon: 'receipt' },
+      { label: tr('Laba bersih', 'Net profit'), val: fmt(netProfit), foot: tr('Setelah HPP & biaya', 'After COGS & expenses'), variant: netProfit >= 0 ? 'is-green' : 'is-warn', pill: tr('Profit', 'Profit'), icon: 'wallet' },
+      { label: tr('Stok menipis', 'Low stock'), val: `${lowProducts.length} ${tr('produk', 'products')}`, foot: expiringItems.length ? `${expiringItems.length} ${tr('kedaluwarsa / ≤30h', 'expired / ≤30d')}` : tr('Perlu dicek', 'Needs attention'), footCls: 'warn', variant: (lowProducts.length > 0 || expiringItems.length > 0) ? 'is-warn' : '', pill: tr('Stok', 'Stock'), icon: 'alert', warnDot: lowProducts.length > 0 }
+    ];
+    $('#metrics').innerHTML = cards.map(metricCard).join('');
 
     const buckets = [];
     if (period === 'today') {
@@ -2846,7 +3002,7 @@
     $('#recentTxnRows').innerHTML = rec.map(t => `
       <tr>
         <td>${fmtTime(t.date)}</td>
-        <td><b>${esc(t.customerName)}</b></td>
+        <td><span class="tbl-user-cell"><span class="tbl-avatar">${esc(t.customerName.charAt(0))}</span><b>${esc(t.customerName)}</b></span></td>
         <td>${fmt(t.total)}</td>
         <td><span class="badge ${t.status === 'Selesai' ? '' : t.status === 'Belum lunas' ? 'peach' : 'red'}">${esc(trStatus(t.status))}</span></td>
       </tr>
@@ -2865,7 +3021,7 @@
     const lowSlice = paginate('lowStock', lowProducts, '#lowStockPager', renderDashboard, dashFilterKey);
     $('#lowStockRows').innerHTML = lowSlice.map(p => `
       <tr>
-        <td><b>${esc(p.name)}</b></td>
+        <td><span class="tbl-low-dot"></span><b>${esc(p.name)}</b></td>
         <td>${p.stock} ${esc(p.unit)}</td>
         <td><span class="badge peach">${p.stock === 0 ? trStatus('Habis') : trStatus('Rendah')}</span></td>
       </tr>
@@ -2881,7 +3037,7 @@
       $('#expiringSoonRows').innerHTML = expSlice.map(({ p, info }) => `
         <tr>
           <td><b>${esc(p.name)}</b></td>
-          <td style="font-family:monospace">${esc(p.batchNo || '—')}</td>
+          <td>${p.batchNo ? `<span class="tbl-code-chip">${esc(p.batchNo)}</span>` : '—'}</td>
           <td>${esc(info.dateText)}</td>
           <td><span class="badge ${info.cls}">${esc(info.label)}</span></td>
         </tr>
@@ -2939,10 +3095,10 @@
           </div>
         </td>
         <td>${esc(p.category)}</td>
-        <td style="font-family:monospace">${esc(p.sku)}</td>
+        <td><span class="tbl-code-chip">${esc(p.sku)}</span></td>
         <td>${fmt(p.cost || 0)}</td>
         <td><b>${fmt(p.price)}</b></td>
-        <td>${p.service ? '—' : formatStockLabel(p)}</td>
+        <td>${p.service ? '—' : `${p.stock <= p.min ? '<span class="tbl-low-dot"></span>' : ''}${formatStockLabel(p)}`}</td>
         <td><span class="badge ${!p.active ? 'gray' : (!p.service && p.stock <= p.min ? 'peach' : '')}">${!p.active ? trStatus('Nonaktif') : (!p.service && p.stock <= p.min ? trStatus('Stok rendah') : trStatus('Aktif'))}</span></td>
         <td>
           <div class="action-btns">
@@ -3128,6 +3284,7 @@
       </div>
       <div class="modal-actions"><button class="outline-btn" data-close>Batal</button><button class="primary-btn" id="saveProdBtn">Simpan</button></div>
     `);
+    bindTitleCaseBlur('#fName', '#fVar', '#fBulkName');
 
     let tempImage = p.imageId ? await getProductImage(p.imageId) : '';
     const updateBulkHint = () => {
@@ -3176,7 +3333,7 @@
         placeholder: 'Contoh: Mainan',
         confirmText: 'Tambah'
       });
-      const clean = String(name || '').trim();
+      const clean = toTitleCase(String(name || ''));
       if (!clean) return;
       if (!db.categories.some(c => c.toLowerCase() === clean.toLowerCase())) {
         db.categories.push(clean);
@@ -3194,9 +3351,9 @@
     };
 
     $('#saveProdBtn').onclick = async () => {
-      const name = $('#fName').value.trim(), price = Number($('#fPrice').value), cat = $('#fCat').value;
+      const name = toTitleCase($('#fName').value), price = Number($('#fPrice').value), cat = $('#fCat').value;
       if (!name || price <= 0) return toast('Nama dan harga jual wajib diisi');
-      const bulkName = $('#fBulkName').value.trim();
+      const bulkName = toTitleCase($('#fBulkName').value);
       const bulkQty = Number($('#fBulkQty').value);
       const bulkPrice = Number($('#fBulkPrice').value);
       if (bulkName && (!(bulkQty > 0) || !(bulkPrice > 0))) {
@@ -3215,7 +3372,7 @@
         name,
         category: cat,
         sku,
-        variant: $('#fVar').value.trim(),
+        variant: toTitleCase($('#fVar').value),
         cost: Number($('#fCost').value) || 0,
         price,
         unit: $('#fUnit').value,
@@ -3467,14 +3624,17 @@
     const low = goods.filter(p => p.stock <= p.min).length;
     const stockVal = goods.reduce((s, p) => s + (p.cost || p.price) * p.stock, 0);
     $('#stockMetrics').innerHTML = [
-      [tr('Produk dikelola', 'Managed products'), goods.length, tr('Termasuk semua varian', 'Including all variants')],
-      [tr('Nilai persediaan', 'Inventory value'), fmtShort(stockVal), tr('Berdasarkan HPP', 'Based on COGS')],
-      [tr('Stok menipis', 'Low stock'), low, tr('Segera restock', 'Restock soon')]
+      [tr('Produk dikelola', 'Managed products'), goods.length, tr('Termasuk semua varian', 'Including all variants'), '', tr('Katalog', 'Catalog'), 'box', false],
+      [tr('Nilai persediaan', 'Inventory value'), fmtShort(stockVal), tr('Berdasarkan HPP', 'Based on COGS'), 'is-green', tr('Aset', 'Asset'), 'wallet', false],
+      [tr('Stok menipis', 'Low stock'), low, tr('Segera restock', 'Restock soon'), low > 0 ? 'is-warn' : '', tr('Peringatan', 'Alert'), 'alert', low > 0]
     ].map((m, i) => `
-      <div class="metric">
-        <div class="metric-label">${m[0]}</div>
+      <div class="metric${m[3] ? ` ${m[3]}` : ''}">
+        <div class="metric-head">
+          <div class="metric-label">${m[0]}</div>
+          <span class="metric-pill${m[3] ? ` ${m[3]}` : ''}">${m[5] === 'wallet' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/><circle cx="17" cy="14" r="1"/></svg>' : m[5] === 'alert' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9L1.8 18.2A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5"/><path d="M12 12v9"/><path d="M12 12L4 7.5"/></svg>'}${m[4]}</span>
+        </div>
         <div class="metric-val">${m[1]}</div>
-        <div class="metric-foot ${i === 2 && low > 0 ? 'warn' : 'muted'}">${m[2]}</div>
+        <div class="metric-foot ${i === 2 && low > 0 ? 'warn' : 'muted'}">${m[6] ? '<span class="metric-dot" aria-hidden="true"></span>' : ''}<span>${m[2]}</span></div>
       </div>
     `).join('');
 
@@ -3484,13 +3644,13 @@
       const afterTxt = prod ? formatStockLabel(prod, m.after) : m.after;
       return `
       <tr>
-        <td>${fmtDateTime(m.date)}</td>
+        <td><div class="tbl-stack"><b>${fmtDate(m.date)}</b><small>${fmtTime(m.date)}</small></div></td>
         <td><b>${esc(m.name)}</b></td>
         <td>${esc(trStatus(m.type))}</td>
-        <td style="font-weight:700;color:${m.qty >= 0 ? 'var(--green)' : 'var(--red)'}">${m.qty > 0 ? '+' : ''}${m.qty}</td>
+        <td><span class="tbl-delta-pill ${m.qty >= 0 ? 'is-in' : 'is-out'}">${m.qty > 0 ? '+' : ''}${m.qty}</span></td>
         <td>${afterTxt}</td>
         <td>${esc(m.note || '—')}</td>
-        <td>${esc(m.user || '—')}</td>
+        <td>${m.user ? `<span class="tbl-user-cell"><span class="tbl-avatar">${esc(m.user.charAt(0))}</span><span>${esc(m.user)}</span></span>` : '—'}</td>
       </tr>
     `;
     }).join('') || `<tr><td colspan="7" class="muted">${tr('Belum ada pergerakan stok', 'No stock movements yet')}</td></tr>`;
@@ -3523,7 +3683,7 @@
       $('#invExpiryRows').innerHTML = expSlice.map(({ p, info }) => `
         <tr>
           <td><b>${esc(p.name)}</b></td>
-          <td style="font-family:monospace">${esc(p.batchNo || '—')}</td>
+          <td>${p.batchNo ? `<span class="tbl-code-chip">${esc(p.batchNo)}</span>` : '—'}</td>
           <td>${formatStockLabel(p)}</td>
           <td>${esc(info.dateText)}</td>
           <td><span class="badge ${info.cls}">${esc(info.label)}</span></td>
@@ -3615,10 +3775,10 @@
     const rows = db.customers.filter(c => !q || [c.name, c.phone, ...c.pets.map(p => p.name)].join(' ').toLowerCase().includes(q));
     const totalPets = db.customers.reduce((s, c) => s + (c.pets?.length || 0), 0);
     $('#customerMetrics').innerHTML = [
-      [tr('Pelanggan aktif', 'Active customers'), db.customers.length, tr('Terdaftar di sistem', 'Registered in system')],
-      [tr('Hewan terdaftar', 'Registered pets'), totalPets, tr('Kucing, anjing, kelinci, dll', 'Cats, dogs, rabbits, etc.')],
-      [tr('Transaksi member', 'Member transactions'), db.transactions.filter(t => t.customerId).length, tr('Total kunjungan tercatat', 'Total recorded visits')]
-    ].map(m => `<div class="metric"><div class="metric-label">${m[0]}</div><div class="metric-val">${m[1]}</div><div class="metric-foot muted">${m[2]}</div></div>`).join('');
+      [tr('Pelanggan aktif', 'Active customers'), db.customers.length, tr('Terdaftar di sistem', 'Registered in system'), 'is-green', tr('Member', 'Members'), '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>'],
+      [tr('Hewan terdaftar', 'Registered pets'), totalPets, tr('Kucing, anjing, kelinci, dll', 'Cats, dogs, rabbits, etc.'), '', tr('Hewan', 'Pets'), '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/></svg>'],
+      [tr('Transaksi member', 'Member transactions'), db.transactions.filter(t => t.customerId).length, tr('Total kunjungan tercatat', 'Total recorded visits'), '', tr('Kunjungan', 'Visits'), '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6"/><path d="M9 12h6"/></svg>']
+    ].map(m => `<div class="metric${m[3] ? ` ${m[3]}` : ''}"><div class="metric-head"><div class="metric-label">${m[0]}</div><span class="metric-pill${m[3] ? ` ${m[3]}` : ''}">${m[5]}${m[4]}</span></div><div class="metric-val">${m[1]}</div><div class="metric-foot muted"><span>${m[2]}</span></div></div>`).join('');
     $('#customerCountBadge').textContent = `${rows.length} ${tr('pelanggan', 'customers')}`;
 
     const custStats = cid => {
@@ -3631,7 +3791,7 @@
       const st = custStats(c.id);
       return `
         <tr>
-          <td><b>${esc(c.name)}</b></td>
+          <td><span class="tbl-user-cell"><span class="tbl-avatar">${esc(c.name.charAt(0))}</span><b>${esc(c.name)}</b></span></td>
           <td>${esc(c.phone || '—')}</td>
           <td>${c.pets.map(p => `${esc(p.name)} · <span class="muted">${esc(p.breed || p.type)}</span>`).join('<br>') || '—'}</td>
           <td>${st.count} ${tr('kali', 'visits')}</td>
@@ -3699,15 +3859,16 @@
       <label class="field"><span>Catatan khusus</span><textarea id="cNotes">${esc(c.notes || '')}</textarea></label>
       <div class="modal-actions"><button class="outline-btn" data-close>Batal</button><button class="primary-btn" id="saveCustBtn">Simpan</button></div>
     `);
+    bindTitleCaseBlur('#cName', '#pPet', '#pBreed');
     $('#saveCustBtn').onclick = () => {
-      const name = $('#cName').value.trim();
+      const name = toTitleCase($('#cName').value);
       if (!name) return toast('Nama pelanggan wajib diisi');
       const item = {
         id: c.id || 'c' + Date.now(),
         name,
         phone: $('#cPhone').value.trim(),
         notes: $('#cNotes').value.trim(),
-        pets: $('#pPet').value.trim() ? [{ name: $('#pPet').value.trim(), type: $('#pType').value, breed: $('#pBreed').value.trim(), age: $('#pAge').value.trim() }] : []
+        pets: $('#pPet').value.trim() ? [{ name: toTitleCase($('#pPet').value), type: $('#pType').value, breed: toTitleCase($('#pBreed').value), age: $('#pAge').value.trim() }] : []
       };
       if (id) db.customers[db.customers.findIndex(x => x.id === id)] = item;
       else db.customers.push(item);
@@ -3758,8 +3919,8 @@
     const pagedRows = paginate('bookings', rows, '#bookingPager', renderBookings, `${selectedBookingDay}|${stat}`);
     $('#bookingRows').innerHTML = pagedRows.map(b => `
       <tr>
-        <td><b>${fmtTime(b.date)}</b><small style="display:block;color:var(--muted);font-size:10px">${fmtDate(b.date)}</small></td>
-        <td><b>${esc(b.customerName)}</b></td>
+        <td><div class="tbl-stack"><b>${fmtTime(b.date)}</b><small>${fmtDate(b.date)}</small></div></td>
+        <td><span class="tbl-user-cell"><span class="tbl-avatar">${esc(b.customerName.charAt(0))}</span><b>${esc(b.customerName)}</b></span></td>
         <td>${esc(b.pet || '—')}</td>
         <td>${esc(b.service)}</td>
         <td>${esc(b.note || '—')}</td>
@@ -3829,6 +3990,7 @@
       <label class="field"><span>Catatan</span><textarea id="bNote"></textarea></label>
       <div class="modal-actions"><button class="outline-btn" data-close>Batal</button><button class="primary-btn" id="saveBookBtn">Simpan</button></div>
     `);
+    bindTitleCaseBlur('#bPet');
     $('#saveBookBtn').onclick = () => {
       const dt = $('#bWhen').value, cust = db.customers.find(c => c.id === $('#bCust').value), srv = services.find(s => s.id === $('#bSrv').value);
       if (!dt) return toast('Pilih jadwal');
@@ -3837,7 +3999,7 @@
         date: new Date(dt).toISOString(),
         customerId: cust?.id || '',
         customerName: cust?.name || 'Pelanggan umum',
-        pet: $('#bPet').value.trim(),
+        pet: toTitleCase($('#bPet').value),
         serviceId: srv?.id || '',
         service: srv?.name || 'Grooming',
         price: srv?.price || 0,
@@ -3867,19 +4029,19 @@
     const avg = valid.length ? sum / valid.length : 0;
 
     $('#txnMetrics').innerHTML = [
-      [tr('Total penjualan', 'Total sales'), fmt(sum), tr('Filter aktif', 'Active filter')],
-      [tr('Transaksi', 'Transactions'), rows.length, `${valid.length} ${tr('valid', 'valid')}`],
-      [tr('Rata-rata belanja', 'Avg. basket'), fmt(avg), tr('Per transaksi', 'Per transaction')]
-    ].map(m => `<div class="metric"><div class="metric-label">${m[0]}</div><div class="metric-val">${m[1]}</div><div class="metric-foot muted">${m[2]}</div></div>`).join('');
+      [tr('Total penjualan', 'Total sales'), fmt(sum), tr('Filter aktif', 'Active filter'), 'is-green', tr('Omzet', 'Revenue'), '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 7-7"/><path d="M14 8h6v6"/></svg>'],
+      [tr('Transaksi', 'Transactions'), rows.length, `${valid.length} ${tr('valid', 'valid')}`, '', tr('Struk', 'Receipts'), '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6"/><path d="M9 12h6"/></svg>'],
+      [tr('Rata-rata belanja', 'Avg. basket'), fmt(avg), tr('Per transaksi', 'Per transaction'), '', tr('Rata-rata', 'Average'), '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/><circle cx="17" cy="14" r="1"/></svg>']
+    ].map(m => `<div class="metric${m[3] ? ` ${m[3]}` : ''}"><div class="metric-head"><div class="metric-label">${m[0]}</div><span class="metric-pill${m[3] ? ` ${m[3]}` : ''}">${m[5]}${m[4]}</span></div><div class="metric-val">${m[1]}</div><div class="metric-foot muted"><span>${m[2]}</span></div></div>`).join('');
 
     const badgeCls = s => s === 'Selesai' ? '' : s === 'Belum lunas' ? 'peach' : 'red';
     const pagedRows = paginate('transactions', rows, '#transactionPager', renderTransactions, `${q}|${day}|${pay}|${stat}`);
     $('#transactionRows').innerHTML = pagedRows.map(t => `
       <tr>
-        <td><b>${esc(t.id)}</b></td>
-        <td>${fmtDateTime(t.date)}</td>
-        <td>${esc(t.customerName)}</td>
-        <td>${esc(t.cashier)}</td>
+        <td><span class="tbl-code-chip">${esc(t.id)}</span></td>
+        <td><div class="tbl-stack"><b>${fmtDate(t.date)}</b><small>${fmtTime(t.date)}</small></div></td>
+        <td><span class="tbl-user-cell"><span class="tbl-avatar">${esc(t.customerName.charAt(0))}</span><span>${esc(t.customerName)}</span></span></td>
+        <td><span class="tbl-user-cell"><span class="tbl-avatar">${esc((t.cashier || 'A').charAt(0))}</span><span>${esc(t.cashier)}</span></span></td>
         <td>${esc(trStatus(t.payment))}</td>
         <td><b>${fmt(t.total)}</b></td>
         <td><span class="badge ${badgeCls(t.status)}">${esc(trStatus(t.status))}</span></td>
@@ -3966,7 +4128,7 @@
     $('#openBillRows').innerHTML = pagedObs.map(ob => `
       <tr>
         <td>${fmtTime(ob.createdAt)}</td>
-        <td><b>${esc(ob.customerName)}</b></td>
+        <td><span class="tbl-user-cell"><span class="tbl-avatar">${esc(ob.customerName.charAt(0))}</span><b>${esc(ob.customerName)}</b></span></td>
         <td>${ob.items.length} item</td>
         <td><b>${fmt(ob.total)}</b></td>
         <td>
@@ -4020,8 +4182,8 @@
     const pagedDebts = paginate('debts', activeDebts, '#debtPager', renderFinance);
     $('#debtRows').innerHTML = pagedDebts.map(d => `
       <tr>
-        <td><b>${esc(d.customerName)}</b></td>
-        <td>${esc(d.txnId)}</td>
+        <td><span class="tbl-user-cell"><span class="tbl-avatar">${esc(d.customerName.charAt(0))}</span><b>${esc(d.customerName)}</b></span></td>
+        <td><span class="tbl-code-chip">${esc(d.txnId)}</span></td>
         <td>${fmt(d.totalBill)}</td>
         <td><b style="color:var(--peach-ink)">${fmt(d.remaining)}</b></td>
         <td><button class="soft-btn" data-pay-debt="${d.id}" type="button">${tr('Bayar', 'Pay')}</button></td>
@@ -4070,10 +4232,10 @@
     $('#expenseRows').innerHTML = pagedExps.map(e => `
       <tr>
         <td>${fmtDate(e.date)}</td>
-        <td><b>${esc(e.title)}</b><small style="display:block;color:var(--muted);font-size:10px">${esc(e.note || '')}</small></td>
+        <td><div class="tbl-stack"><b>${esc(e.title)}</b>${e.note ? `<small>${esc(e.note)}</small>` : ''}</div></td>
         <td><span class="badge peach">${esc(e.category)}</span></td>
         <td><b>${fmt(e.amount)}</b></td>
-        <td>${esc(e.user || '—')}</td>
+        <td>${e.user ? `<span class="tbl-user-cell"><span class="tbl-avatar">${esc(e.user.charAt(0))}</span><span>${esc(e.user)}</span></span>` : '—'}</td>
         <td><button class="mini-btn danger" data-del-exp="${e.id}" type="button">${tr('btn_delete')}</button></td>
       </tr>
     `).join('') || `<tr><td colspan="6" class="muted">${tr('Belum ada pengeluaran', 'No expenses yet')}</td></tr>`;
@@ -4147,11 +4309,11 @@
     const margin = rev ? Math.round(gross / rev * 100) : 0;
 
     $('#reportMetrics').innerHTML = [
-      [tr('Penjualan bersih', 'Net sales'), fmt(rev), `${txns.length} ${tr('transaksi', 'transactions')}`, ''],
-      [tr('HPP / modal', 'COGS / cost'), fmt(hpp), `${rev ? Math.round(hpp / rev * 100) : 0}% ${tr('dari omzet', 'of revenue')}`, 'muted'],
-      [tr('Laba kotor', 'Gross profit'), fmt(gross), `Margin ${margin}%`, ''],
-      [tr('Pengeluaran', 'Expenses'), fmt(exp), tr('Biaya operasional', 'Operational costs'), 'warn']
-    ].map(m => `<div class="metric"><div class="metric-label">${m[0]}</div><div class="metric-val">${m[1]}</div><div class="metric-foot ${m[3]}">${m[2]}</div></div>`).join('');
+      [tr('Penjualan bersih', 'Net sales'), fmt(rev), `${txns.length} ${tr('transaksi', 'transactions')}`, '', 'is-green', tr('Omzet', 'Revenue'), '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 7-7"/><path d="M14 8h6v6"/></svg>', false],
+      [tr('HPP / modal', 'COGS / cost'), fmt(hpp), `${rev ? Math.round(hpp / rev * 100) : 0}% ${tr('dari omzet', 'of revenue')}`, 'muted', '', tr('Modal', 'Cost'), '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5"/><path d="M12 12v9"/><path d="M12 12L4 7.5"/></svg>', false],
+      [tr('Laba kotor', 'Gross profit'), fmt(gross), `Margin ${margin}%`, '', gross >= 0 ? 'is-green' : 'is-warn', tr('Margin', 'Margin'), '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/><circle cx="17" cy="14" r="1"/></svg>', false],
+      [tr('Pengeluaran', 'Expenses'), fmt(exp), tr('Biaya operasional', 'Operational costs'), 'warn', exp > 0 ? 'is-warn' : '', tr('Biaya', 'Expense'), '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9L1.8 18.2A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>', exp > 0]
+    ].map(m => `<div class="metric${m[4] ? ` ${m[4]}` : ''}"><div class="metric-head"><div class="metric-label">${m[0]}</div><span class="metric-pill${m[4] ? ` ${m[4]}` : ''}">${m[6]}${m[5]}</span></div><div class="metric-val">${m[1]}</div><div class="metric-foot ${m[3]}">${m[7] ? '<span class="metric-dot" aria-hidden="true"></span>' : ''}<span>${m[2]}</span></div></div>`).join('');
 
     const maxFlow = Math.max(rev, hpp, exp, Math.abs(net), 1);
     const flows = [
@@ -4286,8 +4448,9 @@
       <label class="field"><span>Peran</span><select id="uRole"><option ${u.role === 'Kasir' ? 'selected' : ''}>Kasir</option><option ${u.role === 'Admin' ? 'selected' : ''}>Admin</option></select></label>
       <div class="modal-actions"><button class="outline-btn" data-close>Batal</button><button class="primary-btn" id="saveUBtn">Simpan</button></div>
     `);
+    bindTitleCaseBlur('#uName');
     $('#saveUBtn').onclick = () => {
-      const name = $('#uName').value.trim(), username = $('#uUser').value.trim(), pass = $('#uPass').value, role = $('#uRole').value;
+      const name = toTitleCase($('#uName').value), username = $('#uUser').value.trim(), pass = $('#uPass').value, role = $('#uRole').value;
       if (!name || !username || (!id && pass.length < 6)) return toast('Isi nama, username, dan password min. 6 karakter');
       if (db.users.some(x => x.id !== id && x.username.toLowerCase() === username.toLowerCase())) {
         return toast('Username sudah digunakan akun lain');
@@ -4317,35 +4480,46 @@
       body.innerHTML = `
         <h3>${tr('Profil toko', 'Store profile')}</h3>
         <p class="panel-sub">${tr('Informasi ini akan tampil pada struk pelanggan dan header aplikasi', 'This info appears on customer receipts and the app header')}</p>
-        <div class="form-grid">
-          <label class="field"><span>${tr('Nama toko', 'Store name')}</span><input id="setStoreName" value="${esc(s.name)}"></label>
-          <label class="field"><span>${tr('Nomor telepon', 'Phone number')}</span><input id="setStorePhone" value="${esc(s.phone)}"></label>
-        </div>
-        <label class="field"><span>${tr('Alamat toko', 'Store address')}</span><input id="setStoreAddr" value="${esc(s.address)}"></label>
-        <div style="margin-top:14px">
-          <span style="font-size:11px;font-weight:600;color:var(--muted)">${tr('Warna aksen', 'Accent color')}</span>
-          <div class="swatch-row">
-            ${Object.entries(THEMES).map(([k, t]) => `<button class="swatch ${s.theme === k ? 'active' : ''}" data-swatch="${k}" style="background:${t.primary}" title="${t.name}" type="button"></button>`).join('')}
+        <div class="settings-card">
+          <div class="settings-card-head">
+            <span class="settings-card-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            </span>
+            <div>
+              <b>${tr('Identitas toko', 'Store identity')}</b>
+              <small>${tr('Nama, telepon, dan alamat utama toko', 'Store name, phone, and main address')}</small>
+            </div>
           </div>
+          <div class="form-grid">
+            <label class="field"><span>${tr('Nama toko', 'Store name')}</span><input id="setStoreName" value="${esc(s.name)}"></label>
+            <label class="field"><span>${tr('Nomor telepon', 'Phone number')}</span><input id="setStorePhone" value="${esc(s.phone)}"></label>
+          </div>
+          <label class="field" style="margin-bottom:0"><span>${tr('Alamat toko', 'Store address')}</span><textarea id="setStoreAddr" rows="2">${esc(s.address)}</textarea></label>
         </div>
-        <div class="receipt-preview">
-          <b>${tr('Pratinjau struk', 'Receipt preview')}</b>
-          <div style="margin-top:6px;font-weight:700">${esc((s.name || 'PET SHOP').toUpperCase())}</div>
-          ${(s.address || s.phone) ? `<div class="muted" style="font-size:11px">${esc([s.address, s.phone].filter(Boolean).join(' · '))}</div>` : ''}
-          <div class="muted" style="white-space:pre-line;margin-top:4px">${esc(s.receiptFooter)}</div>
+        <div class="settings-info-banner">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span>${tr(
+            'Pengaturan Warna Aksen kini berada di tab <button type="button" class="settings-info-link" data-jump-tab="appearance">Tampilan aplikasi</button>, dan Pratinjau Struk berada di tab <button type="button" class="settings-info-link" data-jump-tab="receipt">Struk &amp; printer</button>',
+            'Accent Color settings are now in <button type="button" class="settings-info-link" data-jump-tab="appearance">App appearance</button>, and Receipt Preview is in <button type="button" class="settings-info-link" data-jump-tab="receipt">Receipt &amp; printer</button>'
+          )}</span>
         </div>
-        <div class="settings-actions"><button class="primary-btn" id="saveSetProfile" type="button">${tr('Simpan perubahan', 'Save changes')}</button></div>
+        <div class="settings-actions">
+          <button class="outline-btn" id="cancelSetProfile" type="button">${tr('Batal', 'Cancel')}</button>
+          <button class="primary-btn" id="saveSetProfile" type="button">${tr('Simpan perubahan', 'Save changes')}</button>
+        </div>
       `;
-      $$('[data-swatch]').forEach(b => b.onclick = () => {
-        s.theme = b.dataset.swatch;
-        applyTheme(s.theme);
-        save();
+      $$('[data-jump-tab]', body).forEach(btn => btn.onclick = () => {
+        activeSettingsTab = btn.dataset.jumpTab;
         renderSettings();
       });
+      $('#cancelSetProfile').onclick = () => {
+        renderSettings();
+      };
+      bindTitleCaseBlur('#setStoreName', '#setStoreAddr');
       $('#saveSetProfile').onclick = () => {
-        s.name = $('#setStoreName').value.trim() || 'Pet Shop';
+        s.name = toTitleCase($('#setStoreName').value) || 'Pet Shop';
         s.phone = $('#setStorePhone').value.trim();
-        s.address = $('#setStoreAddr').value.trim();
+        s.address = toTitleCase($('#setStoreAddr').value);
         save(); applyBrand(); renderSettings(); toast(tr('Profil toko disimpan', 'Store profile saved'));
       };
     } else if (activeSettingsTab === 'receipt') {
@@ -4452,6 +4626,12 @@
               <label class="switch"><input type="checkbox" id="setAutoCut" ${pCfg.autoCut !== false ? 'checked' : ''}><span class="slider"></span></label>
             </label>
             <label class="field" style="margin-bottom:10px"><span>Catatan bawah struk</span><textarea id="setFooter">${esc(s.receiptFooter)}</textarea></label>
+            <div class="receipt-preview" style="margin-bottom:12px">
+              <b>${tr('Pratinjau struk', 'Receipt preview')}</b>
+              <div style="margin-top:6px;font-weight:700">${esc((s.name || 'PET SHOP').toUpperCase())}</div>
+              ${(s.address || s.phone) ? `<div class="muted" style="font-size:11px">${esc([s.address, s.phone].filter(Boolean).join(' · '))}</div>` : ''}
+              <div class="muted" style="white-space:pre-line;margin-top:4px">${esc(s.receiptFooter)}</div>
+            </div>
             <div style="display:flex;justify-content:flex-end"><button class="primary-btn" id="saveSetRec" type="button">Simpan catatan</button></div>
           </div>
         </div>
@@ -4569,7 +4749,7 @@
       $('#setAutoCut').onchange = () => { pCfg.autoCut = $('#setAutoCut').checked; save(); };
       $('#saveSetRec').onclick = () => {
         s.receiptFooter = $('#setFooter').value;
-        save(); toast('Catatan struk disimpan');
+        save(); renderSettings(); toast('Catatan struk disimpan');
       };
     } else if (activeSettingsTab === 'payments') {
       body.innerHTML = `
@@ -4608,12 +4788,13 @@
         </div>
       `;
       const addCat = () => {
-        const val = $('#newCatInput').value.trim();
+        const val = toTitleCase($('#newCatInput').value);
         if (!val) return toast(tr('Masukkan nama kategori', 'Enter category name'));
         if (db.categories.some(c => c.toLowerCase() === val.toLowerCase())) return toast(tr('Kategori sudah ada', 'Category already exists'));
         db.categories.push(val);
         save(); renderAll(); toast(tr(`Kategori "${val}" ditambahkan`, `Category "${val}" added`));
       };
+      bindTitleCaseBlur('#newCatInput');
       $('#addCatSettingBtn').onclick = addCat;
       $('#newCatInput').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addCat(); } };
       $$('[data-del-cat]').forEach(b => b.onclick = () => {
@@ -4677,11 +4858,21 @@
         save(); renderSettings();
         toast(tr('Frekuensi backup diperbarui', 'Backup frequency updated'));
       };
-      $('#dlBackupBtn').onclick = () => {
-        downloadFile(JSON.stringify(db, null, 2), 'pos-backup.json', 'application/json');
-        db.store.lastAutoBackup = new Date().toISOString();
-        save(); renderSettings();
-        toast('Cadangan diunduh');
+      $('#dlBackupBtn').onclick = async () => {
+        const btn = $('#dlBackupBtn');
+        if (btn) btn.disabled = true;
+        try {
+          const payload = await buildBackupPayload();
+          downloadFile(JSON.stringify(payload, null, 2), 'pos-backup.json', 'application/json');
+          db.store.lastAutoBackup = new Date().toISOString();
+          save(); renderSettings();
+          toast(tr('Cadangan diunduh', 'Backup downloaded'));
+        } catch (err) {
+          console.error('Backup manual gagal:', err);
+          toast(tr('Gagal mengunduh cadangan', 'Failed to download backup'));
+        } finally {
+          if (btn && btn.isConnected) btn.disabled = false;
+        }
       };
       $('#upRestoreBtn').onclick = () => $('#upRestoreFile').click();
       $('#openResetAppBtn').onclick = () => {
@@ -4743,16 +4934,41 @@
         };
       };
       $('#upRestoreFile').onchange = e => {
-        const f = e.target.files[0];
-        if (!f) return;
+        const input = e.target;
+        const f = input.files[0];
+        if (!f) { input.value = ''; return; }
         const r = new FileReader();
-        r.onload = () => {
+        r.onload = async () => {
           try {
             const x = JSON.parse(r.result);
-            if (!Array.isArray(x.products)) throw Error();
-            db = { ...makeInitialSeed(), ...x };
-            save(); applyTheme(db.store.theme); applyBrand(); renderAll(); toast('Data dipulihkan');
-          } catch { toast('File cadangan tidak valid'); }
+            if (!x || typeof x !== 'object' || !Array.isArray(x.products)) throw Error();
+            const restoredImages = x._images;
+            delete x._images;
+            const seed = makeInitialSeed();
+            db = {
+              ...seed,
+              ...x,
+              store: {
+                ...seed.store,
+                ...(x.store || {}),
+                printer: { ...seed.store.printer, ...(x.store?.printer || {}) }
+              },
+              cashierPermissions: { ...seed.cashierPermissions, ...(x.cashierPermissions || {}) }
+            };
+            if (restoredImages && typeof restoredImages === 'object') {
+              await importImagesToIDB(restoredImages);
+            }
+            save(); applyTheme(db.store.theme); applyBrand(); renderAll();
+            toast(tr('Data dipulihkan', 'Data restored'));
+          } catch {
+            toast(tr('File cadangan tidak valid', 'Invalid backup file'));
+          } finally {
+            input.value = '';
+          }
+        };
+        r.onerror = () => {
+          input.value = '';
+          toast(tr('Gagal membaca file cadangan', 'Failed to read backup file'));
         };
         r.readAsText(f);
       };
@@ -4779,8 +4995,11 @@
           <label class="field"><span>${tr('Nama singkat brand', 'Short brand name')}</span><input id="setBrand" value="${esc(s.brand)}"></label>
           <label class="field"><span>${tr('Subjudul brand', 'Brand subtitle')}</span><input id="setBrandSub" value="${esc(s.subtitle)}"></label>
         </div>
-        <div class="swatch-row">
-          ${Object.entries(THEMES).map(([k, t]) => `<button class="swatch ${s.theme === k ? 'active' : ''}" data-swatch="${k}" style="background:${t.primary}" title="${t.name}" type="button"></button>`).join('')}
+        <div style="margin-top:4px">
+          <span style="font-size:11px;font-weight:600;color:var(--muted)">${tr('Warna aksen', 'Accent color')}</span>
+          <div class="swatch-row">
+            ${Object.entries(THEMES).map(([k, t]) => `<button class="swatch ${s.theme === k ? 'active' : ''}" data-swatch="${k}" style="background:${t.primary}" title="${t.name}" type="button"></button>`).join('')}
+          </div>
         </div>
         <div class="toggle-row" style="border-top:1px solid var(--line-soft);border-bottom:0">
           <div><b>${tr('Mode gelap', 'Dark mode')}</b><small class="muted" style="display:block">${tr('Aktifkan tampilan gelap untuk aplikasi', 'Enable dark appearance for the app')}</small></div>
@@ -4830,8 +5049,9 @@
         save();
         applyTheme(s.theme);
       };
+      bindTitleCaseBlur('#setBrand');
       $('#saveAppAppear').onclick = () => {
-        s.brand = $('#setBrand').value.trim() || 'Aplikasi Kasir';
+        s.brand = toTitleCase($('#setBrand').value) || 'Aplikasi Kasir';
         s.subtitle = $('#setBrandSub').value.trim() || 'PETSHOP & CARE';
         save(); applyBrand(); toast('Tampilan diperbarui');
       };
@@ -5434,4 +5654,30 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initHelpWidget);
   else initHelpWidget();
   enhancePasswordInputs();
+
+  // Credits avatar photo lightbox
+  const creditsAvatar = $('.credits-avatar');
+  const photoModal = $('#photoPreviewModal');
+  const photoClose = $('#photoPreviewClose');
+  if (creditsAvatar && photoModal) {
+    const openPhoto = () => {
+      photoModal.classList.add('show');
+      photoModal.setAttribute('aria-hidden', 'false');
+    };
+    const closePhoto = () => {
+      photoModal.classList.remove('show');
+      photoModal.setAttribute('aria-hidden', 'true');
+    };
+    creditsAvatar.addEventListener('click', openPhoto);
+    creditsAvatar.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPhoto(); }
+    });
+    if (photoClose) photoClose.addEventListener('click', closePhoto);
+    photoModal.addEventListener('click', e => {
+      if (e.target === photoModal) closePhoto();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && photoModal.classList.contains('show')) closePhoto();
+    });
+  }
 })();

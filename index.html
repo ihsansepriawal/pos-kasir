@@ -14,12 +14,15 @@
   <link rel="icon" href="pet-shop-logo-192.png?v=5" type="image/png">
   <link rel="apple-touch-icon" href="pet-shop-logo-192.png?v=5">
   <title>Aplikasi Kasir</title>
-  <link rel="stylesheet" href="style.css?v=44">
+  <link rel="stylesheet" href="style.css?v=45">
 </head>
 <body>
 <div class="app">
   <!-- Desktop Sidebar -->
   <aside class="sidebar">
+    <button class="sidebar-toggle" id="sidebarToggleBtn" type="button" aria-label="Tutup sidebar" aria-expanded="true" title="Tutup sidebar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
     <div class="brand">
       <div class="brand-icon"><img src="pet-shop-logo-192.png?v=5" alt="Pet Shop"></div>
       <div>
@@ -85,7 +88,10 @@
           <span id="storeStatusText">Buka</span>
         </button>
         <button class="icon-circle-btn" id="profileBtn" type="button" title="Profil Saya" style="background:var(--green2);color:var(--green)">N</button>
-        <button class="logout-btn" id="logoutBtn" type="button" data-i18n="logout">Keluar</button>
+        <button class="logout-btn" id="logoutBtn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span data-i18n="logout">Keluar</span>
+        </button>
       </div>
     </header>
 
@@ -608,13 +614,37 @@
       <div class="settings-layout">
         <div class="panel" style="padding:10px">
           <div class="settings-nav" id="settingsNav">
-            <button class="active" data-set-tab="profile" type="button" data-i18n="set_tab_profile">Profil toko</button>
-            <button data-set-tab="receipt" type="button" data-i18n="set_tab_receipt">Struk &amp; printer</button>
-            <button data-set-tab="payments" type="button" data-i18n="set_tab_payments">Metode pembayaran</button>
-            <button data-set-tab="categories" type="button" data-i18n="set_tab_categories">Kategori &amp; satuan</button>
-            <button data-set-tab="backup" type="button" data-i18n="set_tab_backup">Backup data</button>
-            <button data-set-tab="appearance" type="button" data-i18n="set_tab_appearance">Tampilan aplikasi</button>
-            <button data-set-tab="ai" type="button" data-i18n="set_tab_ai">Asisten AI</button>
+            <div class="settings-nav-group">TOKO</div>
+            <button class="active" data-set-tab="profile" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              <span data-i18n="set_tab_profile">Profil toko</span>
+            </button>
+            <button data-set-tab="payments" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              <span data-i18n="set_tab_payments">Metode pembayaran</span>
+            </button>
+            <button data-set-tab="categories" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+              <span data-i18n="set_tab_categories">Kategori &amp; satuan</span>
+            </button>
+            <div class="settings-nav-group">OPERASIONAL</div>
+            <button data-set-tab="receipt" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <span data-i18n="set_tab_receipt">Struk &amp; printer</span>
+            </button>
+            <button data-set-tab="backup" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+              <span data-i18n="set_tab_backup">Backup data</span>
+            </button>
+            <div class="settings-nav-group">SISTEM</div>
+            <button data-set-tab="appearance" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+              <span data-i18n="set_tab_appearance">Tampilan aplikasi</span>
+            </button>
+            <button data-set-tab="ai" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3z"/></svg>
+              <span data-i18n="set_tab_ai">Asisten AI</span>
+            </button>
           </div>
         </div>
         <div class="panel" id="settingsBody"></div>
@@ -652,7 +682,7 @@
         <div class="panel credits-hero">
           <div>
             <div class="credits-head">
-              <div class="credits-avatar" aria-hidden="true">MI</div>
+              <div class="credits-avatar" role="button" tabindex="0" aria-label="Lihat foto penuh" title="Klik untuk melihat foto penuh"><img src="pas-foto.jpg" alt="Muhammad Ihsan Sepriawal" class="credits-avatar-img"></div>
               <div>
                 <h3 style="margin:0;font-size:18px;color:var(--ink)">Muhammad Ihsan Sepriawal</h3>
                 <div class="muted" style="font-size:12px;margin-top:2px">Full-Stack &amp; PWA Developer</div>
@@ -772,6 +802,12 @@
 </div>
 
 <div class="modal-backdrop" id="modalBackdrop"><div class="modal" id="modal"></div></div>
+<div class="modal-backdrop photo-lightbox" id="photoPreviewModal" aria-hidden="true" role="dialog" aria-label="Foto profil">
+  <div class="photo-lightbox-box">
+    <button type="button" class="photo-lightbox-close" id="photoPreviewClose" aria-label="Tutup foto">&times;</button>
+    <img src="pas-foto.jpg" alt="Muhammad Ihsan Sepriawal" class="photo-lightbox-img">
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <section class="login-screen" id="loginScreen">
@@ -802,7 +838,7 @@
   </form>
 </section>
 
-<script src="app.js?v=44" defer></script>
+<script src="app.js?v=45" defer></script>
 <button class="help-fab" id="helpFab" type="button" title="Bantuan" aria-label="Bantuan" data-i18n-title="help_title">?</button>
 <div class="help-panel" id="helpPanel" role="dialog" aria-label="Bantuan">
   <div class="help-head">
