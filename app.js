@@ -829,7 +829,10 @@
     $('#sideName').textContent = name;
     $('#sideRole').textContent = currentUser?.role === 'Admin' ? tr('role_admin') : tr('role_cashier');
     $('#sideAvatar').textContent = initial;
-    $('#profileBtn').textContent = initial;
+    $('#headerAvatarInitial').textContent = initial;
+    $('#headerMenuAvatar').textContent = initial;
+    $('#headerMenuName').textContent = name;
+    $('#headerMenuRole').textContent = currentUser?.role === 'Admin' ? tr('role_admin') : tr('role_cashier');
     $('#mAvatarBtn').textContent = initial;
   }
 
@@ -1696,6 +1699,33 @@
   $('#profileBtn').onclick = openProfile;
   $('#sideProfileBtn').onclick = openProfile;
   $('#mAvatarBtn').onclick = openProfile;
+
+  const headerMenu = $('#headerMenu');
+  const headerMenuToggle = $('#headerMenuToggle');
+  const closeHeaderMenu = () => {
+    if (!headerMenu || !headerMenuToggle) return;
+    headerMenu.hidden = true;
+    headerMenuToggle.setAttribute('aria-expanded', 'false');
+  };
+  if (headerMenu && headerMenuToggle) {
+    headerMenuToggle.addEventListener('click', () => {
+      const isOpen = !headerMenu.hidden;
+      headerMenu.hidden = isOpen;
+      headerMenuToggle.setAttribute('aria-expanded', String(!isOpen));
+    });
+    headerMenu.addEventListener('click', e => {
+      if (e.target.closest('button')) closeHeaderMenu();
+    });
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.header-menu-wrap')) closeHeaderMenu();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !headerMenu.hidden) {
+        closeHeaderMenu();
+        headerMenuToggle.focus();
+      }
+    });
+  }
 
   // 1. KASIR (POS)
   let posCategory = 'Semua';

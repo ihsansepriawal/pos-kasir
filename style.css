@@ -262,7 +262,8 @@
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      min-width: 0;
     }
     .store-pill {
       display: inline-flex;
@@ -312,6 +313,77 @@
       gap: 6px;
     }
     .logout-btn:hover { background: var(--red-soft); color: var(--red); border-color: #f3cbc7; }
+    .header-menu-wrap { position: relative; flex: 0 0 auto; }
+    .header-menu-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: auto; min-width: unset; height: 34px; padding: 0 11px; border-radius: 999px; border-color: var(--line); background: #f9fbf9; color: var(--ink); line-height: 1; }
+    .header-menu-trigger #headerAvatarInitial { display: inline-flex; align-items: center; justify-content: center; line-height: 1; margin: 0; }
+    .header-menu-chevron { display: block; width: 10px; height: 10px; flex-shrink: 0; margin: 0; transform: translateY(.5px); fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .header-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 220px;
+      max-width: calc(100vw - 24px);
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface, var(--card, var(--paper)));
+      color: var(--text, var(--ink));
+      box-shadow: 0 14px 36px rgba(20, 35, 28, .18);
+      overflow: hidden;
+    }
+    .header-menu[hidden] { display: none; }
+    .header-menu-user { padding: 2px 6px 4px; border-bottom: 1px solid var(--line); }
+    .header-menu-user b, .header-menu-user small { display: block; }
+    .header-menu-user b { color: var(--text, var(--ink)); font-size: 13px; }
+    .header-menu-user small { margin-top: 2px; color: var(--muted); font-size: 11px; }
+    .header-menu > button {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      height: auto;
+      min-height: 34px;
+      padding: 7px 8px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      box-shadow: none;
+      color: var(--text, var(--ink));
+      justify-content: flex-start;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .header-menu > button[hidden] { display: none; }
+    .header-menu > button:hover,
+    .header-menu > button:focus-visible { background: var(--surface2, rgba(var(--green-rgb), .12)); color: var(--text, var(--ink)); }
+    .header-menu #profileBtn { flex-direction: row; align-items: center; height: auto; min-height: 38px; gap: 8px; padding: 7px 8px; border: none; border-radius: 8px; background: rgba(var(--green-rgb), .10); box-shadow: none; color: var(--text, var(--ink)); font-size: 13px; text-align: left; }
+    .header-menu #profileBtn:hover,
+    .header-menu #profileBtn:focus-visible { background: rgba(var(--green-rgb), .16); color: var(--text, var(--ink)); }
+    .header-menu-avatar { display: grid; width: 22px; height: 22px; flex-shrink: 0; place-items: center; border-radius: 50%; background: rgba(var(--green-rgb), .28); color: var(--text, var(--ink)); font-size: 11px; }
+    .header-menu-item-chevron { width: 14px; height: 14px; margin-left: auto; flex: 0 0 14px; fill: none; stroke: var(--muted); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .header-menu #langToggleBtn { display: grid; grid-template-columns: 18px minmax(0, 1fr) 14px; grid-template-rows: auto auto; column-gap: 8px; row-gap: 1px; min-height: 38px; padding: 7px 8px; }
+    .header-menu #langToggleBtn::before { grid-column: 2; grid-row: 1; content: 'Ganti Bahasa'; font-size: 13px; font-weight: 600; text-align: left; }
+    .header-menu #langToggleBtn::after { grid-column: 3; grid-row: 1 / span 2; align-self: center; content: '⌄'; color: var(--muted); font-size: 16px; font-weight: 400; }
+    .header-menu #langToggleBtn .lang-flag { grid-column: 1; grid-row: 1 / span 2; width: 18px; height: 12px; flex-shrink: 0; border-radius: 2px; }
+    .header-menu #langToggleBtn span { grid-column: 2; grid-row: 2; font-size: 0; }
+    .header-menu #langToggleBtn span::after { content: 'Bahasa: Indonesia (ID)'; color: var(--muted); font-size: 10.5px; font-weight: 400; text-align: left; }
+    html[lang="en"] .header-menu #langToggleBtn span::after { content: 'Language: English (EN)'; }
+    .header-menu .soft-btn { min-height: 34px; gap: 8px; padding: 7px 8px; font-size: 13px; }
+    .header-menu .soft-btn svg, .header-menu #logoutBtn svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .header-menu-separator { height: 1px; margin: 4px 0; background: var(--line); }
+    .header-menu #logoutBtn { min-height: 34px; color: var(--red); font-size: 13px; }
+    .header-menu #logoutBtn:hover,
+    .header-menu #logoutBtn:focus-visible { background: var(--red-soft); color: var(--red); }
+    @media (max-width: 430px) {
+      .header-menu { padding: 10px; }
+    }
     .logout-btn svg {
       width: 14px;
       height: 14px;
@@ -1764,6 +1836,7 @@
       .sidebar { width: 196px; padding: 16px 10px; }
       .main { padding: 16px 18px 34px; }
       .topbar { flex-wrap: wrap; }
+      .top-actions { flex-wrap: wrap; justify-content: flex-end; max-width: 100%; }
       .pos-grid { grid-template-columns: 1fr; }
       .cart { position: static; }
       .catalog, .cart, .panel, .metric { min-width: 0; }
