@@ -10,6 +10,11 @@
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
   const fmt = n => 'Rp' + Math.round(n || 0).toLocaleString('id-ID');
+  const formatRupiahInput = val => {
+    const digits = String(val ?? '').replace(/\D/g, '');
+    return digits ? new Intl.NumberFormat('id-ID').format(Number(digits)) : '';
+  };
+  const parseRupiahInput = val => Number(String(val ?? '').replace(/\D/g, '')) || 0;
   const fmtShort = n => {
     n = Math.round(n || 0);
     if (n >= 1e6) return 'Rp' + (n / 1e6).toFixed(2).replace('.', ',') + ' jt';
@@ -3538,8 +3543,8 @@
         </div>
         <label class="field"><span>SKU / Barcode</span><input id="fSku" value="${esc(p.sku)}"></label>
         <label class="field"><span>Varian</span><input id="fVar" value="${esc(p.variant || '')}"></label>
-        <label class="field"><span>HPP / Modal (Rp)</span><input id="fCost" type="number" value="${p.cost || 0}"></label>
-        <label class="field"><span>Harga jual (Rp)</span><input id="fPrice" type="number" value="${p.price || 0}"></label>
+        <label class="field"><span>HPP / Modal (Rp)</span><input id="fCost" type="text" inputmode="numeric" autocomplete="off" value="${formatRupiahInput(p.cost || 0)}"></label>
+        <label class="field"><span>Harga jual (Rp)</span><input id="fPrice" type="text" inputmode="numeric" autocomplete="off" value="${formatRupiahInput(p.price || 0)}"></label>
         <label class="field"><span>Satuan</span><select id="fUnit">${['pcs', 'kaleng', 'botol', 'kg', 'sesi', 'malam'].map(u => `<option ${u === p.unit ? 'selected' : ''}>${u}</option>`).join('')}</select></label>
         <label class="field"><span id="fStockLabel">Stok${p.unit === 'kg' ? ' (kg)' : ''}</span><input id="fStock" type="number" step="${p.unit === 'kg' ? 'any' : '1'}" value="${p.stock || 0}"></label>
         <label class="field"><span>Batas minimum</span><input id="fMin" type="number" value="${p.min ?? 5}"></label>
@@ -3552,7 +3557,7 @@
         <div class="form-grid">
           <label class="field" style="margin:6px 0"><span>${tr('Nama satuan konversi', 'Conversion unit name')}</span><input id="fBulkName" value="${esc(p.bulkUnit?.unitName || '')}" placeholder="${tr('Contoh: Karung / Box', 'Example: Sack / Box')}"></label>
           <label class="field" style="margin:6px 0"><span>${tr('Faktor konversi', 'Conversion factor')}</span><input id="fBulkQty" type="number" step="any" min="0" value="${p.bulkUnit?.qtyPerBulk || ''}" placeholder="${tr('Contoh: 10', 'Example: 10')}"></label>
-          <label class="field" style="margin:6px 0"><span>${tr('Harga jual satuan konversi (Rp)', 'Conversion unit price (Rp)')}</span><input id="fBulkPrice" type="number" min="0" value="${p.bulkUnit?.bulkPrice || ''}" placeholder="${tr('Contoh: 200000', 'Example: 200000')}"></label>
+          <label class="field" style="margin:6px 0"><span>${tr('Harga jual satuan konversi (Rp)', 'Conversion unit price (Rp)')}</span><input id="fBulkPrice" type="text" inputmode="numeric" autocomplete="off" value="${formatRupiahInput(p.bulkUnit?.bulkPrice || '')}" placeholder="${tr('Contoh: 200000', 'Example: 200000')}"></label>
         </div>
         <div class="bulk-unit-hint" id="fBulkHint"></div>
       </div>
@@ -3572,6 +3577,10 @@
       <div class="modal-actions"><button class="outline-btn" data-close>Batal</button><button class="primary-btn" id="saveProdBtn">Simpan</button></div>
     `);
     bindTitleCaseBlur('#fName', '#fVar', '#fBulkName');
+    ['#fCost', '#fPrice', '#fBulkPrice'].forEach(selector => {
+      const input = $(selector);
+      input.addEventListener('input', () => { input.value = formatRupiahInput(input.value); });
+    });
 
     let tempImage = p.imageId ? await getProductImage(p.imageId) : '';
     const updateBulkHint = () => {
@@ -3638,11 +3647,11 @@
     };
 
     $('#saveProdBtn').onclick = async () => {
-      const name = toTitleCase($('#fName').value), price = Number($('#fPrice').value), cat = $('#fCat').value;
+      const name = toTitleCase($('#fName').value), price = parseRupiahInput($('#fPrice').value), cat = $('#fCat').value;
       if (!name || price <= 0) return toast('Nama dan harga jual wajib diisi');
       const bulkName = toTitleCase($('#fBulkName').value);
       const bulkQty = Number($('#fBulkQty').value);
-      const bulkPrice = Number($('#fBulkPrice').value);
+      const bulkPrice = parseRupiahInput($('#fBulkPrice').value);
       if (bulkName && (!(bulkQty > 0) || !(bulkPrice > 0))) {
         return toast(tr('Isi faktor konversi dan harga satuan konversi dengan benar', 'Enter valid conversion factor and price'));
       }
@@ -3660,7 +3669,7 @@
         category: cat,
         sku,
         variant: toTitleCase($('#fVar').value),
-        cost: Number($('#fCost').value) || 0,
+        cost: parseRupiahInput($('#fCost').value),
         price,
         unit: $('#fUnit').value,
         stock: Number($('#fStock').value) || 0,
@@ -5694,6 +5703,25 @@
     });
   } else if ($('#creditsSwStatus')) {
     $('#creditsSwStatus').textContent = !location.protocol.startsWith('http') ? tr('Nonaktif (non-HTTP)', 'Inactive (non-HTTP)') : tr('Tidak didukung', 'Not supported');
+  }
+
+  async function updateSwVersionUI() {
+    const el = $('#sw-version');
+    if (!el || !('caches' in window)) return;
+    try {
+      const keys = await caches.keys();
+      const active = keys
+        .filter(key => key.startsWith('pos-petshop-pwa-'))
+        .sort((a, b) => Number(b.match(/v(\d+)$/)?.[1] || 0) - Number(a.match(/v(\d+)$/)?.[1] || 0))[0];
+      el.textContent = active || 'Belum aktif';
+    } catch {
+      el.textContent = 'Tidak tersedia';
+    }
+  }
+  updateSwVersionUI();
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('controllerchange', updateSwVersionUI);
+    navigator.serviceWorker.ready.then(updateSwVersionUI);
   }
 
   if ($('#creditsYear')) $('#creditsYear').textContent = new Date().getFullYear();
