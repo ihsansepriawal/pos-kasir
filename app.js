@@ -3151,11 +3151,20 @@
     return d;
   }
 
+  function localDateKey(d = new Date()) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
   function toDateInputValue(date) {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
+    return localDateKey(date);
+  }
+
+  function formatLocalDateKey(key) {
+    const [y, m, d] = key.split('-').map(Number);
+    return fmtDate(new Date(y, m - 1, d));
   }
 
   function parseDateInput(value, endOfDay = false) {
@@ -4221,8 +4230,8 @@
     const dayNames = getLang() === 'en' ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
     $('#bookingWeekRange').textContent = `${fmtDate(weekDays[0])} – ${fmtDate(weekDays[6])}`;
     $('#bookingWeekStrip').innerHTML = weekDays.map(d => {
-      const key = d.toISOString().slice(0, 10);
-      const count = db.bookings.filter(b => b.date.slice(0, 10) === key && b.status !== 'Dibatalkan').length;
+      const key = localDateKey(d);
+      const count = db.bookings.filter(b => localDateKey(new Date(b.date)) === key && b.status !== 'Dibatalkan').length;
       const active = selectedBookingDay === key;
       return `
         <button class="day-card ${active ? 'active' : ''}" data-bday="${key}" type="button">
@@ -4236,9 +4245,9 @@
     });
 
     const stat = $('#bookingStatus').value || 'all';
-    const rows = db.bookings.filter(b => (!selectedBookingDay || b.date.slice(0, 10) === selectedBookingDay) && (stat === 'all' || b.status === stat))
+    const rows = db.bookings.filter(b => (!selectedBookingDay || localDateKey(new Date(b.date)) === selectedBookingDay) && (stat === 'all' || b.status === stat))
       .sort((a, b) => a.date.localeCompare(b.date));
-    $('#bookingListTitle').textContent = selectedBookingDay ? `Booking ${fmtDate(selectedBookingDay)}` : tr('Semua jadwal layanan', 'All service schedules');
+    $('#bookingListTitle').textContent = selectedBookingDay ? `Booking ${formatLocalDateKey(selectedBookingDay)}` : tr('Semua jadwal layanan', 'All service schedules');
 
     const statusBadge = st => st === 'Selesai' ? '' : st === 'Sedang jalan' ? 'peach' : st === 'Terjadwal' ? 'blue' : 'red';
 
