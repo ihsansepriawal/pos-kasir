@@ -559,6 +559,7 @@
         isOpen: true,
         theme: 'forest',
         darkMode: false,
+        uiStyle: 'classic',
         lang: 'id',
         receiptFooter: 'Terima kasih sudah berbelanja bersama kami 🐾\nSampai jumpa lagi!',
         paperSize: '58mm',
@@ -671,6 +672,13 @@
     sessionStorage.removeItem(PAGE_KEY);
     location.reload();
   }
+
+  function applyUiStyle(style = db.store.uiStyle) {
+    const activeStyle = style === 'liquid-glass' ? 'liquid-glass' : 'classic';
+    db.store.uiStyle = activeStyle;
+    document.documentElement.dataset.uiStyle = activeStyle;
+  }
+  applyUiStyle();
 
   function applyTheme(key) {
     const t = THEMES[key] || THEMES.forest;
@@ -849,6 +857,7 @@
       }
       el.style.display = allowed ? '' : 'none';
     });
+    updateBottomNavIndicator();
   }
 
   const RECOVERY_CHARSET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -1234,6 +1243,44 @@
   let activeFinanceTab = 'all';
   let activeSettingsTab = 'profile';
   let selectedBookingDay = '';
+  let bottomNavIndicatorFrame = 0;
+
+  function updateBottomNavIndicator(forceHide = false) {
+    const nav = $('.bottom-nav');
+    const indicator = nav?.querySelector('.bottom-nav-indicator');
+    if (!nav || !indicator) return;
+    if (bottomNavIndicatorFrame) {
+      cancelAnimationFrame(bottomNavIndicatorFrame);
+      bottomNavIndicatorFrame = 0;
+    }
+    if (forceHide) {
+      indicator.hidden = true;
+      return;
+    }
+    if (document.documentElement.dataset.uiStyle !== 'liquid-glass') {
+      indicator.hidden = true;
+      return;
+    }
+    bottomNavIndicatorFrame = requestAnimationFrame(() => {
+      bottomNavIndicatorFrame = 0;
+      if (document.documentElement.dataset.uiStyle !== 'liquid-glass') {
+        indicator.hidden = true;
+        return;
+      }
+      const active = [...nav.querySelectorAll('button.active')].find(button => button.offsetParent !== null);
+      if (!active) {
+        indicator.hidden = true;
+        return;
+      }
+      const navRect = nav.getBoundingClientRect();
+      const activeRect = active.getBoundingClientRect();
+      const x = activeRect.left - navRect.left - nav.clientLeft;
+      indicator.style.width = `${activeRect.width}px`;
+      indicator.style.transform = `translate3d(${x}px, 0, 0)`;
+      indicator.hidden = false;
+    });
+  }
+  window.addEventListener('resize', updateBottomNavIndicator, { passive: true });
 
   function navTo(page) {
     if (!VALID_PAGES.includes(page)) page = 'pos';
@@ -1245,6 +1292,7 @@
     }
     $$('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + page));
     $$('[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+    updateBottomNavIndicator();
     sessionStorage.setItem(PAGE_KEY, page);
     try { history.replaceState(null, '', '#' + page); } catch {}
     $('#cartPanel').classList.remove('mobile-open');
@@ -1252,13 +1300,14 @@
     renderAll();
   }
   $$('[data-page]').forEach(b => b.onclick = () => navTo(b.dataset.page));
-  $('#mobileMoreBtn').onclick = () => $('#mobileMoreBackdrop').classList.add('show');
-  $('#mobileMoreClose').onclick = () => $('#mobileMoreBackdrop').classList.remove('show');
-  $('#mobileMoreBackdrop').onclick = e => { if (e.target === $('#mobileMoreBackdrop')) $('#mobileMoreBackdrop').classList.remove('show'); };
+  $('#mobileMoreBtn').onclick = () => { $('#mobileMoreBackdrop').classList.add('show'); updateBottomNavIndicator(true); };
+  $('#mobileMoreClose').onclick = () => { $('#mobileMoreBackdrop').classList.remove('show'); updateBottomNavIndicator(); };
+  $('#mobileMoreBackdrop').onclick = e => { if (e.target === $('#mobileMoreBackdrop')) { $('#mobileMoreBackdrop').classList.remove('show'); updateBottomNavIndicator(); } };
   $$('[data-more-page]').forEach(b => b.onclick = () => {
     $('#mobileMoreBackdrop').classList.remove('show');
     navTo(b.dataset.morePage);
   });
+  updateBottomNavIndicator();
 
   function enhancePasswordInputs(root = document) {
     if (!root) return;
@@ -5383,6 +5432,19 @@
             ${Object.entries(THEMES).map(([k, t]) => `<button class="swatch ${s.theme === k ? 'active' : ''}" data-swatch="${k}" style="background:${t.primary}" title="${t.name}" type="button"></button>`).join('')}
           </div>
         </div>
+        <div class="ui-style-picker">
+          <span class="ui-style-label">${tr('Gaya Tampilan', 'Interface style')}</span>
+          <div class="ui-style-options">
+            <button class="ui-style-option ${s.uiStyle !== 'liquid-glass' ? 'active' : ''}" data-ui-style-pick="classic" type="button" aria-pressed="${s.uiStyle !== 'liquid-glass'}">
+              <span class="ui-style-preview ui-style-preview-classic" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span><b>${tr('Klasik', 'Classic')}</b><small>${tr('Tampilan default sekarang', 'Current default appearance')}</small></span>
+            </button>
+            <button class="ui-style-option ${s.uiStyle === 'liquid-glass' ? 'active' : ''}" data-ui-style-pick="liquid-glass" type="button" aria-pressed="${s.uiStyle === 'liquid-glass'}">
+              <span class="ui-style-preview ui-style-preview-glass" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span><b>Liquid Glass (iPhone)</b><small>${tr('Efek kaca transparan dan blur', 'Translucent glass and blur')}</small></span>
+            </button>
+          </div>
+        </div>
         <div class="toggle-row" style="border-top:1px solid var(--line-soft);border-bottom:0">
           <div><b>${tr('Mode gelap', 'Dark mode')}</b><small class="muted" style="display:block">${tr('Aktifkan tampilan gelap untuk aplikasi', 'Enable dark appearance for the app')}</small></div>
           <label class="switch" aria-label="${tr('Mode gelap', 'Dark mode')}">
@@ -5426,6 +5488,16 @@
         toast('Logo dikembalikan ke default');
       };
       $$('[data-swatch]').forEach(b => b.onclick = () => { s.theme = b.dataset.swatch; applyTheme(s.theme); save(); renderSettings(); });
+      $$('[data-ui-style-pick]').forEach(button => button.onclick = () => {
+        s.uiStyle = button.dataset.uiStylePick === 'liquid-glass' ? 'liquid-glass' : 'classic';
+        applyUiStyle(s.uiStyle);
+        updateBottomNavIndicator();
+        save();
+        renderSettings();
+        toast(s.uiStyle === 'liquid-glass'
+          ? tr('Gaya Liquid Glass diterapkan', 'Liquid Glass style applied')
+          : tr('Gaya Klasik diterapkan', 'Classic style applied'));
+      });
       $('#darkModeToggle').onchange = e => {
         s.darkMode = e.target.checked;
         save();

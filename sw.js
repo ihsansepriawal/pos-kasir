@@ -4,6 +4,7 @@ const ASSETS = [
   `./?v=${VERSION}`,
   `./index.html?v=${VERSION}`,
   `./style.css?v=${VERSION}`,
+  './liquid-glass.css?v=1',
   `./app.js?v=${VERSION}`,
   `./manifest.webmanifest?v=${VERSION}`,
   `./pet-shop-logo-192.png?v=${VERSION}`,
