@@ -2138,7 +2138,9 @@
   }
 
   function drawCart() {
-    db.cart = db.cart.filter(i => db.products.some(p => p.id === i.id));
+    const findCartProduct = item => db.products.find(p => String(p.id) === String(item.productId ?? item.id))
+      || db.products.find(p => item.sku && String(p.sku) === String(item.sku));
+    db.cart = db.cart.filter(i => findCartProduct(i));
     const count = db.cart.reduce((s, i) => s + (i.weight ? 1 : i.qty), 0);
     const t = totals();
     $('#cartCount').textContent = `${count} item`;
@@ -2155,7 +2157,7 @@
       db.customers.map(c => `<option value="${c.id}" ${c.id === curCust ? 'selected' : ''}>${esc(c.name)} · ${esc(c.phone)}</option>`).join('');
 
     $('#cartItems').innerHTML = db.cart.length ? db.cart.map((i, idx) => {
-      const p = db.products.find(x => x.id === i.id);
+      const p = findCartProduct(i);
       if (!p) return '';
       const unitPrice = i.customPrice ?? i.unitPrice ?? p.price;
       const itemSub = i.weight
@@ -2165,7 +2167,7 @@
           : `${i.qty} × ${fmt(unitPrice)}`);
       return `
         <div class="cart-item">
-          <div class="cart-thumb" data-cart-thumb="${esc(p.id)}" style="background:${p.color || '#eef3ee'}">${p.emoji || '🐾'}</div>
+          <div class="cart-thumb" data-cart-thumb="${idx}" style="background:${p.color || '#eef3ee'}">${p.emoji || '🐾'}</div>
           <div class="cart-info">
             <b>${esc(p.name)}${i.unitName ? ` <span class="badge" style="font-size:10px;padding:1px 6px">${esc(i.unitName)}</span>` : ''}</b>
             <small>${itemSub}</small>
@@ -2183,9 +2185,10 @@
     }).join('') : `<div class="muted" style="text-align:center;padding:28px 10px">${tr('Keranjang masih kosong', 'Cart is empty')}</div>`;
 
     $$('[data-cart-thumb]').forEach(async box => {
-      const p = db.products.find(x => x.id === box.dataset.cartThumb);
+      const item = db.cart[Number(box.dataset.cartThumb)];
+      const p = item && findCartProduct(item);
       if (!p) return;
-      const data = await resolveProductImage(p);
+      const data = item.image || item.photo || p.image || p.photo || await resolveProductImage(p);
       if (data && box.isConnected) box.innerHTML = `<img src="${data}" alt="${esc(p.name)}">`;
     });
 
