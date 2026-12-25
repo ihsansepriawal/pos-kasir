@@ -3625,3 +3625,180 @@
         scroll-snap-align: start;
       }
     }
+
+    .sidebar-utilities { display: none; }
+
+    /* Keep the classic desktop sidebar sections in a bounded flex column. */
+    @media (min-width: 769px) {
+      html:not([data-ui-style="liquid-glass"]) .sidebar {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        min-height: 0;
+        overflow: visible;
+      }
+      html:not([data-ui-style="liquid-glass"]) .sidebar > .brand,
+      html:not([data-ui-style="liquid-glass"]) .sidebar > .nav-label,
+      html:not([data-ui-style="liquid-glass"]) .sidebar > .side-bottom {
+        flex-shrink: 0;
+      }
+      html:not([data-ui-style="liquid-glass"]) .sidebar > .brand {
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--line);
+      }
+      html:not([data-ui-style="liquid-glass"]) .sidebar > .nav-label {
+        margin: 8px 2px;
+      }
+      html:not([data-ui-style="liquid-glass"]) .sidebar > #desktopNav {
+        flex: 1 1 auto;
+        min-height: 0;
+        padding-bottom: 16px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        overscroll-behavior-y: contain;
+      }
+      html:not([data-ui-style="liquid-glass"]) .sidebar > #desktopNav::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+      }
+      html:not([data-ui-style="liquid-glass"]) body:not(.sidebar-collapsed) .sidebar > #desktopNav > .nav-divider:has(+ [data-page="guide"]) {
+        flex-shrink: 0;
+        margin-top: auto;
+      }
+      html:not([data-ui-style="liquid-glass"]) .sidebar > .sidebar-toggle {
+        top: 26px;
+        right: -13px;
+        z-index: 31;
+        border-color: var(--line);
+        background: var(--paper);
+      }
+      html:not([data-ui-style="liquid-glass"]) .sidebar > #desktopNav > button.active {
+        position: relative;
+        border-radius: 999px;
+        background: var(--green2);
+        color: var(--green);
+      }
+      html:not([data-ui-style="liquid-glass"]) .sidebar > #desktopNav > button.active::after {
+        content: '';
+        width: 7px;
+        height: 7px;
+        margin-left: auto;
+        flex: 0 0 7px;
+        border-radius: 50%;
+        background: var(--green);
+      }
+      html:not([data-ui-style="liquid-glass"]) .sidebar > #desktopNav > button {
+        min-height: 38px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+        gap: 10px;
+      }
+      html:not([data-ui-style="liquid-glass"]) .sidebar > #desktopNav > .nav-divider,
+      html:not([data-ui-style="liquid-glass"]) .sidebar > #desktopNav > button[data-page="guide"],
+      html:not([data-ui-style="liquid-glass"]) .sidebar > #desktopNav > button[data-page="credits"] {
+        display: none;
+      }
+      html:not([data-ui-style="liquid-glass"]) .sidebar > .sidebar-utilities {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        flex: 0 0 auto;
+        margin-top: 10px;
+        padding: 8px 0;
+        border-top: 1px solid var(--line);
+        overflow: visible;
+      }
+      html:not([data-ui-style="liquid-glass"]) .sidebar > .sidebar-utilities > button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-width: 0;
+        min-height: 38px;
+        padding: 9px 10px;
+        gap: 8px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--line-soft);
+        color: var(--ink);
+        font-size: 12px;
+        line-height: 1;
+        text-align: center;
+        transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+      }
+      html:not([data-ui-style="liquid-glass"]) .sidebar > .sidebar-utilities > button:hover,
+      html:not([data-ui-style="liquid-glass"]) .sidebar > .sidebar-utilities > button:focus-visible {
+        background: var(--green2);
+        border-color: var(--green-mid);
+        color: var(--green);
+      }
+      html:not([data-ui-style="liquid-glass"]) .sidebar > .sidebar-utilities > button .ico,
+      html:not([data-ui-style="liquid-glass"]) .sidebar > .sidebar-utilities > button svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+        display: block;
+      }
+      html:not([data-ui-style="liquid-glass"]) .sidebar > .sidebar-utilities > button svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      html:not([data-ui-style="liquid-glass"]) .sidebar > .side-bottom {
+        flex-shrink: 0;
+        margin-top: 0;
+        padding-top: 6px;
+      }
+      html:not([data-ui-style="liquid-glass"]) .sidebar > .side-bottom .profile-card {
+        position: relative;
+        padding-right: 20px;
+      }
+      html:not([data-ui-style="liquid-glass"]) .sidebar > .side-bottom .profile-card::after {
+        content: '›';
+        position: absolute;
+        top: 50%;
+        right: 5px;
+        transform: translateY(-54%);
+        color: var(--muted);
+        font-size: 24px;
+        line-height: 1;
+      }
+      html:not([data-ui-style="liquid-glass"]) body.sidebar-collapsed .sidebar > .brand {
+        justify-content: center;
+        padding: 2px 0 40px;
+      }
+      html:not([data-ui-style="liquid-glass"]) body.sidebar-collapsed .sidebar > .sidebar-utilities {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        padding: 10px 0;
+      }
+      html:not([data-ui-style="liquid-glass"]) body.sidebar-collapsed .sidebar > .sidebar-utilities > button {
+        width: 42px;
+        min-height: 38px;
+        margin: 0 auto;
+        padding: 0;
+      }
+      html:not([data-ui-style="liquid-glass"]) body.sidebar-collapsed .sidebar > .sidebar-utilities > button > span:not(.ico),
+      html:not([data-ui-style="liquid-glass"]) body.sidebar-collapsed .sidebar > .side-bottom .profile-card::after {
+        display: none;
+      }
+      html:not([data-ui-style="liquid-glass"]) body.sidebar-collapsed .sidebar > #desktopNav > button.active::after {
+        display: none;
+      }
+    }
+
+    @media (min-width: 769px) {
+      html:not([data-ui-style="liquid-glass"])[data-color-mode="dark"] .sidebar > #desktopNav > button.active,
+      html:not([data-ui-style="liquid-glass"])[data-color-mode="dark"] .sidebar > #desktopNav > button.active > span {
+        color: #fff;
+      }
+      html:not([data-ui-style="liquid-glass"])[data-color-mode="dark"] .sidebar > #desktopNav > button.active svg {
+        color: #fff;
+        stroke: #fff;
+      }
+    }
