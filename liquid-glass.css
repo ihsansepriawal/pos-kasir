@@ -810,7 +810,7 @@ html[data-ui-style="liquid-glass"] #bookingStatus {
   padding-left: 16px;
   padding-right: 38px;
   background-repeat: no-repeat;
-  background-position: right 14px center;
+  background-position: right 18px center;
   background-size: 14px 14px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7b70' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
@@ -863,7 +863,7 @@ html[data-ui-style="liquid-glass"][data-color-mode="dark"] #bookingStatus {
     -webkit-appearance: none !important;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7b70' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
     background-repeat: no-repeat !important;
-    background-position: right 14px center !important;
+    background-position: right 18px center !important;
     background-size: 14px 14px !important;
     padding-right: 38px !important;
   }
@@ -873,7 +873,7 @@ html[data-ui-style="liquid-glass"][data-color-mode="dark"] #bookingStatus {
     -webkit-appearance: none !important;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4e2d8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
     background-repeat: no-repeat !important;
-    background-position: right 14px center !important;
+    background-position: right 18px center !important;
     background-size: 14px 14px !important;
     padding-right: 38px !important;
   }
