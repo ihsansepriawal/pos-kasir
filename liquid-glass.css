@@ -288,10 +288,19 @@ html[data-ui-style="liquid-glass"][data-color-mode="dark"] .ui-style-preview-gla
   html[data-ui-style="liquid-glass"] .mobile-topbar {
     position: sticky;
     top: calc(env(safe-area-inset-top) + 6px);
-    z-index: 60 !important;
+    z-index: 40 !important;
     margin: 0 0 12px;
     padding: 9px 12px;
     border-radius: 999px;
+  }
+  html[data-ui-style="liquid-glass"] #cartPanel.mobile-open {
+    position: fixed;
+    inset: 0;
+    z-index: 910 !important;
+    padding-top: calc(18px + env(safe-area-inset-top));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
   }
   html[data-ui-style="liquid-glass"] .m-card {
     position: relative;
