@@ -940,3 +940,10 @@ html[data-ui-style="liquid-glass"][data-color-mode="dark"] .header-menu {
   -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
   backdrop-filter: blur(18px) saturate(140%) !important;
 }
+
+@media (max-width: 768px) {
+  html[data-ui-style="liquid-glass"] :is(.prod-filter-row, .txn-filter-row) select {
+    background-position: right 14px center !important;
+    padding-right: 38px !important;
+  }
+}

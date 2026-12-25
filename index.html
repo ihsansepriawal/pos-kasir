@@ -480,20 +480,25 @@
       <div class="panel">
         <div class="toolbar">
           <label class="search-box"><span>⌕</span><input id="txnSearch" placeholder="Cari ID atau pelanggan..." data-i18n-placeholder="txn_search_ph"></label>
-          <input type="date" id="txnDate">
-          <select id="txnPayment">
-            <option value="all" data-i18n="opt_all_pay">Semua pembayaran</option>
-            <option value="Tunai" data-i18n="pay_cash">Tunai</option>
-            <option value="QRIS">QRIS</option>
-            <option value="Transfer">Transfer</option>
-            <option value="Hutang" data-i18n="pay_debt">Hutang</option>
-          </select>
-          <select id="txnStatus">
-            <option value="all" data-i18n="opt_all_status">Semua status</option>
-            <option value="Selesai" data-i18n="st_completed">Selesai</option>
-            <option value="Belum lunas" data-i18n="st_unpaid">Belum lunas</option>
-            <option value="Dibatalkan" data-i18n="st_cancelled">Dibatalkan</option>
-          </select>
+          <div class="txn-filter-row">
+            <div class="txn-date-wrap">
+              <input type="date" id="txnDate" required>
+              <span class="txn-date-ph" aria-hidden="true">Semua tanggal</span>
+            </div>
+            <select id="txnPayment">
+              <option value="all" data-i18n="opt_all_pay">Semua pembayaran</option>
+              <option value="Tunai" data-i18n="pay_cash">Tunai</option>
+              <option value="QRIS">QRIS</option>
+              <option value="Transfer">Transfer</option>
+              <option value="Hutang" data-i18n="pay_debt">Hutang</option>
+            </select>
+            <select id="txnStatus">
+              <option value="all" data-i18n="opt_all_status">Semua status</option>
+              <option value="Selesai" data-i18n="st_completed">Selesai</option>
+              <option value="Belum lunas" data-i18n="st_unpaid">Belum lunas</option>
+              <option value="Dibatalkan" data-i18n="st_cancelled">Dibatalkan</option>
+            </select>
+          </div>
         </div>
         <div class="table-wrap desktop-table">
           <table class="data-table">

@@ -965,10 +965,45 @@
       background: #fff;
       font-size: 12px;
     }
-    .prod-filter-row {
+    .prod-filter-row,
+    .txn-filter-row {
       display: flex;
       gap: 10px;
       align-items: center;
+    }
+    .txn-date-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .txn-date-wrap input[type="date"] {
+      color: var(--ink);
+      -webkit-text-fill-color: var(--ink);
+    }
+    .txn-date-wrap input[type="date"]::-webkit-date-and-time-value {
+      text-align: left;
+    }
+    .txn-date-wrap input[type="date"]:invalid {
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }
+    .txn-date-wrap input[type="date"]:invalid::-webkit-datetime-edit {
+      color: transparent;
+    }
+    .txn-date-ph {
+      display: none;
+      position: absolute;
+      left: 12px;
+      right: 34px;
+      font-size: 12px;
+      color: var(--muted);
+      pointer-events: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .txn-date-wrap:has(input[type="date"]:invalid) .txn-date-ph {
+      display: block;
     }
 
     /* Kasir (POS) */
@@ -2390,14 +2425,22 @@
         gap: 10px;
       }
       .toolbar .search-box { flex: 1 1 100%; }
-      .prod-filter-row {
+      .prod-filter-row,
+      .txn-filter-row {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
         align-items: center;
         width: 100%;
       }
-      .prod-filter-row select {
+      .txn-filter-row .txn-date-wrap {
+        grid-column: 1 / -1;
+        width: 100%;
+        min-width: 0;
+      }
+      .prod-filter-row select,
+      .txn-filter-row input[type="date"],
+      .txn-filter-row select {
         width: 100%;
         min-width: 0;
         height: 38px;
@@ -2405,6 +2448,11 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+      }
+      .prod-filter-row select,
+      .txn-filter-row select {
+        padding-right: 38px;
+        background-position: right 14px center;
       }
       .m-card-left { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
       .m-card-left > div { min-width: 0; overflow-wrap: anywhere; }
