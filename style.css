@@ -2374,6 +2374,41 @@
       }
     }
 
+    /* Admin security and recovery settings spacing. */
+    #settingsBody:has(> .settings-info-banner + .recovery-note-box) > h3 {
+      margin-bottom: 4px;
+    }
+    #settingsBody:has(> .settings-info-banner + .recovery-note-box) > .panel-sub {
+      margin-bottom: 18px;
+    }
+    #settingsBody:has(> .settings-info-banner + .recovery-note-box) > .settings-info-banner {
+      margin-top: 0;
+      margin-bottom: 16px;
+      padding: 14px 18px;
+      line-height: 1.5;
+    }
+    #settingsBody:has(> .settings-info-banner + .recovery-note-box) > .settings-info-banner + .recovery-note-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 18px;
+      margin: 0 0 16px;
+      line-height: 1.5;
+    }
+    #settingsBody:has(> .settings-info-banner + .recovery-note-box) > .settings-info-banner + .recovery-note-box > div {
+      margin-top: 0 !important;
+      line-height: 1.5;
+    }
+    #settingsBody:has(> .settings-info-banner + .recovery-note-box) > .recovery-note-box + .recovery-note-box {
+      padding: 14px 18px;
+      margin: 0;
+      line-height: 1.5;
+    }
+    #settingsBody:has(> .settings-info-banner + .recovery-note-box) > .settings-actions {
+      margin-top: 20px;
+      padding-top: 18px;
+    }
+
     .printer-stack { display: flex; flex-direction: column; gap: 14px; }
     .printer-section {
       border: 1px solid var(--line);
@@ -3539,3 +3574,54 @@
   
   
   
+
+    /* Store settings navigation: keep every tab reachable at narrow widths. */
+    .settings-layout,
+    .settings-layout > .panel:first-child,
+    #settingsNav {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    @media (min-width: 1151px) {
+      #settingsNav {
+        max-height: calc(100vh - 180px);
+        overflow-x: hidden;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        overscroll-behavior-y: contain;
+      }
+    }
+
+    @media (max-width: 1150px) {
+      #settingsNav {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        gap: 8px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x proximity;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        touch-action: pan-x;
+        cursor: grab;
+      }
+      #settingsNav.is-dragging {
+        cursor: grabbing;
+        user-select: none;
+        scroll-snap-type: none;
+      }
+      #settingsNav::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+      }
+      #settingsNav > button {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        scroll-snap-align: start;
+      }
+    }

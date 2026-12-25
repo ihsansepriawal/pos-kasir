@@ -1844,6 +1844,56 @@
     }
   }, { passive: false });
 
+  // Let the store settings tabs scroll with mouse drag and a regular wheel.
+  let settingsNavDrag = null;
+  let suppressSettingsNavClick = false;
+  let settingsNavClickResetTimer = 0;
+  document.addEventListener('pointerdown', e => {
+    const nav = e.target.closest('#settingsNav');
+    if (!nav || e.button !== 0 || nav.scrollWidth <= nav.clientWidth) return;
+    settingsNavDrag = { nav, pointerId: e.pointerId, startX: e.clientX, scrollLeft: nav.scrollLeft, moved: false };
+  });
+  document.addEventListener('pointermove', e => {
+    if (!settingsNavDrag || e.pointerId !== settingsNavDrag.pointerId) return;
+    const dx = e.clientX - settingsNavDrag.startX;
+    if (!settingsNavDrag.moved && Math.abs(dx) > 5) {
+      settingsNavDrag.moved = true;
+      settingsNavDrag.nav.classList.add('is-dragging');
+      settingsNavDrag.nav.setPointerCapture?.(e.pointerId);
+    }
+    if (settingsNavDrag.moved) {
+      settingsNavDrag.nav.scrollLeft = settingsNavDrag.scrollLeft - dx;
+      e.preventDefault();
+    }
+  }, { passive: false });
+  const finishSettingsNavDrag = e => {
+    if (!settingsNavDrag || (e.pointerId != null && e.pointerId !== settingsNavDrag.pointerId)) return;
+    if (settingsNavDrag.moved) {
+      suppressSettingsNavClick = true;
+      clearTimeout(settingsNavClickResetTimer);
+      settingsNavClickResetTimer = setTimeout(() => { suppressSettingsNavClick = false; }, 500);
+    }
+    settingsNavDrag.nav.classList.remove('is-dragging');
+    settingsNavDrag = null;
+  };
+  document.addEventListener('pointerup', finishSettingsNavDrag);
+  document.addEventListener('pointercancel', finishSettingsNavDrag);
+  document.addEventListener('click', e => {
+    if (!suppressSettingsNavClick || !e.target.closest('#settingsNav button')) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    suppressSettingsNavClick = false;
+    clearTimeout(settingsNavClickResetTimer);
+  }, true);
+  document.addEventListener('wheel', e => {
+    const nav = e.target.closest('#settingsNav');
+    if (!nav || nav.scrollWidth <= nav.clientWidth) return;
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      nav.scrollLeft += e.deltaY;
+      e.preventDefault();
+    }
+  }, { passive: false });
+
   function drawProducts() {
     const q = posSearch.trim().toLowerCase();
     const list = db.products.filter(p => p.active && (posCategory === 'Semua' || p.category === posCategory) && (!q || [p.name, p.sku, p.category, p.variant].join(' ').toLowerCase().includes(q)));
