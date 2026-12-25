@@ -502,6 +502,22 @@
     const fromProds = (db?.products || []).map(p => p.category).filter(Boolean);
     return ['Semua', ...new Set([...custom, ...fromProds])];
   }
+  const DEFAULT_UNITS = ['pcs', 'pack', 'kg', 'gram', 'liter', 'botol', 'kaleng', 'zak', 'sesi', 'malam'];
+  function getUnits() {
+    const custom = Array.isArray(db?.units) && db.units.length ? db.units : DEFAULT_UNITS;
+    const fromProds = (db?.products || []).map(p => String(p.unit || '').trim()).filter(Boolean);
+    const seen = new Set();
+    const list = [];
+    [...custom, ...fromProds].forEach(u => {
+      const clean = String(u || '').trim();
+      if (!clean) return;
+      const key = clean.toLowerCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      list.push(clean);
+    });
+    return list;
+  }
 
   function makeInitialSeed() {
     const now = Date.now();
@@ -582,6 +598,7 @@
       },
       cashierPermissions: { ...DEFAULT_PERMS },
       categories: [...DEFAULT_CATEGORIES],
+      units: [...DEFAULT_UNITS],
       currentShift: null,
       shiftHistory: []
     };
@@ -604,7 +621,8 @@
       debts: [],
       expenses: [],
       store: { ...seed.store, name: '', brand: '', phone: '', address: '' },
-      categories: [...DEFAULT_CATEGORIES]
+      categories: [...DEFAULT_CATEGORIES],
+      units: [...DEFAULT_UNITS]
     };
   }
 
@@ -633,6 +651,7 @@
     bookings: Array.isArray(db.bookings) ? db.bookings : [],
     users: Array.isArray(db.users) ? db.users : [],
     categories: Array.isArray(db.categories) && db.categories.length ? db.categories : [...DEFAULT_CATEGORIES],
+    units: Array.isArray(db.units) && db.units.length ? db.units : [...DEFAULT_UNITS],
     currentShift: db.currentShift && typeof db.currentShift === 'object' && db.currentShift.status === 'open' ? db.currentShift : null,
     shiftHistory: Array.isArray(db.shiftHistory) ? db.shiftHistory : []
   };
@@ -1894,6 +1913,43 @@
     }
   }, { passive: false });
 
+  // Let the sales chart scroll horizontally with mouse drag and wheel on desktop.
+  let chartDrag = null;
+  document.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch' || e.button !== 0) return;
+    const chart = e.target.closest('#salesChart');
+    if (!chart || chart.scrollWidth <= chart.clientWidth) return;
+    chartDrag = { chart, pointerId: e.pointerId, startX: e.clientX, scrollLeft: chart.scrollLeft, moved: false };
+  });
+  document.addEventListener('pointermove', e => {
+    if (!chartDrag || e.pointerId !== chartDrag.pointerId) return;
+    const dx = e.clientX - chartDrag.startX;
+    if (!chartDrag.moved && Math.abs(dx) > 4) {
+      chartDrag.moved = true;
+      chartDrag.chart.classList.add('is-dragging');
+      chartDrag.chart.setPointerCapture?.(e.pointerId);
+    }
+    if (chartDrag.moved) {
+      chartDrag.chart.scrollLeft = chartDrag.scrollLeft - dx;
+      e.preventDefault();
+    }
+  }, { passive: false });
+  const finishChartDrag = e => {
+    if (!chartDrag || (e.pointerId != null && e.pointerId !== chartDrag.pointerId)) return;
+    chartDrag.chart.classList.remove('is-dragging');
+    chartDrag = null;
+  };
+  document.addEventListener('pointerup', finishChartDrag);
+  document.addEventListener('pointercancel', finishChartDrag);
+  document.addEventListener('wheel', e => {
+    const chart = e.target.closest('#salesChart');
+    if (!chart || chart.scrollWidth <= chart.clientWidth) return;
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      chart.scrollLeft += e.deltaY;
+      e.preventDefault();
+    }
+  }, { passive: false });
+
   function drawProducts() {
     const q = posSearch.trim().toLowerCase();
     const list = db.products.filter(p => p.active && (posCategory === 'Semua' || p.category === posCategory) && (!q || [p.name, p.sku, p.category, p.variant].join(' ').toLowerCase().includes(q)));
@@ -2416,7 +2472,7 @@
         <b style="font:800 20px Manrope;color:var(--green)">${fmt(t.total)}</b>
       </div>
       <div class="pay-methods">
-        ${enabled.map(m => `<button class="method ${payMethod === m ? 'active' : ''}" data-pm="${m}" type="button">${trStatus(m)}</button>`).join('')}
+        ${enabled.map(m => `<button class="method ${payMethod === m ? 'active' : ''}" data-pm="${m}" type="button" aria-pressed="${payMethod === m ? 'true' : 'false'}">${trStatus(m)}</button>`).join('')}
       </div>
       <div id="cashBox" style="${payMethod === 'Tunai' ? '' : 'display:none'}">
         <label class="field"><span>${tr('Uang diterima', 'Cash received')}</span><input id="cashIn" type="number" min="0" value="${cashPaid}"></label>
@@ -3668,6 +3724,8 @@
       variant: '', cost: 0, price: 0, unit: 'pcs', stock: 0, min: 5, color: '#e9f3ea', emoji: '🐾', active: true
     };
     const cats = getCategories().slice(1);
+    const units = getUnits();
+    const currentUnit = String(p.unit || '').trim() || units[0] || 'pcs';
     modal(`
       <h2>${id ? 'Edit' : 'Tambah'} produk / jasa</h2>
       <div class="form-grid">
@@ -3683,7 +3741,7 @@
         <label class="field"><span>Varian</span><input id="fVar" value="${esc(p.variant || '')}"></label>
         <label class="field"><span>HPP / Modal (Rp)</span><input id="fCost" type="text" inputmode="numeric" autocomplete="off" value="${formatRupiahInput(p.cost || 0)}"></label>
         <label class="field"><span>Harga jual (Rp)</span><input id="fPrice" type="text" inputmode="numeric" autocomplete="off" value="${formatRupiahInput(p.price || 0)}"></label>
-        <label class="field"><span>Satuan</span><select id="fUnit">${['pcs', 'kaleng', 'botol', 'kg', 'sesi', 'malam'].map(u => `<option ${u === p.unit ? 'selected' : ''}>${u}</option>`).join('')}</select></label>
+        <label class="field"><span>${tr('Satuan', 'Unit')}</span><select id="fUnit">${units.map(u => `<option value="${esc(u)}" ${u.toLowerCase() === currentUnit.toLowerCase() ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select></label>
         <label class="field"><span id="fStockLabel">Stok${p.unit === 'kg' ? ' (kg)' : ''}</span><input id="fStock" type="number" step="${p.unit === 'kg' ? 'any' : '1'}" value="${p.stock || 0}"></label>
         <label class="field"><span>Batas minimum</span><input id="fMin" type="number" value="${p.min ?? 5}"></label>
         <label class="field"><span>${tr('Label singkat kartu', 'Short card label')}</span><input id="fBadge" value="${esc(p.badge || '')}" maxlength="6"></label>
@@ -3974,8 +4032,9 @@
           const cost = readNumber(row, 'cost', 0);
           const stock = readNumber(row, 'stock', 0);
           const min = readNumber(row, 'min', 5);
-          const unitValue = valueAt(row, 'unit').toLowerCase() || 'pcs';
-          const allowedUnits = ['pcs', 'kaleng', 'botol', 'kg', 'sesi', 'malam'];
+          const rawUnit = valueAt(row, 'unit').trim();
+          const allowedUnits = getUnits();
+          const unitValue = rawUnit ? allowedUnits.find(u => u.toLowerCase() === rawUnit.toLowerCase()) : (allowedUnits[0] || 'pcs');
           let reason = '';
 
           if (!name || !categoryValue) reason = 'Nama dan kategori wajib diisi.';
@@ -3984,7 +4043,7 @@
           else if (!Number.isFinite(cost) || cost < 0) reason = 'HPP harus berupa angka 0 atau lebih.';
           else if (!Number.isFinite(stock) || stock < 0) reason = 'Stok harus berupa angka 0 atau lebih.';
           else if (!Number.isFinite(min) || min < 0) reason = 'Batas minimum harus berupa angka 0 atau lebih.';
-          else if (!allowedUnits.includes(unitValue)) reason = 'Satuan harus pcs, kaleng, botol, kg, sesi, atau malam.';
+          else if (!unitValue) reason = `Satuan harus salah satu dari: ${allowedUnits.join(', ')}.`;
 
           if (!reason && sku && knownSkus.has(sku.toLowerCase())) {
             duplicates++;
@@ -4170,16 +4229,33 @@
     modal(`
       <h2>Stock opname cepat</h2>
       <p class="muted" style="font-size:12px">Masukkan stok fisik aktual untuk menyesuaikan sistem.</p>
-      <div style="max-height:50vh;overflow-y:auto">
+      <label class="search-box opname-search">
+        <span>⌕</span>
+        <input id="opnameSearch" type="search" placeholder="${tr('Cari nama produk atau SKU...', 'Search product name or SKU...')}" autocomplete="off">
+      </label>
+      <div class="opname-list" id="opnameList">
         ${goods.map(p => `
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line-soft)">
-            <div><b>${esc(p.name)}</b><small style="display:block;color:var(--muted)">Sistem: ${formatStockLabel(p)}</small></div>
-            <input type="number" min="0" step="any" data-op="${p.id}" value="${p.stock}" style="width:78px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;text-align:right">
+          <div class="opname-row" data-op-search="${esc([p.name, p.sku].filter(Boolean).join(' ').toLowerCase())}">
+            <div><b>${esc(p.name)}</b><small style="display:block;color:var(--muted)">${p.sku ? `${esc(p.sku)} · ` : ''}Sistem: ${formatStockLabel(p)}</small></div>
+            <input type="number" min="0" step="any" data-op="${p.id}" value="${p.stock}">
           </div>
         `).join('')}
+        <div class="opname-empty" id="opnameEmpty" ${goods.length ? 'hidden' : ''}>${tr('Produk tidak ditemukan', 'No products found')}</div>
       </div>
       <div class="modal-actions"><button class="outline-btn" data-close>Batal</button><button class="primary-btn" id="saveOpBtn">Simpan opname</button></div>
     `);
+    const searchInput = $('#opnameSearch');
+    searchInput.value = '';
+    searchInput.oninput = () => {
+      const q = searchInput.value.trim().toLowerCase();
+      let visible = 0;
+      $$('[data-op-search]').forEach(row => {
+        const match = !q || row.dataset.opSearch.includes(q);
+        row.hidden = !match;
+        if (match) visible++;
+      });
+      $('#opnameEmpty').hidden = visible > 0;
+    };
     $('#saveOpBtn').onclick = () => {
       let changed = 0;
       $$('[data-op]').forEach(inp => {
@@ -5249,23 +5325,48 @@
       });
     } else if (activeSettingsTab === 'categories') {
       const cats = getCategories().slice(1);
+      const units = getUnits();
       body.innerHTML = `
-        <h3>${tr('Kategori produk & layanan', 'Product & service categories')}</h3>
-        <p class="panel-sub">${tr('Tambah atau kelola kategori yang muncul di Kasir dan Katalog Produk', 'Add or manage categories shown in Cashier and Product Catalog')}</p>
-        <div style="display:flex;gap:8px;margin-bottom:16px">
-          <input id="newCatInput" placeholder="${tr('Nama kategori baru (mis. Mainan, Snack)...', 'New category name (e.g. Toys, Snacks)...')}" style="flex:1;height:38px;border:1px solid var(--line);border-radius:10px;padding:0 12px">
-          <button class="primary-btn" id="addCatSettingBtn" type="button">${tr('+ Tambah', '+ Add')}</button>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px">
-          ${cats.map(c => {
-            const used = db.products.filter(p => p.category === c).length;
-            return `
-              <div style="display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:12px">
-                <b>${esc(c)}</b>
-                <small class="muted">(${used})</small>
-                ${used === 0 ? `<button type="button" data-del-cat="${esc(c)}" style="border:0;background:none;color:var(--red);font-weight:700;padding:0 2px" title="${tr('Hapus kategori', 'Delete category')}">×</button>` : ''}
-              </div>`;
-          }).join('')}
+        <div class="settings-cards-stack">
+          <div class="settings-card">
+            <h3>${tr('Kategori produk & layanan', 'Product & service categories')}</h3>
+            <p class="panel-sub">${tr('Tambah atau kelola kategori yang muncul di Kasir dan Katalog Produk', 'Add or manage categories shown in Cashier and Product Catalog')}</p>
+            <div class="settings-inline-form">
+              <input id="newCatInput" placeholder="${tr('Nama kategori baru (mis. Mainan, Snack)...', 'New category name (e.g. Toys, Snacks)...')}">
+              <button class="primary-btn" id="addCatSettingBtn" type="button">${tr('+ Tambah', '+ Add')}</button>
+            </div>
+            <div class="settings-chip-list">
+              ${cats.map(c => {
+                const used = db.products.filter(p => p.category === c).length;
+                return `
+                  <div class="settings-chip">
+                    <b>${esc(c)}</b>
+                    <small class="muted">(${used})</small>
+                    ${used === 0 ? `<button type="button" class="settings-chip-del" data-del-cat="${esc(c)}" title="${tr('Hapus kategori', 'Delete category')}">×</button>` : ''}
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="settings-card" id="unitSettingsCard">
+            <h3>${tr('Satuan produk', 'Product units')}</h3>
+            <p class="panel-sub">${tr('Tambah atau kelola satuan yang muncul di Katalog Produk dan Manajemen Stok', 'Add or manage units shown in Product Catalog and Stock Management')}</p>
+            <div class="settings-inline-form">
+              <input id="newUnitInput" placeholder="${tr('Nama satuan baru (mis. pcs, kg, zak, botol)...', 'New unit name (e.g. pcs, kg, sack, bottle)...')}">
+              <button class="primary-btn" id="addUnitSettingBtn" type="button">${tr('+ Tambah', '+ Add')}</button>
+            </div>
+            <div class="settings-chip-list">
+              ${units.map(u => {
+                const used = db.products.filter(p => String(p.unit || '').trim().toLowerCase() === u.toLowerCase()).length;
+                return `
+                  <div class="settings-chip">
+                    <b>${esc(u)}</b>
+                    <small class="muted">(${used})</small>
+                    ${used === 0 ? `<button type="button" class="settings-chip-del" data-del-unit="${esc(u)}" title="${tr('Hapus satuan', 'Delete unit')}">×</button>` : ''}
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>
         </div>
       `;
       const addCat = () => {
@@ -5282,6 +5383,25 @@
         const target = b.dataset.delCat;
         db.categories = db.categories.filter(c => c !== target);
         save(); renderAll(); toast(tr(`Kategori "${target}" dihapus`, `Category "${target}" deleted`));
+      });
+
+      const addUnit = () => {
+        const val = $('#newUnitInput').value.trim().replace(/\s+/g, ' ');
+        if (!val) return toast(tr('Masukkan nama satuan', 'Enter unit name'));
+        const existing = getUnits();
+        if (existing.some(u => u.toLowerCase() === val.toLowerCase())) return toast(tr('Satuan sudah ada', 'Unit already exists'));
+        if (!Array.isArray(db.units) || !db.units.length) db.units = [...existing];
+        db.units.push(val);
+        save(); renderAll(); toast(tr(`Satuan "${val}" ditambahkan`, `Unit "${val}" added`));
+      };
+      $('#addUnitSettingBtn').onclick = addUnit;
+      $('#newUnitInput').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addUnit(); } };
+      $$('[data-del-unit]').forEach(b => b.onclick = () => {
+        const target = b.dataset.delUnit;
+        const used = db.products.filter(p => String(p.unit || '').trim().toLowerCase() === target.toLowerCase()).length;
+        if (used > 0) return toast(tr('Satuan sedang digunakan produk', 'Unit is in use by products'));
+        db.units = getUnits().filter(u => u.toLowerCase() !== target.toLowerCase());
+        save(); renderAll(); toast(tr(`Satuan "${target}" dihapus`, `Unit "${target}" deleted`));
       });
     } else if (activeSettingsTab === 'backup') {
       const freq = s.autoBackupFreq || 'weekly';
@@ -5434,7 +5554,9 @@
                 ...(x.store || {}),
                 printer: { ...seed.store.printer, ...(x.store?.printer || {}) }
               },
-              cashierPermissions: { ...seed.cashierPermissions, ...(x.cashierPermissions || {}) }
+              cashierPermissions: { ...seed.cashierPermissions, ...(x.cashierPermissions || {}) },
+              categories: Array.isArray(x.categories) && x.categories.length ? x.categories : [...DEFAULT_CATEGORIES],
+              units: Array.isArray(x.units) && x.units.length ? x.units : [...DEFAULT_UNITS]
             };
             if (restoredImages && typeof restoredImages === 'object') {
               await importImagesToIDB(restoredImages);
