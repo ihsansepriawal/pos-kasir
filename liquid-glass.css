@@ -130,6 +130,43 @@ html[data-ui-style="liquid-glass"] .product:hover {
   box-shadow: 0 14px 28px rgba(var(--green-rgb), .14);
 }
 
+/* Keep product packaging fully visible in the POS catalog. */
+html[data-ui-style="liquid-glass"] .product-art {
+  height: 136px;
+  box-sizing: border-box;
+  padding: 8px;
+}
+html[data-ui-style="liquid-glass"] .product-art.has-image {
+  background-color: #fff !important;
+  background-size: contain !important;
+  background-position: center !important;
+  background-origin: content-box;
+  background-repeat: no-repeat !important;
+}
+html[data-ui-style="liquid-glass"] .prod-icon {
+  padding: 8px;
+  box-sizing: border-box;
+  background: #fff;
+}
+html[data-ui-style="liquid-glass"] .prod-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+html[data-ui-style="liquid-glass"] .cart-thumb {
+  padding: 4px;
+  box-sizing: border-box;
+  background-color: #fff;
+  overflow: hidden;
+}
+html[data-ui-style="liquid-glass"] .cart-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
 html[data-ui-style="liquid-glass"] input,
 html[data-ui-style="liquid-glass"] select,
 html[data-ui-style="liquid-glass"] textarea {
@@ -526,6 +563,8 @@ html[data-ui-style="liquid-glass"][data-color-mode="dark"] .m-action-menu {
     box-shadow: 0 16px 36px rgba(15, 28, 22, .10), inset 0 1px 0 rgba(255, 255, 255, .95);
   }
   html[data-ui-style="liquid-glass"] .brand { padding: 2px 6px 12px; }
+  html[data-ui-style="liquid-glass"] .brand b { font-size: 15px; line-height: 1.2; }
+  html[data-ui-style="liquid-glass"] .brand small { font-size: 10px; }
   html[data-ui-style="liquid-glass"] .brand-icon {
     border-radius: 14px;
     border: 1px solid rgba(255, 255, 255, .30);
@@ -579,8 +618,8 @@ html[data-ui-style="liquid-glass"][data-color-mode="dark"] .m-action-menu {
     border: 1px solid rgba(15, 28, 22, .07);
     border-radius: 999px;
     background: rgba(15, 28, 22, .04);
-    font-size: 10.5px;
-    letter-spacing: .08em;
+    font-size: 11px;
+    letter-spacing: .06em;
   }
   html[data-ui-style="liquid-glass"] .nav-label::after {
     content: "";
@@ -602,15 +641,15 @@ html[data-ui-style="liquid-glass"][data-color-mode="dark"] .m-action-menu {
     color: var(--ink);
     padding: 9px 12px;
     min-height: 40px;
-    gap: 12px;
+    gap: 10px;
     font-size: 14px;
     line-height: 1.35;
     transition: background .18s ease, border-color .18s ease, box-shadow .18s ease, color .18s ease;
   }
   html[data-ui-style="liquid-glass"] .nav button .ico,
   html[data-ui-style="liquid-glass"] .nav button .ico svg {
-    width: 19px;
-    height: 19px;
+    width: 18px;
+    height: 18px;
   }
   html[data-ui-style="liquid-glass"] .nav button:hover {
     background: rgba(var(--green-rgb), .08);
@@ -668,6 +707,8 @@ html[data-ui-style="liquid-glass"][data-color-mode="dark"] .m-action-menu {
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .76), 0 6px 18px rgba(20, 40, 30, .08);
     transition: background .18s ease, border-color .18s ease, box-shadow .18s ease;
   }
+  html[data-ui-style="liquid-glass"] .side-bottom .profile-card b { font-size: 13px; }
+  html[data-ui-style="liquid-glass"] .side-bottom .profile-card small { font-size: 11.5px; }
   html[data-ui-style="liquid-glass"] .side-bottom .profile-card:hover {
     border-color: rgba(var(--green-rgb), .24);
     background: rgba(255, 255, 255, .66);
@@ -942,6 +983,9 @@ html[data-ui-style="liquid-glass"][data-color-mode="dark"] .header-menu {
 }
 
 @media (max-width: 768px) {
+  html[data-ui-style="liquid-glass"] .product-art {
+    height: 112px;
+  }
   html[data-ui-style="liquid-glass"] .catalog {
     padding: 14px;
     border-radius: 20px;

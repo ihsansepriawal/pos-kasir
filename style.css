@@ -124,15 +124,15 @@
     }
     .brand b {
       display: block;
-      font-size: 18px;
+      font-size: 15px;
       font-weight: 800;
       letter-spacing: -.3px;
-      line-height: 1.1;
+      line-height: 1.2;
       color: var(--ink);
     }
     .brand small {
       display: block;
-      font-size: 9px;
+      font-size: 10px;
       font-weight: 700;
       letter-spacing: .8px;
       color: var(--muted);
@@ -140,9 +140,9 @@
       text-transform: uppercase;
     }
     .nav-label {
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 800;
-      letter-spacing: .9px;
+      letter-spacing: .06em;
       color: #9aa59f;
       padding: 6px 10px 8px;
       text-transform: uppercase;
@@ -223,8 +223,8 @@
       background: var(--green2);
       color: var(--green);
     }
-    .profile-card b { display: block; font-size: 12px; color: var(--ink); }
-    .profile-card small { display: block; font-size: 11px; color: var(--muted); }
+    .profile-card b { display: block; font-size: 13px; color: var(--ink); }
+    .profile-card small { display: block; font-size: 11.5px; color: var(--muted); }
 
     /* Main Content */
     .main {
@@ -1071,7 +1071,7 @@
       transform: translateY(-2px);
     }
     .product-art {
-      height: 92px;
+      height: 136px;
       border-radius: 11px;
       display: grid;
       place-items: center;
@@ -1080,6 +1080,14 @@
       overflow: hidden;
       background-size: cover !important;
       background-position: center !important;
+      box-sizing: border-box;
+      padding: 8px;
+    }
+    .product-art.has-image {
+      background-color: #fff !important;
+      background-size: contain !important;
+      background-origin: content-box;
+      background-repeat: no-repeat !important;
     }
     .product-art.has-image .art-pill,
     .product-art.has-image .art-emoji { display: none; }
@@ -1176,6 +1184,16 @@
       place-items: center;
       font-size: 15px;
       flex-shrink: 0;
+      padding: 4px;
+      box-sizing: border-box;
+      background-color: #fff;
+      overflow: hidden;
+    }
+    .cart-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
     }
     .cart-info { flex: 1; min-width: 0; }
     .cart-info b { display: block; font-size: 12px; }
@@ -1801,8 +1819,16 @@
       font-size: 16px;
       flex-shrink: 0;
       overflow: hidden;
+      padding: 8px;
+      box-sizing: border-box;
+      background: #fff;
     }
-    .prod-icon img { width: 100%; height: 100%; object-fit: cover; }
+    .prod-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+    }
 
     .action-btns { display: inline-flex; gap: 6px; align-items: center; }
     .mini-btn {
@@ -2210,7 +2236,7 @@
         background: transparent;
       }
       .product { padding: 10px; min-width: 0; }
-      .product-art { height: 76px; }
+      .product-art { height: 112px; }
 
       /* Mobile Cart Drawer */
       .cart {
@@ -3840,21 +3866,22 @@
         bottom: auto;
         flex-shrink: 0;
         margin: 0;
-        min-height: 41px;
-        padding: 10px 12px;
-        gap: 12px;
-        font-size: 14.5px;
+        min-height: 38px;
+        padding: 9px 12px;
+        gap: 10px;
+        font-size: 14px;
         font-weight: 500;
         line-height: 1.35;
       }
       html:not([data-ui-style="liquid-glass"]) .nav button .ico,
       html:not([data-ui-style="liquid-glass"]) .nav button svg {
-        width: 20px;
-        height: 20px;
+        width: 18px;
+        height: 18px;
         flex-shrink: 0;
       }
       html:not([data-ui-style="liquid-glass"]) .nav-label {
         font-size: 11px;
+        letter-spacing: .06em;
         margin: 12px 2px 10px;
       }
       html:not([data-ui-style="liquid-glass"]) .nav-divider { margin: 10px 6px; flex-shrink: 0; }
@@ -4024,9 +4051,14 @@
       }
       html:not([data-ui-style="liquid-glass"]) .sidebar > #desktopNav > button {
         min-height: 38px;
-        padding-top: 8px;
-        padding-bottom: 8px;
+        padding: 9px 12px;
         gap: 10px;
+        font-size: 14px;
+      }
+      html:not([data-ui-style="liquid-glass"]) .sidebar > #desktopNav > button .ico,
+      html:not([data-ui-style="liquid-glass"]) .sidebar > #desktopNav > button .ico svg {
+        width: 18px;
+        height: 18px;
       }
       html:not([data-ui-style="liquid-glass"]) .sidebar > #desktopNav > .nav-divider,
       html:not([data-ui-style="liquid-glass"]) .sidebar > #desktopNav > button[data-page="guide"],
@@ -4056,7 +4088,7 @@
         border-radius: 10px;
         background: var(--line-soft);
         color: var(--ink);
-        font-size: 12px;
+        font-size: 13px;
         line-height: 1;
         text-align: center;
         transition: background-color .15s ease, border-color .15s ease, color .15s ease;
@@ -4086,6 +4118,8 @@
         margin-top: 0;
         padding-top: 6px;
       }
+      html:not([data-ui-style="liquid-glass"]) .sidebar > .side-bottom .profile-card b { font-size: 13px; }
+      html:not([data-ui-style="liquid-glass"]) .sidebar > .side-bottom .profile-card small { font-size: 11.5px; }
       html:not([data-ui-style="liquid-glass"]) .sidebar > .side-bottom .profile-card {
         position: relative;
         padding-right: 20px;

@@ -2165,7 +2165,7 @@
           : `${i.qty} × ${fmt(unitPrice)}`);
       return `
         <div class="cart-item">
-          <div class="cart-thumb" style="background:${p.color || '#eef3ee'}">${p.emoji || '🐾'}</div>
+          <div class="cart-thumb" data-cart-thumb="${esc(p.id)}" style="background:${p.color || '#eef3ee'}">${p.emoji || '🐾'}</div>
           <div class="cart-info">
             <b>${esc(p.name)}${i.unitName ? ` <span class="badge" style="font-size:10px;padding:1px 6px">${esc(i.unitName)}</span>` : ''}</b>
             <small>${itemSub}</small>
@@ -2181,6 +2181,13 @@
           </div>
         </div>`;
     }).join('') : `<div class="muted" style="text-align:center;padding:28px 10px">${tr('Keranjang masih kosong', 'Cart is empty')}</div>`;
+
+    $$('[data-cart-thumb]').forEach(async box => {
+      const p = db.products.find(x => x.id === box.dataset.cartThumb);
+      if (!p) return;
+      const data = await resolveProductImage(p);
+      if (data && box.isConnected) box.innerHTML = `<img src="${data}" alt="${esc(p.name)}">`;
+    });
 
     $$('[data-qty]').forEach(b => b.onclick = () => {
       const i = db.cart[+b.dataset.qty], d = Number(b.dataset.d);
@@ -3888,25 +3895,83 @@
     });
   }
 
-  function resizeProductImage(file, cb) {
-    if (!file || !file.type.startsWith('image/')) return cb(null, 'Pilih file gambar yang valid');
-    if (file.size > 5 * 1024 * 1024) return cb(null, 'Ukuran gambar maksimal 5 MB');
-    const reader = new FileReader();
-    reader.onload = () => {
+  function readBlobAsDataURL(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error(tr('Gagal membaca file gambar', 'Failed to read image file')));
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  function loadImageFromFile(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
       const img = new Image();
-      img.onload = () => {
-        const max = 800, scale = Math.min(1, max / Math.max(img.width, img.height));
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        try { cb(canvas.toDataURL('image/jpeg', 0.82), ''); }
-        catch { cb(null, 'Gagal memproses gambar'); }
-      };
-      img.onerror = () => cb(null, 'Gagal membaca gambar');
-      img.src = reader.result;
+      img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error(tr('Gagal membaca gambar', 'Failed to load image'))); };
+      img.src = url;
+    });
+  }
+
+  function canvasToBlobAsync(canvas, type, quality) {
+    return new Promise(resolve => canvas.toBlob(blob => resolve(blob), type, quality));
+  }
+
+  async function compressImageToMaxSize(file, maxBytes = 5 * 1024 * 1024) {
+    const allowed = new Set(['image/jpeg', 'image/png', 'image/webp']);
+    if (!file || !allowed.has(file.type)) {
+      throw new Error(tr('Pilih file gambar JPG, PNG, atau WebP', 'Choose a valid JPG, PNG, or WebP image'));
+    }
+    if (file.size <= maxBytes) {
+      return readBlobAsDataURL(file);
+    }
+    const img = await loadImageFromFile(file);
+    const maxDimension = 1600;
+    const initialScale = Math.min(1, maxDimension / Math.max(img.width, img.height));
+    let width = Math.max(1, Math.round(img.width * initialScale));
+    let height = Math.max(1, Math.round(img.height * initialScale));
+
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    const draw = (w, h) => {
+      canvas.width = w;
+      canvas.height = h;
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
     };
-    reader.readAsDataURL(file);
+
+    draw(width, height);
+    let mimeType = 'image/webp';
+    let testBlob = await canvasToBlobAsync(canvas, mimeType, 0.85);
+    if (!testBlob || testBlob.type !== 'image/webp') {
+      mimeType = 'image/jpeg';
+      testBlob = await canvasToBlobAsync(canvas, mimeType, 0.85);
+    }
+    if (testBlob && testBlob.size <= maxBytes) {
+      return readBlobAsDataURL(testBlob);
+    }
+
+    for (let q = 0.75; q >= 0.4; q = Number((q - 0.1).toFixed(2))) {
+      const blob = await canvasToBlobAsync(canvas, mimeType, q);
+      if (blob && blob.size <= maxBytes) {
+        return readBlobAsDataURL(blob);
+      }
+    }
+
+    for (let step = 0; step < 6; step++) {
+      width = Math.max(240, Math.round(width * 0.85));
+      height = Math.max(240, Math.round(height * 0.85));
+      draw(width, height);
+      for (const q of [0.7, 0.55, 0.4]) {
+        const blob = await canvasToBlobAsync(canvas, mimeType, q);
+        if (blob && blob.size <= maxBytes) {
+          return readBlobAsDataURL(blob);
+        }
+      }
+    }
+
+    throw new Error(tr('Gagal mengompres gambar di bawah 5 MB', 'Failed to compress image under 5 MB'));
   }
 
   async function showProductDetail(id) {
@@ -4022,10 +4087,10 @@
         <div style="display:flex;align-items:center;gap:12px">
           <div id="fImgPreview" style="width:72px;height:72px;border:1px solid var(--line);border-radius:12px;background:var(--bg);display:grid;place-items:center;overflow:hidden;font-size:26px;flex-shrink:0">${p.emoji || '🐾'}</div>
           <div style="flex:1;min-width:0">
-            <input id="fImgFile" type="file" accept="image/*" style="padding:6px;font-size:12px">
+            <input id="fImgFile" type="file" accept="image/jpeg,image/png,image/webp" style="padding:6px;font-size:12px">
             <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
               <button type="button" class="outline-btn" id="fImgRemove" style="padding:5px 10px;font-size:11px">Hapus gambar</button>
-              <small class="muted" style="font-size:10px">JPG/PNG/WebP, maks. 5 MB</small>
+              <small class="muted" style="font-size:10px">${tr('JPG/PNG/WebP (otomatis dikompres ≤ 5 MB)', 'JPG/PNG/WebP (auto-compressed ≤ 5 MB)')}</small>
             </div>
           </div>
         </div>
@@ -4061,15 +4126,20 @@
     };
     renderImgPreview();
 
-    $('#fImgFile').onchange = e => {
+    $('#fImgFile').onchange = async e => {
       const file = e.target.files?.[0];
       if (!file) return;
-      resizeProductImage(file, (img, err) => {
-        if (err) return toast(err);
-        tempImage = img || '';
+      if (file.size > 5 * 1024 * 1024) {
+        toast(tr('Mengompres gambar...', 'Compressing image...'));
+      }
+      try {
+        tempImage = await compressImageToMaxSize(file);
         renderImgPreview();
-        toast('Gambar siap disimpan');
-      });
+        toast(tr('Gambar siap disimpan', 'Image ready to save'));
+      } catch (err) {
+        $('#fImgFile').value = '';
+        toast(err?.message || tr('Gagal memproses gambar', 'Failed to process image'), true);
+      }
     };
     $('#fImgRemove').onclick = () => {
       tempImage = '';
