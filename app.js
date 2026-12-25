@@ -333,7 +333,7 @@
     t.classList.toggle('error', Boolean(isError));
     t.classList.add('show');
     clearTimeout(toast._t);
-    toast._t = setTimeout(() => t.classList.remove('show'), 2300);
+    toast._t = setTimeout(() => t.classList.remove('show'), 1800);
   }
 
   // IndexedDB for product images
@@ -2004,7 +2004,7 @@
       else db.cart.push({ id, qty: 1, unitName: p.bulkUnit.unitName, unitFactor: factor, unitPrice: Number(p.bulkUnit.bulkPrice), note: '' });
       save();
       drawCart();
-      if (innerWidth <= 768) toast(`${p.name} (${p.bulkUnit.unitName}) ${tr('ditambahkan', 'added')}`);
+      toast(`${p.name} (${p.bulkUnit.unitName}) ${tr('ditambahkan', 'added')}`);
       return true;
     }
     if (!p.service && !p.weighted && inCartStock + 1 > Number(p.stock) + 1e-9) { toast(tr('Jumlah melebihi stok', 'Quantity exceeds stock')); return false; }
@@ -2036,7 +2036,7 @@
     else db.cart.push({ id, qty: 1, note: '' });
     save();
     drawCart();
-    if (innerWidth <= 768) toast(`${p.name} ${tr('ditambahkan', 'added')}`);
+    toast(`${p.name} ${tr('ditambahkan', 'added')}`);
     return true;
   }
 
