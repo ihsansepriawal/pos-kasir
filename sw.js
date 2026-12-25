@@ -1,10 +1,11 @@
-const VERSION = "46";
+const VERSION = "47";
 const CACHE = `pos-petshop-pwa-v${VERSION}`;
 const ASSETS = [
   `./?v=${VERSION}`,
   `./index.html?v=${VERSION}`,
   `./style.css?v=${VERSION}`,
   './liquid-glass.css?v=1',
+  './html5-qrcode.min.js?v=2.3.8',
   `./app.js?v=${VERSION}`,
   `./manifest.webmanifest?v=${VERSION}`,
   `./pet-shop-logo-192.png?v=${VERSION}`,

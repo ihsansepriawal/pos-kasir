@@ -155,10 +155,22 @@
             <div><h3 style="margin:0" data-i18n="pos_pick">Pilih produk</h3><span class="muted" style="font-size:11px" data-i18n="pos_pick_sub">Klik barang atau scan barcode untuk menambahkan</span></div>
           </div>
           <div class="toolbar" style="margin-bottom:0">
-            <label class="search-box">
+            <div class="search-box has-scan">
               <span>⌕</span>
               <input id="searchInput" placeholder="Cari nama atau scan barcode..." data-i18n-placeholder="pos_search_ph" autocomplete="off">
-            </label>
+              <button type="button" class="scan-cam-btn" id="posScanBtn" title="Scan barcode dengan kamera" aria-label="Scan barcode dengan kamera" data-i18n-title="pos_scan_cam">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                  <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                  <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                  <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                  <path d="M7 8v8" />
+                  <path d="M10 8v8" />
+                  <path d="M13.5 8v8" />
+                  <path d="M17 8v8" />
+                </svg>
+              </button>
+            </div>
             <button class="outline-btn" id="weightBtn" type="button" data-i18n="pos_weight">⚖ Gramasi</button>
             <button class="outline-btn" id="heldBillsBtn" type="button">Tertunda (0)</button>
           </div>
@@ -886,6 +898,7 @@
   </form>
 </section>
 
+<script src="html5-qrcode.min.js?v=2.3.8" defer></script>
 <script src="app.js?v=47" defer></script>
 <button class="help-fab" id="helpFab" type="button" title="Bantuan" aria-label="Bantuan" data-i18n-title="help_title">?</button>
 <div class="help-panel" id="helpPanel" role="dialog" aria-label="Bantuan">

@@ -842,6 +842,70 @@
       font-size: 14px;
       pointer-events: none;
     }
+    .search-box.has-scan input {
+      padding-right: 40px;
+    }
+    .scan-cam-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color .15s ease, color .15s ease;
+    }
+    .scan-cam-btn:hover {
+      background: var(--green2);
+      color: var(--green);
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    .scan-cam-btn:active {
+      top: 50%;
+      transform: translateY(-50%) scale(0.95);
+    }
+    .scan-reader-box {
+      width: 100%;
+      min-height: 220px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0f1713;
+      border: 1px solid var(--line);
+    }
+    .scan-reader-box video {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: cover;
+    }
+    .scan-reader-box.is-front video {
+      transform: scaleX(-1);
+    }
+    .scan-modal-actions {
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .scan-modal-actions #scanCloseBtn {
+      margin-left: auto;
+    }
+    .scan-status {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 10px 0 0;
+      line-height: 1.45;
+    }
+    .scan-status.error {
+      color: var(--red);
+      font-weight: 600;
+    }
     .opname-search {
       display: block;
       flex: none;

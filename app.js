@@ -56,7 +56,7 @@
       store_open: 'Toko buka · ', store_closed: 'Toko tutup · ',
       pos_sub_m: 'Pilih produk untuk mulai transaksi', pos_sub_d: 'Pilih produk, atur pesanan, lalu lanjutkan pembayaran.',
       pos_today: 'Penjualan hari ini: ', pos_pick: 'Pilih produk',
-      pos_pick_sub: 'Klik barang atau scan barcode untuk menambahkan', pos_search_ph: 'Cari nama atau scan barcode...',
+      pos_pick_sub: 'Klik barang atau scan barcode untuk menambahkan', pos_search_ph: 'Cari nama atau scan barcode...', pos_scan_cam: 'Scan barcode',
       pos_weight: '⚖ Gramasi', pos_cart_title: 'Pesanan berjalan', pos_cust_general: 'Pelanggan umum',
       pos_discount: '🏷️ Tambahkan diskon', pos_discount_set: '+ Atur', pos_subtotal: 'Subtotal',
       pos_tax: 'Pajak / biaya layanan', pos_total: 'Total pembayaran',
@@ -163,7 +163,7 @@
       store_open: 'Store open · ', store_closed: 'Store closed · ',
       pos_sub_m: 'Select a product to start a transaction', pos_sub_d: 'Select products, manage the order, then proceed to payment.',
       pos_today: "Today's sales: ", pos_pick: 'Select products',
-      pos_pick_sub: 'Click an item or scan a barcode to add', pos_search_ph: 'Search name or scan barcode...',
+      pos_pick_sub: 'Click an item or scan a barcode to add', pos_search_ph: 'Search name or scan barcode...', pos_scan_cam: 'Scan barcode',
       pos_weight: '⚖ By weight', pos_cart_title: 'Current order', pos_cust_general: 'Walk-in customer',
       pos_discount: '🏷️ Add discount', pos_discount_set: '+ Set', pos_subtotal: 'Subtotal',
       pos_tax: 'Tax / service fee', pos_total: 'Total payment',
@@ -2257,6 +2257,242 @@
     }
   };
 
+  function playScanBeep() {
+    try { navigator.vibrate?.(50); } catch {}
+    try {
+      if (db.store?.soundOnSale === false) return;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1600, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.18, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.13);
+      setTimeout(() => ctx.close().catch(() => {}), 250);
+    } catch {}
+  }
+
+  function formatScannerError(err) {
+    const name = String(err?.name || '');
+    const msg = String(err?.message || err || '');
+    const low = (name + ' ' + msg).toLowerCase();
+    if (low.includes('notallowed') || low.includes('permission')) {
+      return tr(
+        'Izin kamera ditolak. Aktifkan izin kamera di pengaturan browser lalu coba lagi.',
+        'Camera permission denied. Enable camera access in browser settings and try again.'
+      );
+    }
+    if (low.includes('notfound') || low.includes('no camera') || low.includes('devicenotfound')) {
+      return tr(
+        'Kamera tidak ditemukan pada perangkat ini.',
+        'No camera found on this device.'
+      );
+    }
+    if (low.includes('notreadable') || low.includes('trackstart')) {
+      return tr(
+        'Kamera sedang digunakan aplikasi lain. Tutup aplikasi tersebut lalu coba lagi.',
+        'Camera is in use by another app. Close it and try again.'
+      );
+    }
+    return tr(`Tidak dapat membuka kamera: ${msg || 'kesalahan tidak diketahui'}`, `Unable to open camera: ${msg || 'unknown error'}`);
+  }
+
+  function openBarcodeScannerModal(onDecoded) {
+    const readerId = 'barcodeReader-' + Date.now();
+    openStackedDialog(`
+      <h2 style="margin-bottom:6px">${tr('Scan Barcode', 'Scan Barcode')}</h2>
+      <p class="muted" style="font-size:12px;margin:0 0 12px">${tr('Arahkan kamera ke barcode atau QR Code produk.', 'Point the camera at the product barcode or QR Code.')}</p>
+      <div class="scan-reader-box" id="${readerId}"></div>
+      <p class="scan-status" id="scanStatusMsg">${tr('Menyiapkan kamera...', 'Starting camera...')}</p>
+      <div class="modal-actions scan-modal-actions">
+        <button class="outline-btn" id="scanSwitchBtn" type="button" hidden>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          <span>${tr('Ganti kamera', 'Switch camera')}</span>
+        </button>
+        <button class="outline-btn" id="scanCloseBtn" type="button">${tr('btn_close')}</button>
+      </div>
+    `, (root, wrap, finish, cancelled) => {
+      if (cancelled) return;
+      let scanner = null;
+      let stopped = false;
+      let handled = false;
+      let switching = false;
+      let cameras = [];
+      let activeCamIndex = -1;
+      let currentFacing = 'environment';
+      const statusEl = wrap.querySelector('#scanStatusMsg');
+      const switchBtn = wrap.querySelector('#scanSwitchBtn');
+      const readerEl = wrap.querySelector('#' + readerId);
+
+      const stopScanner = async () => {
+        if (stopped) return;
+        stopped = true;
+        if (!scanner) return;
+        try {
+          if (scanner.isScanning) await scanner.stop();
+        } catch {}
+        try { await scanner.clear(); } catch {}
+        scanner = null;
+      };
+
+      const closeScanner = async () => {
+        await stopScanner();
+        finish(() => {});
+      };
+
+      wrap.querySelector('#scanCloseBtn').onclick = closeScanner;
+      wrap.onclick = e => { if (e.target === wrap) closeScanner(); };
+      const onEsc = e => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          document.removeEventListener('keydown', onEsc, true);
+          closeScanner();
+        }
+      };
+      document.addEventListener('keydown', onEsc, true);
+
+      const showError = text => {
+        if (statusEl) {
+          statusEl.textContent = text;
+          statusEl.classList.add('error');
+        }
+      };
+
+      if (!window.isSecureContext) {
+        return showError(tr('Akses kamera memerlukan koneksi HTTPS atau localhost.', 'Camera access requires HTTPS or localhost.'));
+      }
+      if (!navigator.mediaDevices?.getUserMedia) {
+        return showError(tr('Browser atau perangkat ini tidak mendukung akses kamera.', 'This browser or device does not support camera access.'));
+      }
+      if (typeof window.Html5Qrcode !== 'function') {
+        return showError(tr('Modul pemindai barcode belum tersedia. Muat ulang aplikasi.', 'Barcode scanner module is unavailable. Reload the app.'));
+      }
+
+      const F = window.Html5QrcodeSupportedFormats;
+      const formatsToSupport = F
+        ? [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128, F.CODE_39, F.QR_CODE].filter(Boolean)
+        : undefined;
+      const scannerOpts = {
+        verbose: false,
+        experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+      };
+      if (formatsToSupport) scannerOpts.formatsToSupport = formatsToSupport;
+      scanner = new window.Html5Qrcode(readerId, scannerOpts);
+
+      const activeMsg = tr('Kamera aktif · mendukung EAN-13, EAN-8, UPC-A/E, Code-128/39, QR Code.', 'Camera active · supports EAN-13, EAN-8, UPC-A/E, Code-128/39, QR Code.');
+      const startCamera = (cameraConfig, isFront) => {
+        readerEl?.classList.toggle('is-front', !!isFront);
+        const scanConfig = {
+          fps: 12,
+          aspectRatio: 1.5,
+          qrbox: (viewfinderWidth, viewfinderHeight) => ({
+            width: Math.min(320, Math.max(180, Math.floor(viewfinderWidth * 0.8))),
+            height: Math.min(160, Math.max(120, Math.floor(viewfinderHeight * 0.5)))
+          }),
+          videoConstraints: {
+            ...(typeof cameraConfig === 'string' ? { deviceId: { exact: cameraConfig } } : cameraConfig),
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          }
+        };
+        return scanner.start(
+          cameraConfig,
+          scanConfig,
+          async decodedText => {
+            if (handled) return;
+            handled = true;
+            document.removeEventListener('keydown', onEsc, true);
+            playScanBeep();
+            await stopScanner();
+            finish(() => onDecoded?.(String(decodedText || '').trim()));
+          },
+          () => {}
+        ).then(() => {
+          if (!stopped && statusEl) {
+            statusEl.classList.remove('error');
+            statusEl.textContent = activeMsg;
+          }
+        });
+      };
+
+      switchBtn.onclick = async () => {
+        if (stopped || switching || handled || !scanner) return;
+        switching = true;
+        switchBtn.disabled = true;
+        if (statusEl) {
+          statusEl.classList.remove('error');
+          statusEl.textContent = tr('Mengganti kamera...', 'Switching camera...');
+        }
+        try {
+          if (scanner.isScanning) await scanner.stop();
+          if (cameras.length > 1) {
+            activeCamIndex = (activeCamIndex + 1) % cameras.length;
+            const nextCam = cameras[activeCamIndex];
+            const isFront = /front|user|depan|selfie/i.test(nextCam.label || '')
+              || (cameras.length === 2 && activeCamIndex === 0 && /back|rear|environment/i.test(cameras[1]?.label || ''));
+            await startCamera(nextCam.id, isFront);
+          } else {
+            currentFacing = currentFacing === 'environment' ? 'user' : 'environment';
+            await startCamera({ facingMode: currentFacing }, currentFacing === 'user');
+          }
+        } catch (err) {
+          if (!stopped) showError(formatScannerError(err));
+        } finally {
+          if (!stopped) {
+            switching = false;
+            switchBtn.disabled = false;
+          }
+        }
+      };
+
+      startCamera({ facingMode: currentFacing }, false).then(async () => {
+        if (stopped || typeof window.Html5Qrcode.getCameras !== 'function') return;
+        try {
+          const list = await window.Html5Qrcode.getCameras();
+          if (stopped || !Array.isArray(list) || list.length <= 1) return;
+          cameras = list;
+          const backIdx = list.findIndex(c => /back|rear|environment|belakang/i.test(c.label || ''));
+          activeCamIndex = backIdx >= 0 ? backIdx : list.length - 1;
+          switchBtn.hidden = false;
+        } catch {}
+      }).catch(err => {
+        if (!stopped) showError(formatScannerError(err));
+      });
+    });
+  }
+
+  if ($('#posScanBtn')) {
+    $('#posScanBtn').onclick = () => {
+      openBarcodeScannerModal(code => {
+        if (!code) return;
+        const norm = code.toLowerCase();
+        const exact = db.products.find(p => p.active && String(p.sku || '').trim().toLowerCase() === norm);
+        if (exact) {
+          addToCart(exact.id);
+          $('#searchInput').value = '';
+          posSearch = '';
+          drawProducts();
+          toast('Scan: ' + exact.name);
+        } else {
+          $('#searchInput').value = code;
+          posSearch = code;
+          drawProducts();
+          toast(tr('Produk dengan barcode tersebut tidak ditemukan', 'Product with that barcode was not found'));
+        }
+      });
+    };
+  }
+
   // Global hardware barcode scanner support (USB/Bluetooth HID keyboard mode)
   (() => {
     let buf = '';
@@ -3737,7 +3973,15 @@
             <button type="button" class="outline-btn" id="quickAddCatBtn" title="Tambah kategori baru" style="padding:0 10px;flex-shrink:0">＋</button>
           </div>
         </div>
-        <label class="field"><span>SKU / Barcode</span><input id="fSku" value="${esc(p.sku)}"></label>
+        <div class="field">
+          <span>SKU / Barcode</span>
+          <div style="display:flex;gap:6px">
+            <input id="fSku" value="${esc(p.sku)}" style="flex:1;min-width:0">
+            <button type="button" class="outline-btn" id="skuScanBtn" title="${tr('Scan barcode dengan kamera', 'Scan barcode with camera')}" aria-label="${tr('Scan barcode dengan kamera', 'Scan barcode with camera')}" style="padding:0 10px;flex-shrink:0">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            </button>
+          </div>
+        </div>
         <label class="field"><span>Varian</span><input id="fVar" value="${esc(p.variant || '')}"></label>
         <label class="field"><span>HPP / Modal (Rp)</span><input id="fCost" type="text" inputmode="numeric" autocomplete="off" value="${formatRupiahInput(p.cost || 0)}"></label>
         <label class="field"><span>Harga jual (Rp)</span><input id="fPrice" type="text" inputmode="numeric" autocomplete="off" value="${formatRupiahInput(p.price || 0)}"></label>
@@ -3817,6 +4061,16 @@
       renderImgPreview();
       toast('Gambar dihapus');
     };
+
+    if ($('#skuScanBtn')) {
+      $('#skuScanBtn').onclick = () => {
+        openBarcodeScannerModal(code => {
+          if (!code) return;
+          $('#fSku').value = code;
+          toast(tr(`Barcode "${code}" diisi`, `Barcode "${code}" filled`));
+        });
+      };
+    }
 
     $('#quickAddCatBtn').onclick = async () => {
       const name = await uiPrompt({
