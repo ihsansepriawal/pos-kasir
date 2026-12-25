@@ -1143,6 +1143,14 @@
     $(!db.users.length ? '#setupBrand' : '#loginUsername').focus();
   }
 
+  function getBackupFilename() {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    return `pos-backup-${yyyy}-${mm}-${dd}.json`;
+  }
+
   let autoBackupTimer = null;
   let autoBackupPromptShown = false;
   function checkAutoBackup() {
@@ -1169,8 +1177,7 @@
           btn.disabled = true;
           try {
             const payload = await buildBackupPayload();
-            const filename = 'pos-backup-' + toDateInputValue(new Date()) + '.json';
-            downloadFile(JSON.stringify(payload, null, 2), filename, 'application/json');
+            downloadFile(JSON.stringify(payload, null, 2), getBackupFilename(), 'application/json');
             db.store.lastAutoBackup = new Date().toISOString();
             save();
             closeModal();
@@ -5702,8 +5709,22 @@
           </div>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
-          <button class="primary-btn" id="dlBackupBtn" type="button">${tr('⇩ Unduh cadangan JSON', '⇩ Download JSON backup')}</button>
-          <button class="outline-btn" id="upRestoreBtn" type="button">${tr('⇧ Pulihkan dari JSON', '⇧ Restore from JSON')}</button>
+          <button class="primary-btn" id="dlBackupBtn" type="button" style="gap:8px">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>${tr('Unduh cadangan JSON', 'Download JSON backup')}</span>
+          </button>
+          <button class="outline-btn" id="upRestoreBtn" type="button" style="gap:8px">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span>${tr('Pulihkan dari JSON', 'Restore from JSON')}</span>
+          </button>
           <input id="upRestoreFile" type="file" accept=".json" hidden>
         </div>
         <div class="reset-zone">
@@ -5727,7 +5748,7 @@
         if (btn) btn.disabled = true;
         try {
           const payload = await buildBackupPayload();
-          downloadFile(JSON.stringify(payload, null, 2), 'pos-backup.json', 'application/json');
+          downloadFile(JSON.stringify(payload, null, 2), getBackupFilename(), 'application/json');
           db.store.lastAutoBackup = new Date().toISOString();
           save(); renderSettings();
           toast(tr('Cadangan diunduh', 'Backup downloaded'));
