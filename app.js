@@ -5708,22 +5708,22 @@
             <small>${tr('Catatan: Jika browser memblokir unduhan otomatis, izinkan automatic downloads di pengaturan situs browser.', 'Note: If your browser blocks automatic downloads, allow automatic downloads in site settings.')}</small>
           </div>
         </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
-          <button class="primary-btn" id="dlBackupBtn" type="button" style="gap:8px">
+        <div class="backup-btn-row">
+          <button class="primary-btn" id="dlBackupBtn" type="button">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
               <polyline points="7 10 12 15 17 10" />
               <line x1="12" y1="15" x2="12" y2="3" />
             </svg>
-            <span>${tr('Unduh cadangan JSON', 'Download JSON backup')}</span>
+            <span>${tr('Unduh backup', 'Download backup')}</span>
           </button>
-          <button class="outline-btn" id="upRestoreBtn" type="button" style="gap:8px">
+          <button class="outline-btn" id="upRestoreBtn" type="button">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
               <polyline points="17 8 12 3 7 8" />
               <line x1="12" y1="3" x2="12" y2="15" />
             </svg>
-            <span>${tr('Pulihkan dari JSON', 'Restore from JSON')}</span>
+            <span>${tr('Pulihkan backup', 'Restore backup')}</span>
           </button>
           <input id="upRestoreFile" type="file" accept=".json" hidden>
         </div>
