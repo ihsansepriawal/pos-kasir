@@ -3815,3 +3815,21 @@
     html:not([data-ui-style="liquid-glass"])[data-color-mode="dark"] :is(.toolbar select, select.outline-btn, #periodSelect, #reportPeriod, #bookingStatus) {
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4e2d8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     }
+
+    @media (max-width: 768px) {
+      .toast {
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%) translateY(-16px);
+        width: fit-content;
+        max-width: calc(100vw - 32px);
+        padding: 10px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        box-sizing: border-box;
+      }
+      .toast.show { transform: translateX(-50%) translateY(0); }
+      .toast > * { text-align: center; }
+    }
