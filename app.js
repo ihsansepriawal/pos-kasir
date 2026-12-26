@@ -4077,11 +4077,12 @@
         <label class="field"><span>${tr('No. batch (opsional)', 'Batch no. (optional)')}</span><input id="fBatch" value="${esc(p.batchNo || '')}" placeholder="${tr('Contoh: B2026-01', 'Example: B2026-01')}"></label>
       </div>
       <div class="bulk-unit-box">
-        <div class="bulk-unit-title">${tr('Konversi satuan / pecah karung (opsional)', 'Unit conversion / bulk unit (optional)')}</div>
+        <div class="bulk-unit-title">${tr('Jual satuan besar / grosir (opsional)', 'Sell in bulk / wholesale unit (optional)')}</div>
+        <p class="bulk-unit-sub">${tr('Isi jika produk ini juga dijual per karung, dus, atau pack.', 'Fill in if this product is also sold per sack, box, or pack.')}</p>
         <div class="form-grid">
-          <label class="field" style="margin:6px 0"><span>${tr('Nama satuan konversi', 'Conversion unit name')}</span><input id="fBulkName" value="${esc(p.bulkUnit?.unitName || '')}" placeholder="${tr('Contoh: Karung / Box', 'Example: Sack / Box')}"></label>
-          <label class="field" style="margin:6px 0"><span>${tr('Faktor konversi', 'Conversion factor')}</span><input id="fBulkQty" type="number" step="any" min="0" value="${p.bulkUnit?.qtyPerBulk || ''}" placeholder="${tr('Contoh: 10', 'Example: 10')}"></label>
-          <label class="field" style="margin:6px 0"><span>${tr('Harga jual satuan konversi (Rp)', 'Conversion unit price (Rp)')}</span><input id="fBulkPrice" type="text" inputmode="numeric" autocomplete="off" value="${formatRupiahInput(p.bulkUnit?.bulkPrice || '')}" placeholder="${tr('Contoh: 200000', 'Example: 200000')}"></label>
+          <label class="field" style="margin:6px 0"><span>${tr('Nama kemasan besar', 'Bulk package name')}</span><input id="fBulkName" value="${esc(p.bulkUnit?.unitName || '')}" placeholder="${tr('Contoh: Karung / Dus', 'Example: Sack / Box')}"></label>
+          <label class="field" style="margin:6px 0"><span>${tr('Isi per kemasan', 'Items per package')}</span><input id="fBulkQty" type="number" step="any" min="0" value="${p.bulkUnit?.qtyPerBulk || ''}" placeholder="${tr('Contoh: 10', 'Example: 10')}"></label>
+          <label class="field" style="margin:6px 0"><span>${tr('Harga jual per kemasan (Rp)', 'Selling price per package (Rp)')}</span><input id="fBulkPrice" type="text" inputmode="numeric" autocomplete="off" value="${formatRupiahInput(p.bulkUnit?.bulkPrice || '')}" placeholder="${tr('Contoh: 200000', 'Example: 200000')}"></label>
         </div>
         <div class="bulk-unit-hint" id="fBulkHint"></div>
       </div>
@@ -4108,16 +4109,25 @@
 
     let tempImage = p.imageId ? await getProductImage(p.imageId) : '';
     const updateBulkHint = () => {
-      const bName = $('#fBulkName').value.trim() || tr('Satuan konversi', 'Conversion unit');
+      const bName = $('#fBulkName').value.trim();
       const bQty = Number($('#fBulkQty').value) || 0;
+      const bPrice = parseRupiahInput($('#fBulkPrice').value);
       const baseUnit = $('#fUnit').value || 'pcs';
-      $('#fBulkHint').textContent = bQty > 0
-        ? `1 ${bName} = ${bQty} ${baseUnit}`
-        : tr(`Kosongkan jika tidak ada konversi. Contoh: 1 Karung = 10 ${baseUnit}`, `Leave empty if no conversion. Example: 1 Sack = 10 ${baseUnit}`);
+      const hintEl = $('#fBulkHint');
+      if (bName && bQty > 0) {
+        hintEl.classList.add('is-preview');
+        hintEl.textContent = bPrice > 0
+          ? `1 ${bName} = ${bQty} ${baseUnit} · ${fmt(bPrice)}`
+          : `1 ${bName} = ${bQty} ${baseUnit}`;
+      } else {
+        hintEl.classList.remove('is-preview');
+        hintEl.textContent = tr(`Kosongkan jika hanya dijual eceran. Contoh: 1 Karung berisi 10 ${baseUnit}.`, `Leave empty if sold retail only. Example: 1 Sack contains 10 ${baseUnit}.`);
+      }
     };
     updateBulkHint();
     $('#fBulkName').oninput = updateBulkHint;
     $('#fBulkQty').oninput = updateBulkHint;
+    $('#fBulkPrice').addEventListener('input', updateBulkHint);
     $('#fUnit').onchange = () => {
       const isWeighted = $('#fUnit').value === 'kg';
       $('#fStockLabel').textContent = `Stok${isWeighted ? ' (kg)' : ''}`;
