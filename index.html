@@ -311,13 +311,13 @@
       <div class="section-head">
         <div>
           <h2 data-i18n="nav_products">Produk &amp; jasa</h2>
-          <p data-i18n="prod_sub">Kelola katalog, harga, HPP, dan ketersediaan produk. Impor banyak produk dari template CSV di Excel.</p>
+          <p data-i18n="prod_sub">Kelola katalog, harga, HPP, dan ketersediaan produk. Impor banyak produk dari template Excel atau CSV.</p>
         </div>
         <div class="head-actions">
-          <button class="outline-btn desktop-only" id="exportProductsBtn" type="button" data-i18n="btn_export_csv">Ekspor CSV</button>
-          <button class="outline-btn" id="downloadProductTemplateBtn" type="button" data-i18n="btn_tpl_csv">Template CSV</button>
-          <button class="outline-btn" id="importProductsBtn" type="button" data-i18n="btn_import_prod">Impor produk</button>
-          <input id="importProductsFile" type="file" accept=".json,.csv,text/csv,application/json" hidden>
+          <button class="outline-btn desktop-only" id="exportProductsBtn" type="button" data-i18n="btn_export_csv">Ekspor Excel</button>
+          <button class="outline-btn" id="downloadProductTemplateBtn" type="button" data-i18n="btn_tpl_csv">Template Excel</button>
+          <button class="outline-btn" id="importProductsBtn" type="button" data-i18n="btn_import_prod">Impor Excel</button>
+          <input id="importProductsFile" type="file" accept=".xlsx,.xls,.csv,.json,text/csv,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden>
           <button class="primary-btn" id="addProductBtn" type="button" data-i18n="btn_add_prod">+ Tambah produk</button>
         </div>
       </div>
@@ -403,7 +403,7 @@
           <p data-i18n="cust_sub">Kenali pelanggan dan sahabat bulunya agar layanan terasa personal</p>
         </div>
         <div class="head-actions">
-          <button class="outline-btn desktop-only" id="exportCustomersBtn" type="button" data-i18n="btn_export_data">Ekspor data</button>
+          <button class="outline-btn desktop-only" id="exportCustomersBtn" type="button" data-i18n="btn_export_data">Ekspor Excel</button>
           <button class="primary-btn" id="addCustomerBtn" type="button" data-i18n="btn_add_cust">+ Tambah pelanggan</button>
         </div>
       </div>
@@ -473,7 +473,7 @@
           <p data-i18n="txn_sub">Cari transaksi, periksa detail, atau cetak ulang struk dengan cepat</p>
         </div>
         <div class="head-actions">
-          <button class="outline-btn" id="exportBtn" type="button" data-i18n="btn_export_csv">Ekspor CSV</button>
+          <button class="outline-btn" id="exportBtn" type="button" data-i18n="btn_export_excel">Ekspor Excel</button>
         </div>
       </div>
       <div class="metrics cols-3" id="txnMetrics"></div>
@@ -518,9 +518,6 @@
           <h2 data-i18n="fin_title">Keuangan toko</h2>
           <p data-i18n="fin_sub">Open bill, piutang pelanggan, dan pengeluaran operasional</p>
         </div>
-        <div class="head-actions">
-          <button class="primary-btn" id="addExpenseBtn" type="button" data-i18n="btn_add_exp">+ Catat pengeluaran</button>
-        </div>
       </div>
       <div class="pill-tabs" id="financeTabs">
         <button class="pill-tab active" data-fin-tab="all" type="button" data-i18n="opt_all">Semua</button>
@@ -564,9 +561,12 @@
       </div>
 
       <div class="panel" id="finExpensePanel" style="margin-top:16px">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div class="fin-exp-head">
           <div><h3 data-i18n="fin_exp_title">Pengeluaran bulan ini</h3><p class="panel-sub" data-i18n="fin_exp_sub">Biaya listrik, gaji, perlengkapan, dan operasional lainnya</p></div>
-          <b style="font:800 20px Manrope;color:var(--peach-ink)" id="totalExpenseText">Rp0</b>
+          <div class="fin-exp-actions">
+            <b style="font:800 20px Manrope;color:var(--peach-ink)" id="totalExpenseText">Rp0</b>
+            <button class="primary-btn" id="addExpenseBtn" type="button" data-i18n="btn_add_exp">+ Catat pengeluaran</button>
+          </div>
         </div>
         <div class="table-wrap desktop-table">
           <table class="data-table" style="min-width:0">
@@ -906,6 +906,7 @@
 </section>
 
 <script src="html5-qrcode.min.js?v=2.3.8" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js" defer></script>
 <script src="app.js?v=47" defer></script>
 <button class="help-fab" id="helpFab" type="button" title="Bantuan" aria-label="Bantuan" data-i18n-title="help_title">?</button>
 <div class="help-panel" id="helpPanel" role="dialog" aria-label="Bantuan">

@@ -90,8 +90,8 @@
       th_date: 'TANGGAL', th_desc: 'KETERANGAN', th_amount: 'NOMINAL',
       th_sold: 'TERJUAL', th_sales: 'PENJUALAN', th_gross: 'LABA KOTOR', th_contrib: 'KONTRIBUSI',
       th_name: 'NAMA', th_role: 'PERAN',
-      prod_sub: 'Kelola katalog, harga, HPP, dan ketersediaan produk. Impor banyak produk dari template CSV di Excel.',
-      btn_export_csv: 'Ekspor CSV', btn_tpl_csv: 'Template CSV', btn_import_prod: 'Impor produk', btn_add_prod: '+ Tambah produk',
+      prod_sub: 'Kelola katalog, harga, HPP, dan ketersediaan produk. Impor banyak produk dari template Excel atau CSV.',
+      btn_export_csv: 'Ekspor Excel', btn_export_excel: 'Ekspor Excel', btn_tpl_csv: 'Template Excel', btn_import_prod: 'Impor Excel', btn_add_prod: '+ Tambah produk',
       prod_csv_tip: 'Kolom wajib: Nama Produk, Kategori, dan Harga Jual (SKU opsional, dibuat otomatis jika kosong). SKU duplikat dilewati saat impor.',
       prod_search_ph: 'Cari nama, SKU, atau kategori...', opt_all_cat: 'Semua kategori',
       opt_all_status: 'Semua status', opt_active: 'Aktif', opt_inactive: 'Nonaktif',
@@ -101,7 +101,7 @@
       inv_log_title: 'Pergerakan stok terakhir', inv_log_sub: 'Riwayat barang masuk, penjualan, dan penyesuaian',
       inv_tip: 'Stock opname: Sesuaikan jumlah fisik di rak dengan catatan sistem secara berkala.',
       cust_sub: 'Kenali pelanggan dan sahabat bulunya agar layanan terasa personal',
-      btn_export_data: 'Ekspor data', btn_add_cust: '+ Tambah pelanggan', cust_search_ph: 'Cari nama, nomor telepon, atau nama hewan...',
+      btn_export_data: 'Ekspor Excel', btn_add_cust: '+ Tambah pelanggan', cust_search_ph: 'Cari nama, nomor telepon, atau nama hewan...',
       book_sub: 'Atur jadwal grooming, penitipan, dan konsultasi tanpa bentrok',
       btn_all_bookings: 'Semua jadwal', btn_add_booking: '+ Booking baru', book_week_title: 'Jadwal minggu ini',
       st_scheduled: 'Terjadwal', st_in_progress: 'Sedang jalan', st_completed: 'Selesai', st_cancelled: 'Dibatalkan', st_unpaid: 'Belum lunas',
@@ -197,8 +197,8 @@
       th_date: 'DATE', th_desc: 'DESCRIPTION', th_amount: 'AMOUNT',
       th_sold: 'SOLD', th_sales: 'SALES', th_gross: 'GROSS PROFIT', th_contrib: 'SHARE',
       th_name: 'NAME', th_role: 'ROLE',
-      prod_sub: 'Manage catalog, pricing, COGS, and product availability. Import multiple products from Excel CSV template.',
-      btn_export_csv: 'Export CSV', btn_tpl_csv: 'CSV Template', btn_import_prod: 'Import products', btn_add_prod: '+ Add product',
+      prod_sub: 'Manage catalog, pricing, COGS, and product availability. Import multiple products from Excel or CSV template.',
+      btn_export_csv: 'Export Excel', btn_export_excel: 'Export Excel', btn_tpl_csv: 'Excel Template', btn_import_prod: 'Import Excel', btn_add_prod: '+ Add product',
       prod_csv_tip: 'Required columns: Product Name, Category, and Sell Price (SKU optional, auto-generated if empty). Duplicate SKUs are skipped on import.',
       prod_search_ph: 'Search name, SKU, or category...', opt_all_cat: 'All categories',
       opt_all_status: 'All statuses', opt_active: 'Active', opt_inactive: 'Inactive',
@@ -208,7 +208,7 @@
       inv_log_title: 'Recent stock movements', inv_log_sub: 'History of stock in, sales, and adjustments',
       inv_tip: 'Stock opname: Periodically match physical shelf counts with system records.',
       cust_sub: 'Know your customers and their furry friends for personalized service',
-      btn_export_data: 'Export data', btn_add_cust: '+ Add customer', cust_search_ph: 'Search name, phone number, or pet name...',
+      btn_export_data: 'Export Excel', btn_add_cust: '+ Add customer', cust_search_ph: 'Search name, phone number, or pet name...',
       book_sub: 'Schedule grooming, boarding, and consultations without conflicts',
       btn_all_bookings: 'All schedules', btn_add_booking: '+ New booking', book_week_title: 'This week schedule',
       st_scheduled: 'Scheduled', st_in_progress: 'In progress', st_completed: 'Completed', st_cancelled: 'Cancelled', st_unpaid: 'Unpaid',
@@ -1966,6 +1966,7 @@
           <span class="art-pill">${esc(p.badge || p.category.slice(0, 4).toUpperCase())}</span>
         </div>
         <div class="product-name">${esc(p.name)}</div>
+        ${String(p.variant || '').trim() ? `<div class="product-variant">${esc(String(p.variant).trim())}</div>` : ''}
         <div class="product-meta">${esc(p.sku || p.category)} · ${p.service ? tr('Jasa', 'Service') : `${tr('Stok', 'Stock')} ${hasBulkUnit(p) ? formatStockLabel(p) : `${p.stock}${p.weighted ? ' kg' : ''}`}`}</div>
         <div class="product-foot">
           <span class="price">${fmt(p.price)}${p.weighted ? '/kg' : ''}</span>
@@ -1990,7 +1991,7 @@
     const p = db.products.find(x => x.id === id);
     if (!p) return false;
     const hasBulk = hasBulkUnit(p);
-    if (!p.service && !p.weighted && Number(p.stock) <= 0) { toast(tr('Stok produk habis', 'Product is out of stock')); return false; }
+    if (!p.service && Number(p.stock) <= 0) { toast(`${p.name}\n${tr('Stok produk kosong', 'Product is out of stock')}`); return false; }
     if (hasBulk && weight == null && !unitMode) { openUnitPicker(p); return false; }
     const inCartStock = db.cart.filter(x => x.id === id).reduce((s, x) => s + x.qty * (x.unitFactor || 1), 0);
     if (unitMode === 'bulk' && hasBulk) {
@@ -2252,14 +2253,14 @@
     if (!code) return false;
     const exact = db.products.find(p => p.active && String(p.sku || '').trim().toLowerCase() === code);
     if (exact) {
-      addToCart(exact.id);
+      const added = addToCart(exact.id);
       $('#searchInput').value = '';
       posSearch = '';
       drawProducts();
-      toast('Scan: ' + exact.name);
-      return true;
+      if (added) toast('Scan: ' + exact.name);
+      return added;
     }
-    toast(`Kode / SKU "${String(rawCode || '').trim()}" tidak ditemukan`);
+    toast(tr('Produk tidak ditemukan', 'Product not found'));
     return false;
   }
 
@@ -2495,16 +2496,16 @@
         const norm = code.toLowerCase();
         const exact = db.products.find(p => p.active && String(p.sku || '').trim().toLowerCase() === norm);
         if (exact) {
-          addToCart(exact.id);
+          const added = addToCart(exact.id);
           $('#searchInput').value = '';
           posSearch = '';
           drawProducts();
-          toast('Scan: ' + exact.name);
+          if (added) toast('Scan: ' + exact.name);
         } else {
           $('#searchInput').value = code;
           posSearch = code;
           drawProducts();
-          toast(tr('Produk dengan barcode tersebut tidak ditemukan', 'Product with that barcode was not found'));
+          toast(tr('Produk tidak ditemukan', 'Product not found'));
         }
       });
     };
@@ -2728,7 +2729,7 @@
         ${enabled.map(m => `<button class="method ${payMethod === m ? 'active' : ''}" data-pm="${m}" type="button" aria-pressed="${payMethod === m ? 'true' : 'false'}">${trStatus(m)}</button>`).join('')}
       </div>
       <div id="cashBox" style="${payMethod === 'Tunai' ? '' : 'display:none'}">
-        <label class="field"><span>${tr('Uang diterima', 'Cash received')}</span><input id="cashIn" type="number" min="0" value="${cashPaid}"></label>
+        <label class="field"><span>${tr('Uang diterima', 'Cash received')}</span><div class="rp-input-wrap"><span class="rp-prefix" aria-hidden="true">Rp</span><input id="cashIn" type="text" inputmode="numeric" autocomplete="off" placeholder="0" value="${formatRupiahInput(cashPaid || '')}"></div></label>
         <div class="quick-cash">
           ${[t.total, Math.ceil(t.total / 10000) * 10000, 50000, 100000].filter((v, i, a) => v >= t.total && a.indexOf(v) === i).map(v =>
             `<button type="button" data-qc="${v}">${v === t.total ? tr('Uang pas', 'Exact amount') : fmt(v)}</button>`
@@ -2750,12 +2751,14 @@
     });
     $$('[data-qc]').forEach(b => b.onclick = () => {
       cashPaid = Number(b.dataset.qc);
-      $('#cashIn').value = cashPaid;
+      $('#cashIn').value = formatRupiahInput(cashPaid);
       $('#changeOut').textContent = fmt(Math.max(0, cashPaid - t.total));
     });
     if ($('#cashIn')) {
       $('#cashIn').oninput = e => {
-        cashPaid = Number(e.target.value);
+        const formatted = formatRupiahInput(e.target.value);
+        e.target.value = formatted;
+        cashPaid = parseRupiahInput(formatted);
         $('#changeOut').textContent = fmt(Math.max(0, cashPaid - t.total));
       };
     }
@@ -3631,7 +3634,9 @@
       ? `${tr('Menampilkan data', 'Showing data')} ${rangeLabel}`
       : tr('dash_sub');
     $('#dashboardChartTitle').textContent = `${tr('Penjualan', 'Sales')} · ${rangeLabel}`;
-    $('#dashboardChartSub').textContent = tr('Tren omzet dalam periode terpilih', 'Revenue trend in selected period');
+    $('#dashboardChartSub').textContent = period === 'today'
+      ? tr('Tren omzet per rentang jam hari ini', 'Hourly revenue trend today')
+      : tr('Tren omzet dalam periode terpilih', 'Revenue trend in selected period');
     $('#dashboardChartBadge').textContent = rangeLabel;
 
     const metricIcons = {
@@ -3670,10 +3675,12 @@
           return h >= hStart && h < hEnd;
         });
         const total = slotTxns.reduce((sum, t) => sum + t.total, 0);
-        const label = `${String(hStart).padStart(2, '0')}–${String(hEnd).padStart(2, '0')}`;
+        const fullLabel = `${String(hStart).padStart(2, '0')}.00–${String(hEnd).padStart(2, '0')}.00`;
+        const compactLabel = `${String(hStart).padStart(2, '0')}–${String(hEnd).padStart(2, '0')}`;
         buckets.push({
-          label,
-          title: `${label}: ${fmt(total)} (${slotTxns.length} ${tr('transaksi', 'transactions')})`,
+          label: fullLabel,
+          compactLabel,
+          title: `${fullLabel}: ${fmt(total)} (${slotTxns.length} ${tr('transaksi', 'transactions')})`,
           total
         });
       });
@@ -3704,6 +3711,7 @@
     }
     const peak = Math.max(...buckets.map(b => b.total), 0);
     const max = Math.max(peak, 1);
+    $('#salesChart').classList.toggle('is-hourly', period === 'today');
     $('#salesChart').innerHTML = buckets.map(bucket => {
       const isHot = peak > 0 && bucket.total === peak;
       const isEmpty = bucket.total <= 0;
@@ -3713,7 +3721,7 @@
         <div class="bar-col" title="${esc(bucket.title)}">
           ${shortVal ? `<span class="bar-val${isHot ? ' hot' : ''}">${esc(shortVal)}</span>` : ''}
           <div class="bar-fill${isHot ? ' hot' : ''}${isEmpty ? ' is-empty' : ''}" style="height:${hPx}px"></div>
-          <span class="bar-lbl">${esc(bucket.label)}</span>
+          <span class="bar-lbl">${bucket.compactLabel ? `<span class="bar-lbl-full">${esc(bucket.label)}</span><span class="bar-lbl-compact">${esc(bucket.compactLabel)}</span>` : esc(bucket.label)}</span>
         </div>
       `;
     }).join('');
@@ -4254,13 +4262,16 @@
   function parseCsv(text) {
     const source = String(text).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
     let delimiter = ',';
+    const firstHeaderLine = source.split('\n').find(line => {
+      const cleaned = line.trim().replace(/^"+/, '').trim();
+      return cleaned && !cleaned.startsWith('#');
+    }) || '';
     let commas = 0, semicolons = 0, quoted = false;
-    for (let i = 0; i < source.length; i++) {
-      const char = source[i];
-      if (char === '"' && quoted && source[i + 1] === '"') { i++; continue; }
+    for (let i = 0; i < firstHeaderLine.length; i++) {
+      const char = firstHeaderLine[i];
+      if (char === '"' && quoted && firstHeaderLine[i + 1] === '"') { i++; continue; }
       if (char === '"') { quoted = !quoted; continue; }
       if (!quoted) {
-        if (char === '\n') break;
         if (char === ',') commas++;
         if (char === ';') semicolons++;
       }
@@ -4312,156 +4323,411 @@
     const fraction = text.slice(separatorIndex + 1).replace(/[.,]/g, '');
     return Number(`${whole}.${fraction}`);
   }
+  const PRODUCT_CSV_GUIDE = '# Kolom wajib: Nama Produk, Kategori, dan Harga Jual (SKU opsional, dibuat otomatis jika kosong). SKU duplikat dilewati saat impor.';
+  const PRODUCT_XLSX_GUIDE = 'Kolom wajib bertanda (*): Nama Produk, Kategori, dan Harga Jual. SKU opsional (otomatis jika kosong). SKU duplikat dilewati saat impor.';
   const PRODUCT_CSV_HEADERS = ['Nama Produk', 'Kategori', 'SKU', 'Varian', 'HPP', 'Harga Jual', 'Stok', 'Satuan', 'Batas Minimum', 'Tanggal Kedaluwarsa', 'No Batch'];
-  $('#exportProductsBtn').onclick = () => {
-    const rows = [PRODUCT_CSV_HEADERS, ...db.products.map(p => [
-      p.name, p.category, p.sku, p.variant || '', p.cost, p.price, p.stock, p.unit, p.min, p.expiryDate || '', p.batchNo || ''
-    ])];
-    downloadFile(`\uFEFF${rows.map(row => row.map(csvCell).join(';')).join('\r\n')}`, 'pos-produk.csv', 'text/csv;charset=utf-8');
-    toast('Katalog produk diekspor');
+  const PRODUCT_XLSX_HEADERS = ['Nama Produk *', 'Kategori *', 'SKU', 'Varian', 'HPP', 'Harga Jual *', 'Stok', 'Satuan', 'Batas Minimum', 'Tanggal Kedaluwarsa', 'No Batch'];
+  async function exportStyledExcel({
+    sheetName,
+    title,
+    subtitle,
+    headers,
+    rows,
+    filename,
+    minWidths = [],
+    currencyCols = [],
+    numberCols = [],
+    centerCols = [],
+    fallbackFilename,
+    fallbackToast
+  }) {
+    const csvFallback = () => {
+      const escClean = v => {
+        const s = String(v ?? '').replace(/\r?\n/g, ' ').trim();
+        return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      const lines = [
+        headers.map(escClean).join(';'),
+        ...rows.map(r => r.map(escClean).join(';'))
+      ];
+      downloadFile(`\uFEFF${lines.join('\r\n')}`, fallbackFilename, 'text/csv;charset=utf-8');
+      toast(fallbackToast || tr('Data diekspor ke CSV (mode offline)', 'Data exported to CSV (offline mode)'));
+    };
+
+    if (typeof window.ExcelJS !== 'object' && typeof window.ExcelJS !== 'function') {
+      return csvFallback();
+    }
+    try {
+      const wb = new window.ExcelJS.Workbook();
+      const ws = wb.addWorksheet(sheetName, {
+        views: [{ state: 'frozen', ySplit: 3 }]
+      });
+      const colCount = headers.length;
+      const lastColLetter = ws.getColumn(colCount).letter;
+
+      ws.mergeCells(`A1:${lastColLetter}1`);
+      const titleCell = ws.getCell('A1');
+      titleCell.value = title;
+      titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A5F' } };
+      titleCell.font = { color: { argb: 'FFFFFFFF' }, bold: true, size: 14 };
+      titleCell.alignment = { vertical: 'middle', horizontal: 'left' };
+      ws.getRow(1).height = 32;
+
+      ws.mergeCells(`A2:${lastColLetter}2`);
+      const subCell = ws.getCell('A2');
+      subCell.value = subtitle;
+      subCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+      subCell.font = { color: { argb: 'FF475569' }, size: 10 };
+      subCell.alignment = { vertical: 'middle', horizontal: 'left' };
+      ws.getRow(2).height = 22;
+
+      const thinBorder = {
+        top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+        bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+        left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+        right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+      };
+
+      const headerRow = ws.getRow(3);
+      headerRow.values = headers;
+      headerRow.height = 24;
+      headerRow.eachCell(cell => {
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F766E' } };
+        cell.font = { color: { argb: 'FFFFFFFF' }, bold: true, size: 10.5 };
+        cell.alignment = { vertical: 'middle', horizontal: 'center' };
+        cell.border = thinBorder;
+      });
+
+      ws.autoFilter = {
+        from: 'A3',
+        to: { row: Math.max(3, 3 + rows.length), column: colCount }
+      };
+
+      const colWidths = headers.map((h, i) => Math.max(minWidths[i] || 12, String(h).length + 4));
+      const currencySet = new Set(currencyCols);
+      const numberSet = new Set(numberCols);
+      const centerSet = new Set(centerCols);
+
+      rows.forEach((vals, idx) => {
+        const row = ws.getRow(4 + idx);
+        row.values = vals;
+        row.height = 20;
+        vals.forEach((v, cIdx) => {
+          const colNum = cIdx + 1;
+          const displayLen = currencySet.has(colNum)
+            ? `Rp ${(Number(v) || 0).toLocaleString('id-ID')}`.length + 4
+            : String(v ?? '').length + 4;
+          if (displayLen > colWidths[cIdx]) colWidths[cIdx] = Math.min(44, displayLen);
+        });
+        const zebraFill = idx % 2 === 1
+          ? { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } }
+          : { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFFFF' } };
+        row.eachCell((cell, colNumber) => {
+          cell.fill = zebraFill;
+          cell.font = { color: { argb: 'FF0F172A' }, size: 10 };
+          cell.border = thinBorder;
+          const isNumeric = currencySet.has(colNumber) || numberSet.has(colNumber);
+          cell.alignment = {
+            vertical: 'middle',
+            horizontal: isNumeric ? 'right' : (centerSet.has(colNumber) ? 'center' : 'left')
+          };
+          if (currencySet.has(colNumber)) cell.numFmt = '"Rp "#,##0';
+          else if (numberSet.has(colNumber)) cell.numFmt = '0';
+        });
+      });
+
+      colWidths.forEach((w, i) => {
+        ws.getColumn(i + 1).width = w;
+      });
+
+      const buffer = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      return true;
+    } catch (err) {
+      console.error('Gagal ekspor Excel:', err);
+      csvFallback();
+      return false;
+    }
+  }
+
+  $('#exportProductsBtn').onclick = async () => {
+    const formatExpiryId = iso => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ''))) return '';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    };
+    const rows = db.products.map(p => [
+      p.name,
+      p.category,
+      p.sku,
+      p.variant || '',
+      Number(p.cost) || 0,
+      Number(p.price) || 0,
+      Number(p.stock) || 0,
+      p.unit || 'pcs',
+      Number(p.min) || 0,
+      formatExpiryId(p.expiryDate),
+      p.batchNo || ''
+    ]);
+    const ymd = getLocalYmd();
+    const ok = await exportStyledExcel({
+      sheetName: 'Katalog Produk',
+      title: tr('Katalog Produk & Jasa', 'Product & Service Catalog'),
+      subtitle: `${tr('Diekspor', 'Exported')}: ${formatLocalDateTime(new Date())}  •  ${tr('Total produk', 'Total products')}: ${rows.length}`,
+      headers: PRODUCT_CSV_HEADERS,
+      rows,
+      filename: `katalog-produk-${ymd}.xlsx`,
+      minWidths: [24, 15, 13, 18, 15, 15, 10, 11, 15, 19, 13],
+      currencyCols: [5, 6],
+      numberCols: [7, 9],
+      centerCols: [3, 8, 10],
+      fallbackFilename: `katalog-produk-${ymd}.csv`,
+      fallbackToast: tr('Katalog produk diekspor ke CSV (mode offline)', 'Catalog exported to CSV (offline mode)')
+    });
+    if (ok) toast(tr('Katalog produk diekspor (.xlsx)', 'Product catalog exported (.xlsx)'));
   };
-  $('#downloadProductTemplateBtn').onclick = () => {
-    downloadFile(`\uFEFF${PRODUCT_CSV_HEADERS.map(csvCell).join(';')}\r\n`, 'template-produk.csv', 'text/csv;charset=utf-8');
-    toast('Template CSV diunduh. Buka dan isi menggunakan Excel.');
+  function downloadCsvTemplateFallback() {
+    downloadFile(`\uFEFF${csvCell(PRODUCT_CSV_GUIDE)}\r\n${PRODUCT_CSV_HEADERS.map(csvCell).join(';')}\r\n`, 'template-produk.csv', 'text/csv;charset=utf-8');
+    toast(tr('Template CSV diunduh (mode offline). Buka dan isi menggunakan Excel.', 'CSV template downloaded (offline mode). Open and fill using Excel.'));
+  }
+  $('#downloadProductTemplateBtn').onclick = async () => {
+    if (typeof window.ExcelJS !== 'object' && typeof window.ExcelJS !== 'function') {
+      return downloadCsvTemplateFallback();
+    }
+    try {
+      const wb = new window.ExcelJS.Workbook();
+      const ws = wb.addWorksheet('Produk', {
+        views: [{ state: 'frozen', ySplit: 2 }]
+      });
+      const widths = [26, 16, 14, 18, 12, 16, 10, 12, 16, 22, 14];
+      ws.columns = PRODUCT_XLSX_HEADERS.map((h, i) => ({ key: `c${i}`, width: widths[i] || 16 }));
+
+      ws.mergeCells('A1:K1');
+      const bannerCell = ws.getCell('A1');
+      bannerCell.value = PRODUCT_XLSX_GUIDE;
+      bannerCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A5F' } };
+      bannerCell.font = { color: { argb: 'FFFFFFFF' }, size: 10.5, bold: true };
+      bannerCell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
+      ws.getRow(1).height = 30;
+
+      const headerRow = ws.getRow(2);
+      headerRow.values = PRODUCT_XLSX_HEADERS;
+      headerRow.height = 24;
+      headerRow.eachCell(cell => {
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F766E' } };
+        cell.font = { color: { argb: 'FFFFFFFF' }, bold: true, size: 10.5 };
+        cell.alignment = { vertical: 'middle', horizontal: 'left' };
+        cell.border = {
+          top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+          bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+          left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+          right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+        };
+      });
+
+      [5, 6, 7, 9].forEach(colNumber => {
+        ws.getColumn(colNumber).numFmt = '0';
+      });
+
+      const buffer = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'template-produk.xlsx';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast(tr('Template Excel (.xlsx) diunduh.', 'Excel template (.xlsx) downloaded.'));
+    } catch (err) {
+      console.error('Gagal membuat template Excel:', err);
+      downloadCsvTemplateFallback();
+    }
   };
   $('#importProductsBtn').onclick = () => $('#importProductsFile').click();
-  $('#importProductsFile').onchange = e => {
+
+  function extractExcelCellText(val) {
+    if (val == null) return '';
+    if (val instanceof Date && !isNaN(val.getTime())) return val.toISOString().slice(0, 10);
+    if (typeof val === 'object') {
+      if (Array.isArray(val.richText)) return val.richText.map(r => r.text || '').join('');
+      if (val.result !== undefined) return extractExcelCellText(val.result);
+      if (val.text !== undefined) return String(val.text);
+    }
+    return String(val);
+  }
+
+  function importProductRows(rawRows) {
+    const isCommentOrEmptyRow = row => {
+      const joined = row.map(c => String(c || '').trim()).filter(Boolean).join(' ').replace(/^"+|"+$/g, '').trim();
+      const low = joined.toLowerCase();
+      return !joined || joined.startsWith('#') || low.startsWith('kolom wajib');
+    };
+    const rows = rawRows.filter(row => !isCommentOrEmptyRow(row));
+    if (rows.length < 2) throw new Error('File belum berisi baris produk.');
+    const normalizeHeader = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const headers = rows[0].map(normalizeHeader);
+    const aliases = {
+      name: ['namaproduk', 'nama', 'name', 'productname'],
+      category: ['kategori', 'category'],
+      sku: ['sku', 'barcode', 'kode', 'kodeproduk'],
+      variant: ['varian', 'variant'],
+      cost: ['hpp', 'modal', 'hargamodal', 'cost'],
+      price: ['hargajual', 'harga', 'price'],
+      stock: ['stok', 'stock'],
+      unit: ['satuan', 'unit'],
+      min: ['batasminimum', 'stokminimum', 'minimum', 'min'],
+      expiryDate: ['tanggalkedaluwarsa', 'kedaluwarsa', 'expired', 'expirydate', 'exp'],
+      batchNo: ['nobatch', 'batch', 'batchno', 'lot']
+    };
+    const columns = Object.fromEntries(Object.entries(aliases).map(([key, names]) => [
+      key, headers.findIndex(header => names.includes(header))
+    ]));
+    const required = ['name', 'category', 'price'];
+    const missing = required.filter(key => columns[key] < 0);
+    if (missing.length) {
+      throw new Error('Kolom wajib tidak ditemukan. Gunakan template Excel/CSV yang disediakan.');
+    }
+
+    const products = [], categories = [];
+    const knownCategories = new Set(db.categories.map(category => category.toLowerCase()));
+    const knownSkus = new Set(db.products.map(product => String(product.sku || '').trim().toLowerCase()));
+    const skipped = [];
+    let duplicates = 0;
+    const valueAt = (row, key) => columns[key] < 0 ? '' : String(row[columns[key]] || '').trim();
+    const readNumber = (row, key, fallback) => {
+      const value = valueAt(row, key);
+      return value ? parseCsvNumber(value) : fallback;
+    };
+
+    rows.slice(1).forEach((row, index) => {
+      const rowNumber = index + 2;
+      const name = valueAt(row, 'name');
+      const categoryValue = valueAt(row, 'category');
+      let sku = valueAt(row, 'sku');
+      const price = readNumber(row, 'price', NaN);
+      const cost = readNumber(row, 'cost', 0);
+      const stock = readNumber(row, 'stock', 0);
+      const min = readNumber(row, 'min', 5);
+      const rawUnit = valueAt(row, 'unit').trim();
+      const allowedUnits = getUnits();
+      const unitValue = rawUnit ? allowedUnits.find(u => u.toLowerCase() === rawUnit.toLowerCase()) : (allowedUnits[0] || 'pcs');
+      let reason = '';
+
+      if (!name || !categoryValue) reason = 'Nama dan kategori wajib diisi.';
+      else if (categoryValue.toLowerCase() === 'semua') reason = 'Kategori "Semua" tidak dapat digunakan.';
+      else if (!Number.isFinite(price) || price <= 0) reason = 'Harga jual harus berupa angka lebih dari 0.';
+      else if (!Number.isFinite(cost) || cost < 0) reason = 'HPP harus berupa angka 0 atau lebih.';
+      else if (!Number.isFinite(stock) || stock < 0) reason = 'Stok harus berupa angka 0 atau lebih.';
+      else if (!Number.isFinite(min) || min < 0) reason = 'Batas minimum harus berupa angka 0 atau lebih.';
+      else if (!unitValue) reason = `Satuan harus salah satu dari: ${allowedUnits.join(', ')}.`;
+
+      if (!reason && sku && knownSkus.has(sku.toLowerCase())) {
+        duplicates++;
+        skipped.push({ rowNumber, reason: `SKU "${sku}" sudah ada; baris dilewati.` });
+        return;
+      }
+      if (reason) {
+        skipped.push({ rowNumber, reason });
+        return;
+      }
+      if (!sku) sku = generateNextSku(knownSkus);
+      const skuKey = sku.toLowerCase();
+
+      const category = db.categories.find(value => value.toLowerCase() === categoryValue.toLowerCase()) || categoryValue;
+      if (!knownCategories.has(category.toLowerCase())) {
+        categories.push(category);
+        knownCategories.add(category.toLowerCase());
+      }
+      knownSkus.add(skuKey);
+      products.push({
+        id: `p-import-${Date.now()}-${index}`,
+        name,
+        category,
+        sku,
+        badge: name.slice(0, 4).toUpperCase(),
+        variant: valueAt(row, 'variant'),
+        cost,
+        price,
+        unit: unitValue,
+        stock,
+        min,
+        expiryDate: /^\d{4}-\d{2}-\d{2}$/.test(valueAt(row, 'expiryDate')) ? valueAt(row, 'expiryDate') : '',
+        batchNo: valueAt(row, 'batchNo'),
+        color: '#e9f3ea',
+        emoji: '🐾',
+        service: ['grooming', 'penitipan', 'konsultasi'].includes(category.toLowerCase()),
+        weighted: unitValue === 'kg',
+        active: true
+      });
+    });
+
+    db.categories.push(...categories);
+    db.products.push(...products);
+    if (products.length) {
+      save();
+      renderAll();
+    }
+    const invalidCount = skipped.length - duplicates;
+    const details = skipped.slice(0, 8).map(item =>
+      `<li>Baris ${item.rowNumber}: ${esc(item.reason)}</li>`
+    ).join('');
+    modal(`
+      <h2>Hasil impor produk</h2>
+      <p class="panel-sub">${products.length} produk ditambahkan, ${duplicates} SKU duplikat dilewati, dan ${invalidCount} baris tidak valid.</p>
+      ${details ? `<ul style="padding-left:20px;font-size:12px">${details}</ul>` : '<p class="muted">Semua baris berhasil diproses.</p>'}
+      ${skipped.length > 8 ? `<p class="muted">Dan ${skipped.length - 8} baris lainnya dilewati.</p>` : ''}
+      <div class="modal-actions"><button class="primary-btn" data-close type="button">Selesai</button></div>
+    `);
+  }
+
+  $('#importProductsFile').onchange = async e => {
     const f = e.target.files[0];
     if (!f) return;
-    const r = new FileReader();
-    r.onload = () => {
-      try {
-        if (/\.json$/i.test(f.name)) {
-          const parsed = JSON.parse(r.result);
-          if (!Array.isArray(parsed)) throw new Error('File JSON harus berisi daftar produk.');
-          db.products = parsed;
-          save(); renderAll(); toast('Produk JSON diimpor');
-          return;
-        }
-
-        const rows = parseCsv(r.result);
-        if (rows.length < 2) throw new Error('CSV belum berisi baris produk.');
-        const normalizeHeader = value => value.toLowerCase().replace(/[^a-z0-9]/g, '');
-        const headers = rows[0].map(normalizeHeader);
-        const aliases = {
-          name: ['namaproduk', 'nama', 'name', 'productname'],
-          category: ['kategori', 'category'],
-          sku: ['sku', 'barcode', 'kode', 'kodeproduk'],
-          variant: ['varian', 'variant'],
-          cost: ['hpp', 'modal', 'hargamodal', 'cost'],
-          price: ['hargajual', 'harga', 'price'],
-          stock: ['stok', 'stock'],
-          unit: ['satuan', 'unit'],
-          min: ['batasminimum', 'stokminimum', 'minimum', 'min'],
-          expiryDate: ['tanggalkedaluwarsa', 'kedaluwarsa', 'expired', 'expirydate', 'exp'],
-          batchNo: ['nobatch', 'batch', 'batchno', 'lot']
-        };
-        const columns = Object.fromEntries(Object.entries(aliases).map(([key, names]) => [
-          key, headers.findIndex(header => names.includes(header))
-        ]));
-        const required = ['name', 'category', 'price'];
-        const missing = required.filter(key => columns[key] < 0);
-        if (missing.length) {
-          throw new Error('Kolom wajib tidak ditemukan. Gunakan template CSV yang disediakan.');
-        }
-
-        const products = [], categories = [];
-        const knownCategories = new Set(db.categories.map(category => category.toLowerCase()));
-        const knownSkus = new Set(db.products.map(product => String(product.sku || '').trim().toLowerCase()));
-        const skipped = [];
-        let duplicates = 0;
-        const valueAt = (row, key) => columns[key] < 0 ? '' : String(row[columns[key]] || '').trim();
-        const readNumber = (row, key, fallback) => {
-          const value = valueAt(row, key);
-          return value ? parseCsvNumber(value) : fallback;
-        };
-
-        rows.slice(1).forEach((row, index) => {
-          const rowNumber = index + 2;
-          const name = valueAt(row, 'name');
-          const categoryValue = valueAt(row, 'category');
-          let sku = valueAt(row, 'sku');
-          const price = readNumber(row, 'price', NaN);
-          const cost = readNumber(row, 'cost', 0);
-          const stock = readNumber(row, 'stock', 0);
-          const min = readNumber(row, 'min', 5);
-          const rawUnit = valueAt(row, 'unit').trim();
-          const allowedUnits = getUnits();
-          const unitValue = rawUnit ? allowedUnits.find(u => u.toLowerCase() === rawUnit.toLowerCase()) : (allowedUnits[0] || 'pcs');
-          let reason = '';
-
-          if (!name || !categoryValue) reason = 'Nama dan kategori wajib diisi.';
-          else if (categoryValue.toLowerCase() === 'semua') reason = 'Kategori "Semua" tidak dapat digunakan.';
-          else if (!Number.isFinite(price) || price <= 0) reason = 'Harga jual harus berupa angka lebih dari 0.';
-          else if (!Number.isFinite(cost) || cost < 0) reason = 'HPP harus berupa angka 0 atau lebih.';
-          else if (!Number.isFinite(stock) || stock < 0) reason = 'Stok harus berupa angka 0 atau lebih.';
-          else if (!Number.isFinite(min) || min < 0) reason = 'Batas minimum harus berupa angka 0 atau lebih.';
-          else if (!unitValue) reason = `Satuan harus salah satu dari: ${allowedUnits.join(', ')}.`;
-
-          if (!reason && sku && knownSkus.has(sku.toLowerCase())) {
-            duplicates++;
-            skipped.push({ rowNumber, reason: `SKU "${sku}" sudah ada; baris dilewati.` });
-            return;
-          }
-          if (reason) {
-            skipped.push({ rowNumber, reason });
-            return;
-          }
-          if (!sku) sku = generateNextSku(knownSkus);
-          const skuKey = sku.toLowerCase();
-
-          const category = db.categories.find(value => value.toLowerCase() === categoryValue.toLowerCase()) || categoryValue;
-          if (!knownCategories.has(category.toLowerCase())) {
-            categories.push(category);
-            knownCategories.add(category.toLowerCase());
-          }
-          knownSkus.add(skuKey);
-          products.push({
-            id: `p-import-${Date.now()}-${index}`,
-            name,
-            category,
-            sku,
-            badge: name.slice(0, 4).toUpperCase(),
-            variant: valueAt(row, 'variant'),
-            cost,
-            price,
-            unit: unitValue,
-            stock,
-            min,
-            expiryDate: /^\d{4}-\d{2}-\d{2}$/.test(valueAt(row, 'expiryDate')) ? valueAt(row, 'expiryDate') : '',
-            batchNo: valueAt(row, 'batchNo'),
-            color: '#e9f3ea',
-            emoji: '🐾',
-            service: ['grooming', 'penitipan', 'konsultasi'].includes(category.toLowerCase()),
-            weighted: unitValue === 'kg',
-            active: true
-          });
-        });
-
-        db.categories.push(...categories);
-        db.products.push(...products);
-        if (products.length) {
-          save();
-          renderAll();
-        }
-        const invalidCount = skipped.length - duplicates;
-        const details = skipped.slice(0, 8).map(item =>
-          `<li>Baris ${item.rowNumber}: ${esc(item.reason)}</li>`
-        ).join('');
-        modal(`
-          <h2>Hasil impor produk</h2>
-          <p class="panel-sub">${products.length} produk ditambahkan, ${duplicates} SKU duplikat dilewati, dan ${invalidCount} baris tidak valid.</p>
-          ${details ? `<ul style="padding-left:20px;font-size:12px">${details}</ul>` : '<p class="muted">Semua baris berhasil diproses.</p>'}
-          ${skipped.length > 8 ? `<p class="muted">Dan ${skipped.length - 8} baris lainnya dilewati.</p>` : ''}
-          <div class="modal-actions"><button class="primary-btn" data-close type="button">Selesai</button></div>
-        `);
-      } catch (error) {
-        toast(error.message || 'File impor tidak valid. Gunakan CSV template atau JSON produk.');
+    try {
+      if (/\.json$/i.test(f.name)) {
+        const text = await f.text();
+        const parsed = JSON.parse(text);
+        if (!Array.isArray(parsed)) throw new Error('File JSON harus berisi daftar produk.');
+        db.products = parsed;
+        save(); renderAll(); toast('Produk JSON diimpor');
+        return;
       }
-    };
-    r.onerror = () => toast('File tidak dapat dibaca.');
-    r.readAsText(f);
-    e.target.value = '';
+      if (/\.xlsx$/i.test(f.name)) {
+        if (typeof window.ExcelJS !== 'object' && typeof window.ExcelJS !== 'function') {
+          throw new Error(tr('Modul Excel belum siap (offline). Gunakan file .csv atau periksa koneksi internet.', 'Excel module is unavailable (offline). Use a .csv file or check your connection.'));
+        }
+        const buf = await f.arrayBuffer();
+        const wb = new window.ExcelJS.Workbook();
+        await wb.xlsx.load(buf);
+        const ws = wb.worksheets[0];
+        if (!ws) throw new Error('Sheet Excel kosong.');
+        const rawRows = [];
+        ws.eachRow({ includeEmpty: false }, row => {
+          const arr = [];
+          for (let c = 1; c <= Math.max(row.cellCount, PRODUCT_CSV_HEADERS.length); c++) {
+            arr.push(extractExcelCellText(row.getCell(c).value));
+          }
+          rawRows.push(arr);
+        });
+        importProductRows(rawRows);
+        return;
+      }
+      if (/\.xls$/i.test(f.name)) {
+        throw new Error(tr('Format .xls lama tidak didukung. Simpan sebagai .xlsx atau .csv.', 'Legacy .xls format is not supported. Save as .xlsx or .csv.'));
+      }
+      const text = await f.text();
+      importProductRows(parseCsv(text));
+    } catch (error) {
+      toast(error.message || 'File impor tidak valid. Gunakan Excel/CSV template atau JSON produk.');
+    } finally {
+      e.target.value = '';
+    }
   };
 
   // 4. MANAJEMEN STOK
@@ -4740,10 +5006,27 @@
   }
   $('#addCustomerBtn').onclick = () => editCustomer();
   $('#customerSearch').oninput = renderCustomers;
-  $('#exportCustomersBtn').onclick = () => {
-    const rows = [['Nama', 'HP', 'Hewan', 'Catatan'], ...db.customers.map(c => [c.name, c.phone, c.pets.map(p => p.name).join(';'), c.notes])];
-    downloadFile(rows.map(r => r.join(',')).join('\n'), 'pos-pelanggan.csv', 'text/csv');
-    toast('Data pelanggan diekspor');
+  $('#exportCustomersBtn').onclick = async () => {
+    const rows = db.customers.map(c => [
+      c.name,
+      c.phone || '',
+      (c.pets || []).map(p => p.name).filter(Boolean).join(', '),
+      c.notes || ''
+    ]);
+    const ymd = getLocalYmd();
+    const ok = await exportStyledExcel({
+      sheetName: 'Pelanggan',
+      title: tr('Daftar Pelanggan & Hewan', 'Customers & Pets List'),
+      subtitle: `${tr('Diekspor', 'Exported')}: ${formatLocalDateTime(new Date())}  •  ${tr('Total pelanggan', 'Total customers')}: ${rows.length}`,
+      headers: ['Nama', 'HP', 'Hewan', 'Catatan'],
+      rows,
+      filename: `data-pelanggan-${ymd}.xlsx`,
+      minWidths: [24, 18, 22, 28],
+      centerCols: [2],
+      fallbackFilename: `data-pelanggan-${ymd}.csv`,
+      fallbackToast: tr('Data pelanggan diekspor ke CSV (mode offline)', 'Customers exported to CSV (offline mode)')
+    });
+    if (ok) toast(tr('Data pelanggan diekspor (.xlsx)', 'Customer data exported (.xlsx)'));
   };
 
   // 6. BOOKING LAYANAN
@@ -4974,10 +5257,164 @@
     });
   }
   ['txnSearch', 'txnDate', 'txnPayment', 'txnStatus'].forEach(id => $('#' + id).oninput = renderTransactions);
-  $('#exportBtn').onclick = () => {
-    const rows = [['ID', 'Tanggal', 'Pelanggan', 'Pembayaran', 'Total', 'Status'], ...db.transactions.map(t => [t.id, t.date, t.customerName, t.payment, t.total, t.status])];
-    downloadFile(rows.map(r => r.map(csvCell).join(',')).join('\n'), 'pos-riwayat-transaksi.csv', 'text/csv');
-    toast('Riwayat diekspor');
+  function formatLocalDateTime(val) {
+    const d = val instanceof Date ? val : new Date(val);
+    if (isNaN(d.getTime())) return String(val || '');
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const yyyy = d.getFullYear();
+    const hh = String(d.getHours()).padStart(2, '0');
+    const min = String(d.getMinutes()).padStart(2, '0');
+    return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
+  }
+  function getLocalYmd(d = new Date()) {
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  }
+  function downloadTransactionsCsvFallback(txns) {
+    const headers = ['ID', 'Tanggal', 'Pelanggan', 'Pembayaran', 'Total', 'Status'];
+    const escClean = v => {
+      const s = String(v ?? '').replace(/\r?\n/g, ' ').trim();
+      return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const lines = [
+      headers.join(';'),
+      ...txns.map(t => [
+        escClean(t.id),
+        escClean(formatLocalDateTime(t.date)),
+        escClean(t.customerName || 'Pelanggan umum'),
+        escClean(t.payment),
+        Number(t.total) || 0,
+        escClean(t.status)
+      ].join(';'))
+    ];
+    downloadFile(`\uFEFF${lines.join('\r\n')}`, `riwayat-transaksi-${getLocalYmd()}.csv`, 'text/csv;charset=utf-8');
+    toast(tr('Riwayat diekspor ke CSV (mode offline)', 'History exported to CSV (offline mode)'));
+  }
+  $('#exportBtn').onclick = async () => {
+    const txns = [...db.transactions];
+    if (typeof window.ExcelJS !== 'object' && typeof window.ExcelJS !== 'function') {
+      return downloadTransactionsCsvFallback(txns);
+    }
+    try {
+      const wb = new window.ExcelJS.Workbook();
+      const ws = wb.addWorksheet('Riwayat Transaksi', {
+        views: [{ state: 'frozen', ySplit: 3 }]
+      });
+
+      ws.mergeCells('A1:F1');
+      const titleCell = ws.getCell('A1');
+      titleCell.value = tr('Riwayat Transaksi', 'Transaction History');
+      titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A5F' } };
+      titleCell.font = { color: { argb: 'FFFFFFFF' }, bold: true, size: 14 };
+      titleCell.alignment = { vertical: 'middle', horizontal: 'left' };
+      ws.getRow(1).height = 32;
+
+      ws.mergeCells('A2:F2');
+      const subCell = ws.getCell('A2');
+      subCell.value = `${tr('Diekspor', 'Exported')}: ${formatLocalDateTime(new Date())}  •  ${tr('Total transaksi', 'Total transactions')}: ${txns.length}`;
+      subCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+      subCell.font = { color: { argb: 'FF475569' }, size: 10 };
+      subCell.alignment = { vertical: 'middle', horizontal: 'left' };
+      ws.getRow(2).height = 22;
+
+      const headers = ['ID', 'Tanggal', 'Pelanggan', 'Pembayaran', 'Total', 'Status'];
+      const headerRow = ws.getRow(3);
+      headerRow.values = headers;
+      headerRow.height = 24;
+      const thinBorder = {
+        top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+        bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+        left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+        right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+      };
+      headerRow.eachCell(cell => {
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F766E' } };
+        cell.font = { color: { argb: 'FFFFFFFF' }, bold: true, size: 10.5 };
+        cell.alignment = { vertical: 'middle', horizontal: 'center' };
+        cell.border = thinBorder;
+      });
+
+      ws.autoFilter = {
+        from: 'A3',
+        to: { row: Math.max(3, 3 + txns.length), column: 6 }
+      };
+
+      const colWidths = [14, 19, 20, 14, 18, 14];
+      const trackWidth = (colIdx, val) => {
+        const len = String(val ?? '').length + 4;
+        if (len > colWidths[colIdx]) colWidths[colIdx] = Math.min(42, len);
+      };
+
+      txns.forEach((t, idx) => {
+        const rowNum = 4 + idx;
+        const row = ws.getRow(rowNum);
+        const dateStr = formatLocalDateTime(t.date);
+        const custStr = t.customerName || 'Pelanggan umum';
+        const totalNum = Number(t.total) || 0;
+        const vals = [t.id, dateStr, custStr, t.payment, totalNum, t.status];
+        row.values = vals;
+        row.height = 20;
+        vals.forEach((v, cIdx) => trackWidth(cIdx, cIdx === 4 ? `Rp ${totalNum.toLocaleString('id-ID')}` : v));
+
+        const zebraFill = idx % 2 === 1
+          ? { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } }
+          : { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFFFF' } };
+        row.eachCell((cell, colNumber) => {
+          cell.fill = zebraFill;
+          cell.font = { color: { argb: 'FF0F172A' }, size: 10 };
+          cell.border = thinBorder;
+          cell.alignment = {
+            vertical: 'middle',
+            horizontal: colNumber === 5 ? 'right' : (colNumber === 1 || colNumber === 2 || colNumber === 4 || colNumber === 6 ? 'center' : 'left')
+          };
+          if (colNumber === 5) cell.numFmt = '"Rp "#,##0';
+        });
+      });
+
+      const totalRowNum = 4 + txns.length;
+      ws.mergeCells(`A${totalRowNum}:D${totalRowNum}`);
+      const totalLabelCell = ws.getCell(`A${totalRowNum}`);
+      totalLabelCell.value = tr('Total Keseluruhan', 'Grand Total');
+      totalLabelCell.alignment = { vertical: 'middle', horizontal: 'right' };
+
+      const sumTotal = txns.reduce((s, t) => s + (Number(t.total) || 0), 0);
+      const totalValCell = ws.getCell(`E${totalRowNum}`);
+      totalValCell.value = txns.length
+        ? { formula: `SUM(E4:E${3 + txns.length})`, result: sumTotal }
+        : 0;
+      totalValCell.numFmt = '"Rp "#,##0';
+      totalValCell.alignment = { vertical: 'middle', horizontal: 'right' };
+      trackWidth(4, `Rp ${sumTotal.toLocaleString('id-ID')}`);
+
+      const totalRow = ws.getRow(totalRowNum);
+      totalRow.height = 23;
+      for (let c = 1; c <= 6; c++) {
+        const cell = totalRow.getCell(c);
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+        cell.font = { color: { argb: 'FF0F172A' }, bold: true, size: 10.5 };
+        cell.border = thinBorder;
+      }
+
+      colWidths.forEach((w, i) => {
+        ws.getColumn(i + 1).width = w;
+      });
+
+      const buffer = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `riwayat-transaksi-${getLocalYmd()}.xlsx`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast(tr('Riwayat transaksi diekspor (.xlsx)', 'Transaction history exported (.xlsx)'));
+    } catch (err) {
+      console.error('Gagal ekspor Excel transaksi:', err);
+      downloadTransactionsCsvFallback(txns);
+    }
   };
 
   // 8. KEUANGAN TOKO
@@ -5138,13 +5575,17 @@
       <label class="field"><span>Judul pengeluaran</span><input id="exTitle" placeholder="Contoh: Listrik toko"></label>
       <div class="form-grid">
         <label class="field"><span>Kategori</span><select id="exCat"><option>Operasional</option><option>Perlengkapan</option><option>Gaji</option><option>Lainnya</option></select></label>
-        <label class="field"><span>Nominal (Rp)</span><input id="exAmt" type="number" min="1"></label>
+        <label class="field"><span>Nominal (Rp)</span><div class="rp-input-wrap"><span class="rp-prefix" aria-hidden="true">Rp</span><input id="exAmt" type="text" inputmode="numeric" autocomplete="off" placeholder="0"></div></label>
       </div>
       <label class="field"><span>Catatan</span><input id="exNote" placeholder="Opsional"></label>
       <div class="modal-actions"><button class="outline-btn" data-close>Batal</button><button class="primary-btn" id="saveExBtn">Simpan</button></div>
     `);
+    const exAmtInput = $('#exAmt');
+    exAmtInput.addEventListener('input', () => {
+      exAmtInput.value = formatRupiahInput(exAmtInput.value);
+    });
     $('#saveExBtn').onclick = () => {
-      const title = $('#exTitle').value.trim(), amount = Number($('#exAmt').value);
+      const title = $('#exTitle').value.trim(), amount = parseRupiahInput(exAmtInput.value);
       if (!title || amount <= 0) return toast('Judul dan nominal wajib diisi');
       db.expenses.unshift({
         id: 'EX-' + Date.now().toString().slice(-5),
