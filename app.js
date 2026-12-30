@@ -127,7 +127,7 @@
       guide_sub: 'Panduan operasional harian, alur kerja, dan solusi cepat',
       guide_search_ph: 'Cari panduan atau fitur... (mis. shift, printer, expired)',
       cred_sub: 'Informasi pengembang, tautan resmi, dan spesifikasi aplikasi',
-      cred_desc: 'Aplikasi kasir Pet Shop & Grooming berbasis PWA yang ringan untuk transaksi cepat, manajemen stok, pelanggan, dan cetak struk thermal.',
+      cred_desc: 'Aplikasi kasir PawPOS berbasis PWA yang ringan untuk transaksi cepat, manajemen stok, pelanggan, dan cetak struk thermal.',
       cred_sw_lbl: 'Status SW:', cred_links: 'Tautan Resmi', btn_open: 'Buka ↗', btn_copy_link: 'Salin Link',
       cred_storage: 'Penyimpanan Data', cred_printer: 'Dukungan Printer',
       th_batch: 'BATCH', th_expiry: 'KEDALUWARSA',
@@ -146,7 +146,7 @@
       login_submit: 'Masuk ke aplikasi →', login_hint: 'Masuk menggunakan username dan password yang terdaftar.', login_forgot: 'Lupa password?', install_app: 'Install App',
       help_title: 'Bantuan', help_search_ph: 'Cari bantuan (mis. barcode, printer, hutang)...',
       help_tab_faq: 'FAQ Offline', help_tab_ai: 'Tanya AI',
-      help_ai_ph: 'Tulis pertanyaan...', help_ai_footer: 'Didukung oleh AI Pet Shop • Offline FAQ siap sedia',
+      help_ai_ph: 'Tulis pertanyaan...', help_ai_footer: 'Didukung oleh AI PawPOS • Offline FAQ siap sedia',
       help_guide_link: 'Lihat Panduan Lengkap →',
       help_empty: 'Topik belum ditemukan. Coba kata kunci: barcode, wa, open bill, hutang, booking, printer, backup, atau tema.'
     },
@@ -234,7 +234,7 @@
       guide_sub: 'Daily operations guide, workflows, and quick solutions',
       guide_search_ph: 'Search guides or features... (e.g. shift, printer, expired)',
       cred_sub: 'Developer info, official links, and app specifications',
-      cred_desc: 'A lightweight PWA-based Pet Shop & Grooming POS app for fast checkout, stock management, customers, and thermal receipt printing.',
+      cred_desc: 'A lightweight PWA-based PawPOS cashier app for fast checkout, stock management, customers, and thermal receipt printing.',
       cred_sw_lbl: 'SW Status:', cred_links: 'Official Links', btn_open: 'Open ↗', btn_copy_link: 'Copy Link',
       cred_storage: 'Data Storage', cred_printer: 'Printer Support',
       th_batch: 'BATCH', th_expiry: 'EXPIRY',
@@ -253,7 +253,7 @@
       login_submit: 'Sign in to app →', login_hint: 'Sign in using your registered username and password.', login_forgot: 'Forgot password?', install_app: 'Install App',
       help_title: 'Help', help_search_ph: 'Search help (e.g. barcode, printer, debt)...',
       help_tab_faq: 'Offline FAQ', help_tab_ai: 'Ask AI',
-      help_ai_ph: 'Type a question...', help_ai_footer: 'Powered by Pet Shop AI • Offline FAQ ready',
+      help_ai_ph: 'Type a question...', help_ai_footer: 'Powered by PawPOS AI • Offline FAQ ready',
       help_guide_link: 'View Full Guide →',
       help_empty: 'No matching topics. Try keywords: barcode, wa, open bill, debt, booking, printer, backup, or theme.'
     }
@@ -566,7 +566,7 @@
         { id: 'EX-102', date: iso(-2880), title: 'Perlengkapan Grooming', category: 'Perlengkapan', amount: 600000, note: 'Handuk & sisir baru', user: 'Nisa' }
       ],
       store: {
-        name: 'Pet Shop',
+        name: 'PawPOS',
         brand: '',
         subtitle: 'PETSHOP & CARE',
         phone: '0812-8888-1234',
@@ -655,7 +655,7 @@
     currentShift: db.currentShift && typeof db.currentShift === 'object' && db.currentShift.status === 'open' ? db.currentShift : null,
     shiftHistory: Array.isArray(db.shiftHistory) ? db.shiftHistory : []
   };
-  if (db.store.name === 'Ramah Petshop') db.store.name = 'Pet Shop';
+  if (db.store.name === 'Ramah Petshop') db.store.name = 'PawPOS';
   if (String(db.store.brand || '').trim().toLowerCase() === 'ramah') db.store.brand = '';
   const LEGACY_SKU_MAP = {
     '10000001': 'SKU-0001',
@@ -732,7 +732,7 @@
 
   let cachedLogo = null;
   async function applyBrand() {
-    const b = db.store.brand || 'Aplikasi Kasir';
+    const b = db.store.brand || 'PawPOS';
     const sub = db.store.subtitle || 'PETSHOP & CARE';
     $('#brandTitle').textContent = b;
     $('#brandSub').textContent = sub;
@@ -756,7 +756,7 @@
     $$('.brand-icon, .mobile-brand-icon').forEach(el => {
       el.innerHTML = cachedLogo
         ? `<img src="${cachedLogo}" alt="${esc(b)}">`
-        : '<img src="pet-shop-logo-192.png?v=5" alt="Pet Shop">';
+        : '<img src="pet-shop-logo-192.png?v=5" alt="PawPOS">';
     });
     const fav = document.querySelector('link[rel="icon"]');
     if (fav) fav.setAttribute('href', cachedLogo || 'pet-shop-logo-192.png?v=5');
@@ -1148,7 +1148,7 @@
     const yyyy = now.getFullYear();
     const mm = String(now.getMonth() + 1).padStart(2, '0');
     const dd = String(now.getDate()).padStart(2, '0');
-    return `pos-backup-${yyyy}-${mm}-${dd}.json`;
+    return `pawpos-backup-${yyyy}-${mm}-${dd}.json`;
   }
 
   let autoBackupTimer = null;
@@ -3264,7 +3264,7 @@
         [0x1B, 0x61, 0x01], // Center
         [0x1B, 0x45, 0x01], // Bold ON
         [0x1D, 0x21, 0x01], // Double height
-        cleanAscii(db.store.name || 'PET SHOP').toUpperCase() + '\n',
+        cleanAscii(db.store.name || 'PAWPOS').toUpperCase() + '\n',
         [0x1D, 0x21, 0x00], // Normal size
         [0x1B, 0x45, 0x00]  // Bold OFF
       ];
@@ -3322,7 +3322,7 @@
         [0x1B, 0x61, 0x01], // Center
         [0x1B, 0x45, 0x01], // Bold ON
         [0x1D, 0x21, 0x01], // Double height
-        cleanAscii(db.store.name || 'PET SHOP').toUpperCase() + '\n',
+        cleanAscii(db.store.name || 'PAWPOS').toUpperCase() + '\n',
         [0x1D, 0x21, 0x00], // Normal size
         'Z-REPORT / TUTUP KASIR\n',
         [0x1B, 0x45, 0x00], // Bold OFF
@@ -3360,7 +3360,7 @@
         [0x1B, 0x40],
         [0x1B, 0x61, 0x01],
         [0x1B, 0x45, 0x01],
-        cleanAscii(db.store.name || 'PET SHOP').toUpperCase() + '\n',
+        cleanAscii(db.store.name || 'PAWPOS').toUpperCase() + '\n',
         [0x1B, 0x45, 0x00],
         'TES CETAK PRINTER THERMAL\n',
         dash,
@@ -3405,7 +3405,7 @@
     modal(`
       <div class="receipt ${is80 ? 'paper-80' : 'paper-58'}">
         ${cachedLogo ? `<img src="${cachedLogo}" alt="Logo" style="width:38px;height:38px;object-fit:contain;display:block;margin:0 auto 6px;border-radius:8px">` : ''}
-        <h2>${cachedLogo ? '' : '🐾 '}${esc(db.store.name || 'PET SHOP')}</h2>
+        <h2>${cachedLogo ? '' : '🐾 '}${esc(db.store.name || 'PAWPOS')}</h2>
         <div class="center" style="font-size:11px">${esc(db.store.address || '')}<br>${esc(db.store.phone || '')}</div>
         <hr>
         <div>No: ${esc(s.id)}</div>
@@ -3455,7 +3455,7 @@
         if (!waPhone) return;
       }
       const lines = [
-        `*${db.store.name || 'PET SHOP'}*`,
+        `*${db.store.name || 'PAWPOS'}*`,
         `No: ${s.id}`,
         `Tanggal: ${fmtDateTime(s.date)}`,
         `Pelanggan: ${s.customerName}`,
@@ -3509,7 +3509,7 @@
     modal(`
       <div class="receipt ${is80 ? 'paper-80' : 'paper-58'}">
         ${cachedLogo ? `<img src="${cachedLogo}" alt="Logo" style="width:38px;height:38px;object-fit:contain;display:block;margin:0 auto 6px;border-radius:8px">` : ''}
-        <h2>${cachedLogo ? '' : '🐾 '}${esc(db.store.name || 'PET SHOP')}</h2>
+        <h2>${cachedLogo ? '' : '🐾 '}${esc(db.store.name || 'PAWPOS')}</h2>
         <div class="center" style="font-size:11px;font-weight:700">Z-REPORT / ${tr('TUTUP KASIR', 'CLOSE SHIFT')}</div>
         <hr>
         <div>${tr('Buka', 'Open')}: ${esc(fmtDateTime(s.openedAt))}</div>
@@ -4482,18 +4482,18 @@
       subtitle: `${tr('Diekspor', 'Exported')}: ${formatLocalDateTime(new Date())}  •  ${tr('Total produk', 'Total products')}: ${rows.length}`,
       headers: PRODUCT_CSV_HEADERS,
       rows,
-      filename: `katalog-produk-${ymd}.xlsx`,
+      filename: `pawpos-katalog-produk-${ymd}.xlsx`,
       minWidths: [24, 15, 13, 18, 15, 15, 10, 11, 15, 19, 13],
       currencyCols: [5, 6],
       numberCols: [7, 9],
       centerCols: [3, 8, 10],
-      fallbackFilename: `katalog-produk-${ymd}.csv`,
+      fallbackFilename: `pawpos-katalog-produk-${ymd}.csv`,
       fallbackToast: tr('Katalog produk diekspor ke CSV (mode offline)', 'Catalog exported to CSV (offline mode)')
     });
     if (ok) toast(tr('Katalog produk diekspor (.xlsx)', 'Product catalog exported (.xlsx)'));
   };
   function downloadCsvTemplateFallback() {
-    downloadFile(`\uFEFF${csvCell(PRODUCT_CSV_GUIDE)}\r\n${PRODUCT_CSV_HEADERS.map(csvCell).join(';')}\r\n`, 'template-produk.csv', 'text/csv;charset=utf-8');
+    downloadFile(`\uFEFF${csvCell(PRODUCT_CSV_GUIDE)}\r\n${PRODUCT_CSV_HEADERS.map(csvCell).join(';')}\r\n`, 'pawpos-template-produk.csv', 'text/csv;charset=utf-8');
     toast(tr('Template CSV diunduh (mode offline). Buka dan isi menggunakan Excel.', 'CSV template downloaded (offline mode). Open and fill using Excel.'));
   }
   $('#downloadProductTemplateBtn').onclick = async () => {
@@ -4540,7 +4540,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'template-produk.xlsx';
+      a.download = 'pawpos-template-produk.xlsx';
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       toast(tr('Template Excel (.xlsx) diunduh.', 'Excel template (.xlsx) downloaded.'));
@@ -5020,10 +5020,10 @@
       subtitle: `${tr('Diekspor', 'Exported')}: ${formatLocalDateTime(new Date())}  •  ${tr('Total pelanggan', 'Total customers')}: ${rows.length}`,
       headers: ['Nama', 'HP', 'Hewan', 'Catatan'],
       rows,
-      filename: `data-pelanggan-${ymd}.xlsx`,
+      filename: `pawpos-data-pelanggan-${ymd}.xlsx`,
       minWidths: [24, 18, 22, 28],
       centerCols: [2],
-      fallbackFilename: `data-pelanggan-${ymd}.csv`,
+      fallbackFilename: `pawpos-data-pelanggan-${ymd}.csv`,
       fallbackToast: tr('Data pelanggan diekspor ke CSV (mode offline)', 'Customers exported to CSV (offline mode)')
     });
     if (ok) toast(tr('Data pelanggan diekspor (.xlsx)', 'Customer data exported (.xlsx)'));
@@ -5290,7 +5290,7 @@
         escClean(t.status)
       ].join(';'))
     ];
-    downloadFile(`\uFEFF${lines.join('\r\n')}`, `riwayat-transaksi-${getLocalYmd()}.csv`, 'text/csv;charset=utf-8');
+    downloadFile(`\uFEFF${lines.join('\r\n')}`, `pawpos-riwayat-transaksi-${getLocalYmd()}.csv`, 'text/csv;charset=utf-8');
     toast(tr('Riwayat diekspor ke CSV (mode offline)', 'History exported to CSV (offline mode)'));
   }
   $('#exportBtn').onclick = async () => {
@@ -5407,7 +5407,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `riwayat-transaksi-${getLocalYmd()}.xlsx`;
+      a.download = `pawpos-riwayat-transaksi-${getLocalYmd()}.xlsx`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       toast(tr('Riwayat transaksi diekspor (.xlsx)', 'Transaction history exported (.xlsx)'));
@@ -5868,7 +5868,7 @@
       };
       bindTitleCaseBlur('#setStoreName', '#setStoreAddr');
       $('#saveSetProfile').onclick = () => {
-        s.name = toTitleCase($('#setStoreName').value) || 'Pet Shop';
+        s.name = toTitleCase($('#setStoreName').value) || 'PawPOS';
         s.phone = $('#setStorePhone').value.trim();
         s.address = toTitleCase($('#setStoreAddr').value);
         save(); applyBrand(); renderSettings(); toast(tr('Profil toko disimpan', 'Store profile saved'));
@@ -5979,7 +5979,7 @@
             <label class="field" style="margin-bottom:10px"><span>Catatan bawah struk</span><textarea id="setFooter">${esc(s.receiptFooter)}</textarea></label>
             <div class="receipt-preview" style="margin-bottom:12px">
               <b>${tr('Pratinjau struk', 'Receipt preview')}</b>
-              <div style="margin-top:6px;font-weight:700">${esc((s.name || 'PET SHOP').toUpperCase())}</div>
+              <div style="margin-top:6px;font-weight:700">${esc((s.name || 'PAWPOS').toUpperCase())}</div>
               ${(s.address || s.phone) ? `<div class="muted" style="font-size:11px">${esc([s.address, s.phone].filter(Boolean).join(' · '))}</div>` : ''}
               <div class="muted" style="white-space:pre-line;margin-top:4px">${esc(s.receiptFooter)}</div>
             </div>
@@ -6391,7 +6391,7 @@
           <span>${tr('Logo aplikasi', 'App logo')}</span>
           <div style="display:flex;align-items:center;gap:14px;margin-top:4px">
             <div id="logoPreviewBox" style="width:56px;height:56px;border-radius:14px;background:var(--green);color:#fff;display:grid;place-items:center;font-size:24px;overflow:hidden;flex-shrink:0">
-              ${cachedLogo ? `<img src="${cachedLogo}" alt="Logo" style="width:100%;height:100%;object-fit:cover">` : '<img src="pet-shop-logo-192.png?v=5" alt="Pet Shop" style="width:100%;height:100%;object-fit:contain">'}
+              ${cachedLogo ? `<img src="${cachedLogo}" alt="Logo" style="width:100%;height:100%;object-fit:cover">` : '<img src="pet-shop-logo-192.png?v=5" alt="PawPOS" style="width:100%;height:100%;object-fit:contain">'}
             </div>
             <div style="flex:1;min-width:0">
               <input id="logoFileInput" type="file" accept="image/*" style="padding:6px;font-size:12px">
@@ -6802,7 +6802,7 @@
     try {
       const keys = await caches.keys();
       const active = keys
-        .filter(key => key.startsWith('pos-petshop-pwa-'))
+        .filter(key => key.startsWith('pos-petshop-pwa-') || key.startsWith('pawpos-pwa-'))
         .sort((a, b) => Number(b.match(/v(\d+)$/)?.[1] || 0) - Number(a.match(/v(\d+)$/)?.[1] || 0))[0];
       el.textContent = active || 'Belum aktif';
     } catch {
@@ -6998,8 +6998,8 @@
       const welcome = {
         role: 'bot',
         text: isEn
-          ? 'Hi! Ask me anything about Pet Shop POS features:\n1. Cashier, unit conversion & auto-split stock\n2. Shift / Z-Report, Hold Bill & Debt\n3. Thermal Printer, WA, Backup & Admin Recovery'
-          : 'Halo! Tanyakan seputar fitur POS Pet Shop:\n1. Kasir, konversi satuan & pecah stok otomatis\n2. Shift / Z-Report, Tunda / Open Bill & Hutang\n3. Printer Thermal, WA, Backup & Pemulihan Akun',
+          ? 'Hi! Ask me anything about PawPOS features:\n1. Cashier, unit conversion & auto-split stock\n2. Shift / Z-Report, Hold Bill & Debt\n3. Thermal Printer, WA, Backup & Admin Recovery'
+          : 'Halo! Tanyakan seputar fitur PawPOS:\n1. Kasir, konversi satuan & pecah stok otomatis\n2. Shift / Z-Report, Tunda / Open Bill & Hutang\n3. Printer Thermal, WA, Backup & Pemulihan Akun',
         time: ''
       };
       const displayList = aiChat.length ? aiChat : [welcome];
@@ -7067,8 +7067,8 @@
       renderAiChat();
 
       const sysPrompt = isEn
-        ? 'You are the Pet Shop POS Cashier Assistant. Answer concisely using numbered steps (1., 2., 3.) in English. Focus strictly on POS Pet Shop features: Cashier, Shift/Z-Report, Hold/Open Bill, Unit Conversion/Auto-Split Stock, Thermal Printer/RJ11 Cash Drawer, WhatsApp Receipt, Backup, and Admin Recovery/Cashier Password Reset.'
-        : 'Anda adalah Asisten POS Kasir Pet Shop. Jawab singkat, jelas, dan terstruktur dengan langkah bernomor (1., 2., 3.) dalam Bahasa Indonesia. Fokus hanya pada fitur POS Pet Shop: Kasir, Shift/Z-Report, Tunda/Open Bill, Konversi Satuan/Pecah Stok otomatis, Printer Thermal/Laci RJ11, Kirim Struk WA, Backup, dan Pemulihan Password Admin/Reset Kasir.';
+        ? 'You are the PawPOS Cashier Assistant. Answer concisely using numbered steps (1., 2., 3.) in English. Focus strictly on PawPOS features: Cashier, Shift/Z-Report, Hold/Open Bill, Unit Conversion/Auto-Split Stock, Thermal Printer/RJ11 Cash Drawer, WhatsApp Receipt, Backup, and Admin Recovery/Cashier Password Reset.'
+        : 'Anda adalah Asisten Kasir PawPOS. Jawab singkat, jelas, dan terstruktur dengan langkah bernomor (1., 2., 3.) dalam Bahasa Indonesia. Fokus hanya pada fitur PawPOS: Kasir, Shift/Z-Report, Tunda/Open Bill, Konversi Satuan/Pecah Stok otomatis, Printer Thermal/Laci RJ11, Kirim Struk WA, Backup, dan Pemulihan Password Admin/Reset Kasir.';
 
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 15000);

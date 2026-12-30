@@ -1,7 +1,7 @@
 {
-  "name": "Aplikasi POS PETSHOP",
-  "short_name": "POS PETSHOP",
-  "description": "Aplikasi POS kasir petshop untuk stok, pelanggan, booking, dan laporan.",
+  "name": "PawPOS",
+  "short_name": "PawPOS",
+  "description": "Aplikasi kasir PawPOS untuk stok, pelanggan, booking, dan laporan.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
