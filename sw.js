@@ -1,10 +1,10 @@
-const VERSION = "48";
+const VERSION = "49";
 const CACHE = `pawpos-pwa-v${VERSION}`;
 const ASSETS = [
   `./?v=${VERSION}`,
   `./index.html?v=${VERSION}`,
   `./style.css?v=${VERSION}`,
-  './liquid-glass.css?v=4',
+  './liquid-glass.css?v=5',
   './html5-qrcode.min.js?v=2.3.8',
   `./app.js?v=${VERSION}`,
   `./manifest.webmanifest?v=${VERSION}`,

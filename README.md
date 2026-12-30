@@ -1,6 +1,6 @@
-# PawPOS (PWA)
+# Paw POS (PWA)
 
-Aplikasi kasir berbasis web (*Progressive Web App*) **PawPOS** untuk operasional **Pet Shop & Grooming**. Berjalan ringan langsung di browser desktop maupun mobile, mendukung mode offline, penyimpanan lokal, serta cetak struk langsung ke **printer thermal Bluetooth, Serial/COM, USB, PDF, dan WhatsApp**.
+Aplikasi kasir berbasis web (*Progressive Web App*) **Paw POS** untuk operasional **Pet Shop & Grooming**. Berjalan ringan langsung di browser desktop maupun mobile, mendukung mode offline, penyimpanan lokal, serta cetak struk langsung ke **printer thermal Bluetooth, Serial/COM, USB, PDF, dan WhatsApp**.
 
 ![Offline First](https://img.shields.io/badge/Mode-Offline%20Ready-1f6549)
 ![Storage](https://img.shields.io/badge/Storage-localStorage%20%2B%20IndexedDB-334155)

@@ -1,7 +1,7 @@
 {
-  "name": "PawPOS",
-  "short_name": "PawPOS",
-  "description": "Aplikasi kasir PawPOS untuk stok, pelanggan, booking, dan laporan.",
+  "name": "Paw POS",
+  "short_name": "Paw POS",
+  "description": "Aplikasi kasir Paw POS untuk stok, pelanggan, booking, dan laporan.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
